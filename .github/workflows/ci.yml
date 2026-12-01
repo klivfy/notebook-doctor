@@ -82,6 +82,14 @@ jobs:
           Write-Host ('A verificação visual levou {0:N0} s.' -f $clock.Elapsed.TotalSeconds)
           if (Test-Path "$out/windows-real.txt") { Write-Host '--- windows-real.txt'; Get-Content "$out/windows-real.txt" }
           if (Test-Path "$out/smoke.txt") { Get-Content "$out/smoke.txt" } else { Write-Error 'O app não gerou o relatório.' }
+          if ($p.ExitCode -ne 0) {
+            # Anotações ficam visíveis na página da execução sem precisar baixar o artefato "telas"
+            Write-Host "::error::Verificação visual terminou com código $($p.ExitCode)"
+            if (Test-Path "$out/smoke.txt") {
+              $falhas = Get-Content "$out/smoke.txt" | Where-Object { $_ -match '^(ERRO|FALHAS|Exceção|Falha|Início|aviso \[.*(binding|fora da janela|cortad))' -or $_ -match 'Exception|não abriu|fora da janela' } | Select-Object -First 15
+              foreach ($f in $falhas) { Write-Host ("::error::" + ($f -replace '[\r\n%]', ' ').Substring(0, [Math]::Min(300, $f.Length))) }
+            } else { Write-Host '::error::smoke.txt não foi gerado' }
+          }
           exit $p.ExitCode
 
       - name: Publicar as imagens das telas
