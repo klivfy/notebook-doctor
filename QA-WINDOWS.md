@@ -200,4 +200,20 @@ Legenda: **[admin]** exige o app como administrador; **[pendrive]** use um pendr
 
 | Data | Windows | Máquina | Itens com problema | Quem |
 |------|---------|---------|--------------------|------|
-|      |         |         |                    |      |
+| 2026-11-30 | 11 Pro 10.0.26300 x64 | Lenovo 20S1SH8800 (ThinkPad) | Ver nota abaixo | Agente (fatia automatizada + smoke) |
+
+### Nota da fatia de 2026-11-30 (esta máquina de trabalho — não VM descartável)
+
+**Automatizado / seguro (sem alterar o sistema de forma destrutiva):**
+
+| Item | Resultado |
+|------|-----------|
+| `dotnet test` Release | 1870 aprovados (0 falha) depois de corrigir `xunit.runner.visualstudio` 3.0.2 → 2.8.2 e adicionar contrato dos Workers web |
+| `--demo --smoke=` (edição direta) | `OK: todas as telas abriram` (abas, ferramentas, texto 150%/200%, Alto Contraste simulado, bandeja) |
+| `--demo --smoke=` (`-p:StoreBuild=true`) | `OK: todas as telas abriram` (175 artefatos, 22 cartões-linha acessíveis, 0 botões sem nome, WinGet/Drivers/Registro omitidos) |
+| `windows-real.txt` | Acessibilidade 23 cartões-linha ok (22 na Store); estrelas ok; ripple ok com movimento forçado; WinGet CLI ok (7 programas, ~4,6 s); COM WinGet falhou com `0x80073D54` Interface não registrada → failover CLI (comportamento esperado) |
+| 15.1 Instalador | `NotebookDoctor-Setup-1.1.0.exe` /VERYSILENT: atalho criado; desinstalador removeu o atalho |
+| Camada web (`hosting/`) | `receptores`: 12/12 testes (contrato, hash SHA-256 de IP, retenção 24 meses, observabilidade off); `site`: 15/15 testes (`pt-BR`, `en-US`, `es-ES` e `/suporte`) |
+| 16.1 Arm64 | Pacote `publish-arm64` e `NotebookDoctor-arm64.msix` gerados; **não** executados em hardware Arm |
+
+**Não executados aqui (exigem VM descartável / pendrive / Narrador humano):** seções 7–14 destrutivas (limpeza real, registro, apagar de vez, desinstalar apps reais, soneca Steam/Teams, wipe, winfr, malware EICAR, etc.), 2.x Narrador/NVDA ao vivo, 3.4 Alto Contraste do Windows ligado de verdade, 4.3 multi-monitor, 8.4 atraso de boot com reinício, 10.x bateria com carregador fraco.

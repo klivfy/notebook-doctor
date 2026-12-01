@@ -22,6 +22,8 @@ if ($Arquivo -match '\.(exe|dll|msi)$') {
 }
 
 $hash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($cert.PublicKey.ExportSubjectPublicKeyInfo()))
+$inicio = $cert.NotBefore.ToString('yyyy-MM-dd')
+$fim = $cert.NotAfter.ToString('yyyy-MM-dd')
 "Assunto : $($cert.Subject)"
-"Validade: $($cert.NotBefore:yyyy-MM-dd) a $($cert.NotAfter:yyyy-MM-dd)"
+"Validade: $inicio a $fim"
 "PinnedKeys: $hash"

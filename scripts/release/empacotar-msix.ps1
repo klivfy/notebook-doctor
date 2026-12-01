@@ -31,10 +31,19 @@ param(
     [string]$PackageIdentityName = "4886C74A9BC5.NotebookDoctor",
     [string]$Saida = "msix-out",
     [string[]]$Arquiteturas = @("x64", "arm64"),
-    [switch]$PularCompilacao
+    [switch]$PularCompilacao,
+    [switch]$ExigirPublisherReal,
+    [switch]$ExecutarWack
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($PublisherId -match 'REPLACE_WITH_PARTNER_CENTER_PUBLISHER_ID') {
+    if ($ExigirPublisherReal) {
+        throw "Informe o -PublisherId real do Microsoft Partner Center (ex.: 'CN=A1B2C3D4-...') para gerar pacotes de submissão."
+    }
+    Write-Warning "PublisherId está usando o placeholder de desenvolvimento ('$PublisherId'). Para enviar ao Partner Center, passe -PublisherId com o valor oficial da página Identidade do Aplicativo."
+}
 
 $repoRoot = (Resolve-Path "$PSScriptRoot\..\..").Path
 Set-Location $repoRoot
@@ -138,6 +147,20 @@ Write-Host "`nPacotes MSIX gerados com sucesso:" -ForegroundColor Green
 foreach ($pkg in $generatedPackages) {
     $info = Get-Item $pkg
     Write-Host ("  {0} ({1:N2} MB)" -f $info.Name, ($info.Length / 1MB))
+}
+
+if ($ExecutarWack) {
+    $appcert = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit" -Filter "appcert.exe" -ErrorAction SilentlyContinue |
+        Select-Object -First 1 -ExpandProperty FullName
+    if (-not $appcert) { throw "appcert.exe (Windows App Certification Kit) não encontrado no Windows SDK." }
+    foreach ($pkg in $generatedPackages) {
+        $report = [System.IO.Path]::ChangeExtension($pkg, ".wack.xml")
+        Write-Host "`nExecutando WACK em $pkg..." -ForegroundColor Cyan
+        & $appcert reset
+        & $appcert test -apptype desktop -packagepathname $pkg -reportoutputpath $report
+        if ($LASTEXITCODE -ne 0) { throw "WACK apontou falha em $pkg (ver $report)." }
+        Write-Host "WACK aprovado: $report" -ForegroundColor Green
+    }
 }
 
 Write-Host "`nPara enviar ao Microsoft Partner Center, anexe os pacotes .msix gerados em '$Saida'." -ForegroundColor Cyan

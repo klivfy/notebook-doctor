@@ -8,6 +8,21 @@ O app só instala uma atualização se **as três** conferências passarem (`Ser
 
 O manifesto vem de `https://klivfy.com/notebookdoctor/versao.json`, e o endereço do instalador precisa ser `https` em `klivfy.com`. A leitura do manifesto está em `src/NotebookDoctor.Core/UpdateManifest.cs`, com testes em `UpdateSecurityTests`.
 
+## Conferir o que falta
+
+```powershell
+pwsh scripts/release/checar-prontidao-release.ps1
+```
+
+Para exercitar a esteira **sem** certificado de produção (só nesta máquina):
+
+```powershell
+pwsh scripts/release/criar-certificado-dev.ps1
+pwsh scripts/release/chave-publica.ps1 -Arquivo artifacts/certs/klivfy-dev-codesign.cer
+```
+
+**Não** grave a chave DEV em `PinnedKeys` nem publique `versao.json` assinado com ela.
+
 ## O que a Klivfy precisa ter
 
 - Um certificado de assinatura de código em nome de **Klivfy** (O e CN iguais a `Klivfy`), no repositório de certificados do Windows ou em token/HSM.
