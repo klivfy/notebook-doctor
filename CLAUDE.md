@@ -41,7 +41,7 @@ A CI (`.github/workflows/ci.yml`) roda os testes no Linux e no Windows, publica 
 
 ## O que exige ler mais de um arquivo
 
-- **Edição da Microsoft Store.** `-p:StoreBuild=true` define `STORE` (em `Directory.Build.props`) e `Edition.IsStore` (Core) passa a ser verdadeiro. O que a certificação da Loja não aceita (atualizador próprio, WinGet, drivers) fica atrás de `Edition.*` e é escondido em `MainWindow.ApplyEdition`. A CI não compila essa edição: confira com `dotnet build ... -p:StoreBuild=true` e cubra o gate com teste. Pacote e textos da Loja ficam em `packaging/store/` (`LEIA-ME.md`), e `scripts/release/empacotar-msix.ps1` gera os `.msix` (precisa do Windows SDK, não roda no Linux).
+- **Edição da Microsoft Store.** `-p:StoreBuild=true` define `STORE` (em `Directory.Build.props`) e `Edition.IsStore` (Core) passa a ser verdadeiro. O que a certificação da Loja não aceita (atualizador próprio, WinGet, drivers, verificador de registro e regras externas) fica atrás de `Edition.*` e é escondido em `MainWindow.ApplyEdition`. A CI compila `-p:StoreBuild=true` e roda `StoreEditionTests` com essa constante ativa; cubra qualquer gate novo com teste. Pacote e textos da Loja ficam em `packaging/store/` (`LEIA-ME.md`), e `scripts/release/empacotar-msix.ps1` gera os `.msix` (precisa do Windows SDK, não roda no Linux).
 - **Verificação visual (`Smoke*.cs`).** Janela ou ferramenta nova entra na lista `Tools(...)` de `Smoke.cs`; sem isso a CI não a fotografa nem confere a tradução dela. O que só existe num Windows de verdade fica em `Smoke.Windows.cs`.
 - **Testes de tela no Linux.** Não dá para abrir WPF no Linux, então vários testes leem o código-fonte (`RepoPaths.App`) e conferem nomes e chamadas. `[WindowsFact]` só roda no job Windows.
 

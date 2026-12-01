@@ -143,6 +143,11 @@ public static partial class Smoke
     /// </summary>
     private static async Task WingetProbeAsync()
     {
+        if (!Edition.ThirdPartyInstalls)
+        {
+            Real.AppendLine("WinGet: desativado nesta edição (Edition.ThirdPartyInstalls=false)");
+            return;
+        }
         var clock = System.Diagnostics.Stopwatch.StartNew();
         bool cli = false;
         try { cli = await WingetRunner.AvailableAsync(); } catch (Exception ex) { Real.AppendLine("WinGet (linha de comando): erro " + ex.GetType().Name); }

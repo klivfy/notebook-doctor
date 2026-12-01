@@ -263,28 +263,36 @@ public static partial class Smoke
         return w;
     }
 
-    private static IEnumerable<(string Name, Func<Window> Create)> Tools(MainWindow main) =>
-    [
-        ("limpeza-avancada", () => new AdvancedCleanWindow(main)),
-        ("menu-de-contexto", () => new ContextMenuWindow(main)),
-        ("desfragmentar", () => new DefragWindow(main)),
-        ("destravar", () => new FileUnlockWindow(main)),
-        ("videochamadas", () => new MeetingWindow(main)),
-        ("rede", () => new NetworkWindow(main)),
-        ("drivers", () => new DriversWindow(main)),
-        ("drivers-fabricante", () => new DriversWindow(main, oem: true)),
-        ("duplicados", () => new DuplicatesWindow(main, [])),
-        ("recuperar-ntfs", () => new NtfsRecoveryWindow(main)),
-        ("recuperar", () => new RecoveryWindow(main)),
-        ("registro", () => new RegistryCheckWindow(main)),
-        ("apagar-de-vez", () => new SecureEraseWindow(main)),
-        ("soneca", () => new SnoozeWindow(main)),
-        ("atualizar-programas", () => new UpdatesWindow(main)),
-        ("ferramentas-do-windows", () => new WindowsToolsWindow(main)),
-        ("verificar-malware", () => new SecurityWindow(main)),
-        // A janelinha sempre visível: cresce com o texto (texto 150% e 200% abaixo) e mostra os números em largura fixa
-        ("mini-widget", () => new MiniWidget()),
-    ];
+    private static IEnumerable<(string Name, Func<Window> Create)> Tools(MainWindow main)
+    {
+        var list = new List<(string Name, Func<Window> Create)>
+        {
+            ("limpeza-avancada", () => new AdvancedCleanWindow(main)),
+            ("menu-de-contexto", () => new ContextMenuWindow(main)),
+            ("desfragmentar", () => new DefragWindow(main)),
+            ("destravar", () => new FileUnlockWindow(main)),
+            ("videochamadas", () => new MeetingWindow(main)),
+            ("rede", () => new NetworkWindow(main)),
+            ("drivers-fabricante", () => new DriversWindow(main, oem: true)),
+            ("duplicados", () => new DuplicatesWindow(main, [])),
+            ("recuperar-ntfs", () => new NtfsRecoveryWindow(main)),
+            ("recuperar", () => new RecoveryWindow(main)),
+            ("apagar-de-vez", () => new SecureEraseWindow(main)),
+            ("soneca", () => new SnoozeWindow(main)),
+            ("ferramentas-do-windows", () => new WindowsToolsWindow(main)),
+            ("verificar-malware", () => new SecurityWindow(main)),
+            // A janelinha sempre visível: cresce com o texto (texto 150% e 200% abaixo) e mostra os números em largura fixa
+            ("mini-widget", () => new MiniWidget()),
+        };
+        if (Edition.ThirdPartyInstalls)
+        {
+            list.Add(("drivers", () => new DriversWindow(main)));
+            list.Add(("atualizar-programas", () => new UpdatesWindow(main)));
+        }
+        if (Edition.RegistryCleanup)
+            list.Add(("registro", () => new RegistryCheckWindow(main)));
+        return list;
+    }
 
     private const double SmallWidth = 911, SmallHeight = 480;
 

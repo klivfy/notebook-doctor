@@ -6,9 +6,15 @@ publish/
 *.zip
 *.exe
 
-# Ajustes do Claude Code por pessoa (ganchos locais não vão para quem clona)
+# Ajustes locais de agentes e habilidades de design (não fazem parte do produto)
 .claude/settings.local.json
+.impeccable/
+.taste-skill/
 smoke-out/
+
+# Dependências e estado local da camada web (hosting/)
+node_modules/
+.wrangler/
 
 # R5: certificados e chaves (assinatura do instalador, A50) e segredos locais nunca vão para o git
 *.pfx
@@ -29,7 +35,9 @@ publish-inst/
 msix-out/
 msix-test/
 instalador-out/
+artifacts/
 *.msix
 *.msixbundle
 *.appx
 *.appxbundle
+*.pwd.txt

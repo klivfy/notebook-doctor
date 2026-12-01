@@ -15,8 +15,8 @@ public sealed class StoreEditionTests
     }
 
     /// <summary>
-    /// A CI não compila a edição da Store: este teste confere que as duas funções que a certificação pode reprovar
-    /// (apagar do registro e regras de limpeza vindas de arquivo externo) ficam atrás de <c>Edition</c> no código.
+    /// Confere que as funções restritas pelas políticas da Microsoft Store (apagar do registro e regras externas)
+    /// ficam atrás de <c>Edition</c> no código da interface.
     /// </summary>
     [Fact]
     public void Registro_e_regras_externas_ficam_atras_da_edicao()
