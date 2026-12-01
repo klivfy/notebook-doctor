@@ -1,4 +1,5 @@
-Preparação para a Microsoft Store e páginas de suporte (novo)
+Preparação para a Microsoft Store, transparência e suporte (novo)
+• Ajustes, Modo soneca e Verificar registro mostram de forma direta o que muda, o nível de risco e como desfazer antes da ação, e a Limpeza e o Modo Foco registram o comparativo antes e depois em Ações.
 • Na edição da Microsoft Store, a verificação visual e as páginas públicas de privacidade, termos de uso e suporte ficam disponíveis em português, inglês e espanhol.
 
 Revisão de segurança, dados e acessibilidade (novo)

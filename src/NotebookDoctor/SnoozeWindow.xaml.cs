@@ -80,6 +80,15 @@ public partial class SnoozeWindow : Window
 
     private SnoozeRow? Current => Grid.SelectedItem as SnoozeRow;
 
+    private void Grid_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_busy) return;
+        if (Current is { App: { } app })
+            Msg.Text = Explainability.ForSnooze(app).CompactLine;
+        else if (Current is { Record: { } rec })
+            Msg.Text = Loc.F("{0}: use Acordar nesta janela ou Desfazer na seção Ações.", rec.Name);
+    }
+
     private async Task ReloadAsync()
     {
         if (_busy) return;
@@ -144,8 +153,10 @@ public partial class SnoozeWindow : Window
         if (app.Tasks.Count > 0) lines.Add("• " + Loc.F("Tarefas desativadas: {0}", string.Join(", ", app.Tasks.Select(t => t.Name))));
         if (app.Background.Count > 0)
             lines.Add("• " + Loc.F("Fechados agora: {0} (usavam {1} de RAM)", string.Join(", ", app.Background.Select(p => p.Name)), Units.Bytes(app.RamMb * 1048576)));
+        var brief = Explainability.ForSnooze(app);
         string text = Loc.F("Pôr {0} para dormir?", app.Name) + "\n\n" + string.Join("\n", lines) + "\n\n"
             + (app.Warn is not null ? Loc.T(app.Warn) + "\n\n" : "")
+            + brief.RiskLine + "\n" + brief.UndoLine + "\n\n"
             + Loc.T("O que roda em segundo plano é encerrado à força: trabalho não salvo nele se perde. Nada é apagado, e “Acordar” devolve tudo.");
         if (_main.Simulate(Loc.T("Pôr programa para dormir"), Loc.F("Poria {0} para dormir.", app.Name))) return;
         if (AppPaths.Demo) return;

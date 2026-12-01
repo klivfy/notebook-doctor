@@ -7,10 +7,19 @@ workers_dev = true
 
 [[kv_namespaces]]
 binding = "STORE"
-# Namespace de produção (wrangler kv namespace create NOTEBOOKDOCTOR_RECEPTORES).
+# Namespace usado para o rate-limit horário com hash SHA-256 (e como reserva caso D1 não esteja ligado).
 # preview_id separado para que wrangler dev / preview nunca grave na base real.
 id = "e77a04c04aad4cbb816dc85a4042542a"
 preview_id = "00000000000000000000000000000000"
+
+# Banco D1 opcional/recomendado em escala para agregação SQL atômica (sem corrida de escrita):
+# 1. npx wrangler d1 create notebookdoctor-receptores
+# 2. Descomente o bloco abaixo preenchendo database_id
+# 3. npx wrangler d1 execute notebookdoctor-receptores --remote --file=schema.sql
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "notebookdoctor-receptores"
+# database_id = "PREENCHER_COM_ID_DO_D1"
 
 # Privacidade (RECEPTORES.md §4): nunca gravar IP, cabeçalhos ou corpo em logs/traces da plataforma.
 [observability]

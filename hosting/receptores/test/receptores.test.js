@@ -197,4 +197,83 @@ describe("receptores", () => {
     assert.equal(kv.map.get("agg:uso:2026-W48:1.1.0:pt:11:limpeza"), "4");
     assert.equal(kv.map.get("agg:falha:2026-W48:1.1.0:pt:11:app"), "1");
   });
+
+  it("persistencia D1 soma contadores de forma atomica sob concorrencia e expurga comentarios vencidos", async () => {
+    const comments = new Map();
+    const ratingAgg = new Map();
+    const statsAgg = new Map();
+
+    // Semeia um comentário já vencido (2024-01-01) para provar o expurgo automático
+    comments.set("antigo", { id: "antigo", dia: "2024-01-01", expira_em: "2025-12-31", comentario: "Antigo" });
+
+    const mockDb = {
+      prepare(sql) {
+        return {
+          bind(...args) {
+            return { sql, args };
+          },
+        };
+      },
+      async batch(statements) {
+        for (const { sql, args } of statements) {
+          if (sql.startsWith("DELETE FROM avaliacoes_comentarios")) {
+            const today = args[0];
+            for (const [k, row] of comments.entries()) {
+              if (row.expira_em < today) comments.delete(k);
+            }
+          } else if (sql.startsWith("INSERT INTO avaliacoes_comentarios")) {
+            const [id, dia, versao, idioma, nota, comentario, expira_em] = args;
+            comments.set(id, { id, dia, versao, idioma, nota, comentario, expira_em });
+          } else if (sql.startsWith("INSERT INTO avaliacoes_agregadas")) {
+            const [versao, idioma, nota] = args;
+            const key = `${versao}:${idioma}:${nota}`;
+            ratingAgg.set(key, (ratingAgg.get(key) || 0) + 1);
+          } else if (sql.startsWith("INSERT INTO estatisticas_agregadas")) {
+            const [semana, versao, idioma, windows, ferramenta, tipo, total] = args;
+            const key = `${semana}:${versao}:${idioma}:${windows}:${ferramenta}:${tipo}`;
+            statsAgg.set(key, (statsAgg.get(key) || 0) + total);
+          } else {
+            assert.fail(`SQL inesperado: ${sql}`);
+          }
+        }
+      },
+    };
+
+    const env = { DB: mockDb, STORE: null };
+
+    // 25 envios concorrentes simultâneos: nenhum incremento se perde
+    const ctxs = Array.from({ length: 25 }, () => createCtx());
+    const responses = await Promise.all(ctxs.map((ctx) =>
+      worker.fetch(req("/notebookdoctor/estatisticas", {
+        app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
+        semana: "2026-W49", usos: { limpeza: 2, soneca: undefined }, falhas: { app: 1 },
+      }), env, ctx)
+    ));
+    await Promise.all(ctxs.map((c) => c.flush()));
+
+    assert.ok(responses.every((r) => r.status === 204));
+    assert.equal(statsAgg.get("2026-W49:1.1.0:pt:11:limpeza:uso"), 50);
+    assert.equal(statsAgg.get("2026-W49:1.1.0:pt:11:app:falha"), 25);
+
+    // Envio de avaliação em D1 remove o comentário vencido e grava o novo + agregado
+    const evalCtx = createCtx();
+    const rEval = await worker.fetch(req("/notebookdoctor/avaliacao", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "en", nota: 5, comentario: "Great tool",
+    }), env, evalCtx);
+    await evalCtx.flush();
+
+    assert.equal(rEval.status, 204);
+    assert.equal(comments.has("antigo"), false, "comentario vencido deveria ter sido expurgado");
+    assert.equal(comments.size, 1);
+    assert.equal(ratingAgg.get("1.1.0:en:5"), 1);
+  });
+
+  it("schema.sql declara as tres tabelas sem coluna de IP", () => {
+    const sql = fs.readFileSync(path.join(__dirname, "..", "schema.sql"), "utf8");
+    const ddl = sql.replace(/--.*$/gm, "");
+    assert.match(ddl, /CREATE TABLE IF NOT EXISTS avaliacoes_comentarios/);
+    assert.match(ddl, /CREATE TABLE IF NOT EXISTS avaliacoes_agregadas/);
+    assert.match(ddl, /CREATE TABLE IF NOT EXISTS estatisticas_agregadas/);
+    assert.doesNotMatch(ddl, /\bip\b/i);
+  });
 });

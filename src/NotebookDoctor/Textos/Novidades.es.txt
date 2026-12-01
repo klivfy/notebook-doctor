@@ -1,4 +1,5 @@
-Preparación para Microsoft Store y páginas de soporte (nuevo)
+Preparación para Microsoft Store, transparencia y soporte (nuevo)
+• Ajustes, Modo siesta y Verificar registro muestran con claridad qué cambia, el nivel de riesgo y cómo deshacer antes de actuar, y Limpieza y Modo concentración registran la comparativa antes y después en Acciones.
 • En la edición de Microsoft Store, las comprobaciones visuales y las páginas públicas de privacidad, términos de uso y soporte están disponibles en portugués, inglés y español.
 
 Revisión de seguridad, datos y accesibilidad (nuevo)

@@ -13,7 +13,7 @@
         <TextBlock Text="Modo soneca" Style="{StaticResource PageTitle}" AutomationProperties.HeadingLevel="Level1"/>
         <TextBlock Grid.Row="1" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,12"
                    Text="Põe um programa para dormir: desliga a inicialização, deixa os serviços dele em manual, desativa as tarefas agendadas e fecha o que ele deixa em segundo plano. Nada é apagado. Ao abrir o programa, ele acorda; ao fechar, volta a dormir. Antivírus, áudio, vídeo, touchpad, rede e acesso remoto nunca dormem."/>
-        <DataGrid x:Name="Grid" Grid.Row="2" AutomationProperties.Name="Programas que rodam sozinhos" SelectionMode="Single">
+        <DataGrid x:Name="Grid" Grid.Row="2" AutomationProperties.Name="Programas que rodam sozinhos" SelectionMode="Single" SelectionChanged="Grid_SelectionChanged">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Programa" Binding="{Binding Name}" Width="1.3*"/>
                 <DataGridTextColumn Header="O que roda sozinho" Binding="{Binding Parts}" Width="2.2*"/>

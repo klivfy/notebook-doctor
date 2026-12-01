@@ -36,17 +36,32 @@ public partial class MainWindow
         if (!Dialogs.Confirm(this, "Confirmar limpeza", Loc.T("Apagar os itens abaixo?") + $"\n\n{list}{extra}", "Apagar", danger: chosen.Any(i => i.IsRecycleBin))) return;
 
         CleanMsg.Text = Loc.T("Limpando…");
+        double? freeBefore = SystemDriveFreeGb();
         int days = Host.Settings.TempDays;
         // B12: mostra em que etapa está, para limpezas longas não parecerem travadas
         var progress = new Progress<(int Step, int Steps, string Label)>(p => CleanMsg.Text = Loc.F("Limpando {0} de {1}: {2}…", p.Step, p.Steps, p.Label));
         long freed = await Task.Run(() => Cleaner.Clean(items, days, progress));
+        double? freeAfter = SystemDriveFreeGb();
+        string diskCompare = ImpactComparison.DiskSpace(freeBefore, freeAfter);
         var (title, text, celebrate) = CleanOutcome.Describe(freed);
-        CleanMsg.Text = $"{Loc.T(title)} {Loc.T(text)}";
+        CleanMsg.Text = $"{Loc.T(title)} {Loc.T(text)}" + (diskCompare.Length > 0 ? $" · {diskCompare}" : "");
         if (celebrate) ShowSnack(title, text, seconds: 12); // B14
         PlayDoneSound();
-        ActionLog.Add("Limpeza (seção Limpeza)", $"{Cleaner.FormatBytes(freed)} liberados: {string.Join(", ", chosen.Select(i => i.Label.Split('(')[0].Trim()))}");
+        string logDetail = $"{Cleaner.FormatBytes(freed)} liberados: {string.Join(", ", chosen.Select(i => i.Label.Split('(')[0].Trim()))}"
+            + (diskCompare.Length > 0 ? $" · {diskCompare}" : "");
+        ActionLog.Add("Limpeza (seção Limpeza)", logDetail);
         _ = Host.RefreshHealthAsync();
         Scan_Click(sender, e);
+    }
+
+    private static double? SystemDriveFreeGb()
+    {
+        try
+        {
+            string root = System.IO.Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+            return new System.IO.DriveInfo(root).AvailableFreeSpace / 1_073_741_824.0;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
 
     // ---------- B35: prévia do que seria apagado ----------

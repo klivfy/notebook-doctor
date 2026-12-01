@@ -1,13 +1,15 @@
 /**
  * Receptores klivfy.com/notebookdoctor/{avaliacao|estatisticas}
- * Contrato: RECEPTORES.md — sem IP em log/KV (chave de rate-limit com hash SHA-256 por janela horária),
- * agregação imediata, 10 req/h por IP em cada rota e retenção automática de 24 meses para avaliações.
+ * Contrato: RECEPTORES.md — sem IP em log/KV/D1 (chave de rate-limit com hash SHA-256 por janela horária),
+ * agregação atômica via Cloudflare D1 (com reserva em KV enquanto D1 não estiver ligado),
+ * 10 req/h por IP em cada rota e retenção automática de 24 meses para comentários.
  */
 
 export const MAX_BODY = 4096;
 export const RATE_LIMIT_MAX_PER_HOUR = 10;
 export const RATE_LIMIT_TTL_SECONDS = 3600;
-export const RETENTION_AVALIACAO_TTL_SECONDS = 60 * 60 * 24 * 730; // 730 dias (~24 meses)
+export const RETENTION_DAYS = 730; // ~24 meses
+export const RETENTION_AVALIACAO_TTL_SECONDS = 60 * 60 * 24 * RETENTION_DAYS;
 
 export const TOOLS = new Set([
   "limpeza", "limpeza-avancada", "duplicados", "atualizacoes", "drivers", "inicializacao",
@@ -83,8 +85,10 @@ async function handle(request, env, ctx, kind) {
   const err = kind === "avaliacao" ? validateAvaliacao(body) : validateEstatisticas(body);
   if (err) return new Response(null, { status: 400 });
 
-  if (env?.STORE) {
-    ctx.waitUntil(persist(env.STORE, kind, body));
+  if (env?.DB) {
+    ctx.waitUntil(persistD1(env.DB, kind, body));
+  } else if (env?.STORE) {
+    ctx.waitUntil(persistKv(env.STORE, kind, body));
   }
   return new Response(null, { status: 204 });
 }
@@ -111,7 +115,51 @@ async function rateLimit(kv, kind, ip, salt) {
   return false;
 }
 
-async function persist(kv, kind, body) {
+/** Persistência primária atômica em Cloudflare D1 (SQLite): imune a corrida de escrita sob concorrência. */
+async function persistD1(db, kind, body, now = new Date()) {
+  if (kind === "avaliacao") {
+    const today = now.toISOString().slice(0, 10);
+    const expires = new Date(now.getTime() + RETENTION_AVALIACAO_TTL_SECONDS * 1000).toISOString().slice(0, 10);
+    const statements = [
+      db.prepare("DELETE FROM avaliacoes_comentarios WHERE expira_em < ?").bind(today),
+    ];
+    if (typeof body.comentario === "string" && body.comentario.length > 0) {
+      statements.push(
+        db.prepare(
+          "INSERT INTO avaliacoes_comentarios (id, dia, versao, idioma, nota, comentario, expira_em) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        ).bind(crypto.randomUUID(), today, body.versao, body.idioma, body.nota, body.comentario, expires)
+      );
+    }
+    statements.push(
+      db.prepare(
+        "INSERT INTO avaliacoes_agregadas (versao, idioma, nota, total) VALUES (?, ?, ?, 1) " +
+        "ON CONFLICT(versao, idioma, nota) DO UPDATE SET total = total + 1"
+      ).bind(body.versao, body.idioma, body.nota)
+    );
+    await db.batch(statements);
+    return;
+  }
+
+  const statements = [];
+  const upsertSql =
+    "INSERT INTO estatisticas_agregadas (semana, versao, idioma, windows, ferramenta, tipo, total) VALUES (?, ?, ?, ?, ?, ?, ?) " +
+    "ON CONFLICT(semana, versao, idioma, windows, ferramenta, tipo) DO UPDATE SET total = total + excluded.total";
+
+  for (const [tool, n] of Object.entries(body.usos || {})) {
+    if (!TOOLS.has(tool) || !Number.isInteger(n) || n < 1) continue;
+    statements.push(db.prepare(upsertSql).bind(body.semana, body.versao, body.idioma, body.windows, tool, "uso", n));
+  }
+  for (const [tool, n] of Object.entries(body.falhas || {})) {
+    if (!TOOLS.has(tool) || !Number.isInteger(n) || n < 1) continue;
+    statements.push(db.prepare(upsertSql).bind(body.semana, body.versao, body.idioma, body.windows, tool, "falha", n));
+  }
+  if (statements.length > 0) {
+    await db.batch(statements);
+  }
+}
+
+/** Reserva em KV caso o banco D1 ainda não esteja vinculado ao Worker. */
+async function persistKv(kv, kind, body) {
   if (kind === "avaliacao") {
     if (typeof body.comentario === "string" && body.comentario.length > 0) {
       const day = new Date().toISOString().slice(0, 10);

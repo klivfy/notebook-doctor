@@ -13,7 +13,7 @@
         <TextBlock Text="Verificar registro" Style="{StaticResource PageTitle}" AutomationProperties.HeadingLevel="Level1"/>
         <TextBlock Grid.Row="1" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,12"
                    Text="Aponta só entradas do registro com prova de estarem quebradas: o arquivo que elas citam não existe mais, numa unidade que está presente. Não mexe em CLSID, ActiveX, bibliotecas de tipos, MUICache nem no Menu Iniciar. Cada item vai para um backup antes de sair, e dá para desfazer em Ações. Registro limpo não deixa o PC mais rápido: use para tirar lixo, não como ajuste de desempenho."/>
-        <DataGrid x:Name="Grid" Grid.Row="2" AutomationProperties.Name="Entradas do registro com prova de estarem quebradas" PreviewKeyDown="Grid_KeyDown">
+        <DataGrid x:Name="Grid" Grid.Row="2" AutomationProperties.Name="Entradas do registro com prova de estarem quebradas" PreviewKeyDown="Grid_KeyDown" SelectionChanged="Grid_SelectionChanged">
             <DataGrid.Columns>
                 <DataGridTemplateColumn Header="Apagar" Width="Auto" MinWidth="88">
                     <DataGridTemplateColumn.CellTemplate>

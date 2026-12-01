@@ -116,8 +116,11 @@ public partial class MainWindow
                 if (Simulate("Ligar o Modo Foco", "Baixaria a prioridade dos programas pesados em segundo plano e ativaria Alto desempenho, se existir. Nada seria fechado.")) return;
                 string msg = await Host.Focus.StartAsync(snap, Host.Health);
                 FocusBtn.Content = Loc.T("Desligar Modo Foco");
-                ActionLog.Add("Modo Foco ligado", msg);
-                ShowSnack("Modo Foco ligado", msg + " " + Loc.T("Nenhum programa foi fechado; ao desligar, tudo volta ao que era."),
+                await Task.Delay(4000);
+                string compare = ImpactComparison.CpuAndRam(snap, Host.Latest);
+                string detail = compare.Length > 0 ? $"{msg} · {compare}" : msg;
+                ActionLog.Add("Modo Foco ligado", detail);
+                ShowSnack("Modo Foco ligado", detail + " " + Loc.T("Nenhum programa foi fechado; ao desligar, tudo volta ao que era."),
                           "Desligar", () => Focus_Click(this, new RoutedEventArgs()));
             }
         }
@@ -197,8 +200,10 @@ public partial class MainWindow
         var after = Host.Latest;
         OptimizeBtn.IsEnabled = true;
 
-        string compare = before is null || after is null ? "" :
-            Loc.F("Antes → depois: espaço livre {0} → {1} · memória {2:0}% → {3:0}% · nota {4} → {5}.", Units.Gb(before.DiskFreeGB), Units.Gb(after.DiskFreeGB), before.RamPct, after.RamPct, scoreBefore, Host.Score.Score) + " ";
+        string fullCompare = ImpactComparison.Full(before, after, scoreBefore, Host.Score.Score);
+        string compare = fullCompare.Length > 0 ? fullCompare + " " : "";
+        if (fullCompare.Length > 0)
+            ActionLog.Add("Otimização rápida (comparativo)", fullCompare);
         string admin = Loc.T(AppInfo.IsAdmin ? "O SSD também foi otimizado (TRIM)." : "Pastas do Windows e otimização do SSD exigem o modo administrador.");
         // Resultado no próprio app, sem diálogo modal; o detalhe fica no registro de Ações
         var outcome = CleanOutcome.Describe(freed);

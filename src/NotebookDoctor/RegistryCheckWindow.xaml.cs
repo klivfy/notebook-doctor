@@ -61,6 +61,16 @@ public partial class RegistryCheckWindow : Window
         e.Handled = true;
     }
 
+    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_busy) return;
+        if (Grid.SelectedItem is RegRow row)
+        {
+            var brief = Explainability.ForRegistry(row.Issue);
+            Msg.Text = $"{brief.ProposedChangeLine} · {brief.CompactLine}";
+        }
+    }
+
     private void UpdateInfo()
     {
         if (!_scanned) { Info.Text = Loc.T("Clique em “Verificar agora”."); return; }

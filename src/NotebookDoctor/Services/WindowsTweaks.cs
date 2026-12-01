@@ -9,8 +9,13 @@ namespace NotebookDoctor.Services;
 public sealed record Tweak(string Id, string Title, string Current, string Why, string ActionLabel, string Preview,
                            bool NeedsAdmin, bool Recommended, bool CanApply)
 {
+    private ExplainableBrief Brief => Explainability.ForTweak(Id, Current, Preview, Recommended);
+
     public string Badge => Loc.T(!CanApply ? "Nada a fazer" : Recommended ? "Recomendado" : "Opcional");
     public string AdminNote => NeedsAdmin && !AppInfo.IsAdmin ? Loc.T("Exige o modo administrador") : "";
+    public string ProposedChangeLine => Brief.ProposedChangeLine;
+    public string RiskLine => Brief.RiskLine;
+    public string UndoLine => Brief.UndoLine;
 
     // U1: Title e ActionLabel ficam em português (Apply decide pelo rótulo); a tela mostra estes
     public string TitleText => Loc.T(Title);
