@@ -200,4 +200,40 @@ public sealed class LicenseEngineTests
         Assert.Equal(LicenseMode.Free, state.Mode);
         Assert.False(state.IsPro);
     }
+
+    [Fact]
+    public void Catalogo_mantem_tudo_liberado_na_estreia_e_restringe_pro_quando_ativado()
+    {
+        DateTime start = new(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+        var freeState = LicenseEngine.Evaluate(new LicenseSnapshot(start, start.AddDays(20), null), start.AddDays(20));
+
+        Assert.False(LicenseCatalog.EnforcementEnabled);
+        Assert.True(LicenseCatalog.IsAllowed(LicenseFeature.NtfsDeepRecovery, freeState));
+        Assert.False(LicenseCatalog.IsAllowed(LicenseFeature.NtfsDeepRecovery, freeState, enforce: true));
+        Assert.True(LicenseCatalog.IsAllowed(LicenseFeature.CoreDiagnostics, freeState, enforce: true));
+    }
+
+    [Fact]
+    public void Chave_manual_assinada_ecdsa_valida_offline_e_recusa_adulteracao()
+    {
+        using var ecdsa = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        string pubHex = Convert.ToHexString(ecdsa.ExportSubjectPublicKeyInfo());
+        DateTime now = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+        var payload = new SignedLicensePayload("NotebookDoctor", IsPerpetual: true, ExpiresAtUtc: null, IssuedAtUtc: now);
+        string payloadB64 = SignedLicenseKey.ToBase64Url(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(payload));
+        byte[] sig = ecdsa.SignData(System.Text.Encoding.ASCII.GetBytes(payloadB64), System.Security.Cryptography.HashAlgorithmName.SHA256);
+        string token = $"ND1.{payloadB64}.{SignedLicenseKey.ToBase64Url(sig)}";
+
+        var ok = SignedLicenseKey.Verify(token, now, [pubHex]);
+        Assert.NotNull(ok);
+        Assert.True(ok!.IsPro);
+        Assert.True(ok.IsPerpetual);
+        Assert.Equal(LicenseSource.ManualKey, ok.Source);
+
+        // Qualquer alteração no payload invalida a assinatura
+        var tamperedPayload = new SignedLicensePayload("NotebookDoctor", IsPerpetual: true, ExpiresAtUtc: null, IssuedAtUtc: now.AddMinutes(1));
+        string tamperedB64 = SignedLicenseKey.ToBase64Url(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(tamperedPayload));
+        Assert.Null(SignedLicenseKey.Verify($"ND1.{tamperedB64}.{SignedLicenseKey.ToBase64Url(sig)}", now, [pubHex]));
+    }
 }
