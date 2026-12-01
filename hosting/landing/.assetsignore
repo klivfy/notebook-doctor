@@ -1,0 +1,6 @@
+wrangler.toml
+package.json
+package-lock.json
+LEIA-ME.md
+node_modules
+.wrangler

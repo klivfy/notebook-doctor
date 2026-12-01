@@ -1,0 +1,11 @@
+# Páginas institucionais e legais do Notebook Doctor (Privacidade, Termos de Uso e Suporte).
+name = "notebookdoctor-site"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+[observability]
+enabled = false
+
+[observability.traces]
+enabled = false

@@ -1,3 +1,6 @@
+Microsoft Store readiness and support pages (new)
+• In the Microsoft Store edition, visual checks and the public privacy policy, terms of use and support pages are available in Portuguese, English and Spanish.
+
 Security, data and accessibility review (new)
 • Steady numbers and a mini-widget that follows text size: the live values (CPU, memory, disk and the score) and the number columns in tables use fixed-width digits; the mini-widget grows when the Windows "Text size" goes up, instead of clipping the value. In High Contrast, the tray icon uses system colors and shows the state by shape (ring, circle or square).
 • Network privacy: the Network and internet window lists saved Wi-Fi networks, flags open ones or those with old protection and shows a QR code so guests can join without typing the password; on your phone's internet, the app warns you about what is using up your data plan; presentation mode (in the tray) silences alerts, hides desktop icons and keeps the screen on; Video calls clears recent files before you share your screen (with Undo); and Scan for malware flags a hosts file or proxy script that redirects banking, email or updates.

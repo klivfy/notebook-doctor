@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook Doctor — veja por que o notebook está lento</title>
+  <meta name="description" content="Diagnóstico em português claro, limpeza segura, simulação e Desfazer. Para Windows 10 e 11.">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir ao conteúdo</a>
+
+  <header class="top">
+    <a class="mark" href="#">Notebook Doctor</a>
+    <nav aria-label="Seções">
+      <ul class="top-links">
+        <li><a href="#como">Como funciona</a></li>
+        <li><a href="#telas">Telas</a></li>
+        <li><a href="#ferramentas">Ferramentas</a></li>
+        <li><a href="#perguntas">Perguntas</a></li>
+      </ul>
+    </nav>
+    <a class="top-action" href="#baixar">Baixar</a>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="hero-copy reveal">
+        <h1 id="titulo">Veja o gargalo</h1>
+        <p class="hero-lead">Por que o notebook está lento, em português. Simule a correção e só então aplique, com Desfazer.</p>
+        <div class="hero-actions">
+          <a class="top-action" href="#baixar">Baixar para Windows</a>
+          <a class="link-arrow" href="#como">Como funciona</a>
+        </div>
+      </div>
+
+      <div class="reveal" style="transition-delay:80ms">
+        <div class="frag-hero" data-ui aria-label="Demonstração da nota de saúde">
+          <div class="score">
+            <div>
+              <div class="score-label">Nota de saúde</div>
+              <div class="score-num" id="scoreNum" data-tone="warn">72</div>
+            </div>
+            <button type="button" class="chip" id="simChip" aria-pressed="false">Simulação</button>
+          </div>
+          <div class="frag-main">
+            <p class="frag-title">O que está pesando agora</p>
+            <button type="button" class="finding" data-id="cpu" aria-pressed="true">
+              <strong>Processador em alta</strong>
+              <span class="fix">Corrigir</span>
+              <span>Chrome e Teams juntos acima de 40% por vários minutos.</span>
+            </button>
+            <button type="button" class="finding" data-id="disk" aria-pressed="false">
+              <strong>Disco quase cheio</strong>
+              <span class="fix">Abrir Limpeza</span>
+              <span>Menos de 10% livre no SSD do sistema.</span>
+            </button>
+            <button type="button" class="finding" data-id="bat" aria-pressed="false">
+              <strong>Bateria desgastada</strong>
+              <span class="fix">Ver relatório</span>
+              <span>Capacidade atual bem abaixo da de fábrica.</span>
+            </button>
+            <p class="sim-out" id="simOut" aria-live="polite">Toque em Simulação para ver o que mudaria sem alterar o Windows.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="como" aria-labelledby="como-titulo">
+      <h2 id="como-titulo" class="reveal">Diagnóstico, depois a mão</h2>
+      <div class="how">
+        <article class="how-row reveal">
+          <div class="how-copy">
+            <h3>Lê o que o Windows já sabe</h3>
+            <p>CPU, memória, disco, bateria e o que abre com o computador, em linguagem que dá para decidir.</p>
+          </div>
+          <div class="how-media">
+            <div class="crossfade" aria-hidden="true">
+              <img class="is-on" src="assets/ui-inicio-claro.png" width="1600" height="1000" alt="" decoding="async">
+              <img src="assets/ui-inicio-escuro.png" width="1600" height="1000" alt="" decoding="async">
+              <img src="assets/ui-processos.png" width="1600" height="1000" alt="" decoding="async">
+            </div>
+          </div>
+        </article>
+        <article class="how-row reveal">
+          <div class="how-copy">
+            <h3>Simula antes de mexer</h3>
+            <p>O modo simulação mostra o que seria alterado. Nada grava no sistema enquanto o chip está ligado.</p>
+          </div>
+          <div class="how-media">
+            <div class="media-clip">
+              <video
+                autoplay muted loop playsinline preload="metadata"
+                poster="assets/computer-boot-poster.jpg"
+                width="854" height="480"
+                aria-label="Animação de uma placa-mãe ligando"
+              >
+                <source src="assets/computer-boot.webm" type="video/webm">
+              </video>
+            </div>
+          </div>
+        </article>
+        <article class="how-row reveal">
+          <div class="how-copy">
+            <h3>Aplica com Desfazer</h3>
+            <p>Cada correção relevante vai para Ações. Se algo não agradar, volta com um clique — quando o Windows permitir desfazer.</p>
+          </div>
+          <div class="how-media">
+            <div class="drift">
+              <img src="assets/thinkpad-t430-keyboard.jpg" width="1920" height="1440" alt="Teclado de um ThinkPad visto de perto" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="telas" aria-labelledby="telas-titulo">
+      <h2 id="telas-titulo" class="reveal">As telas de verdade</h2>
+      <div class="board reveal">
+        <figure class="a">
+          <img src="assets/ui-inicio-claro.png" width="1600" height="1000" alt="Painel Início com nota, métricas e recomendações" loading="lazy" decoding="async">
+          <figcaption>Início</figcaption>
+        </figure>
+        <figure class="b">
+          <img src="assets/ui-processos.png" width="1600" height="1000" alt="Lista de processos com uso de CPU e memória" loading="lazy" decoding="async">
+          <figcaption>Processos</figcaption>
+        </figure>
+        <figure class="c">
+          <img src="assets/ui-limpeza.png" width="1600" height="1000" alt="Aba Limpeza com categorias de arquivos temporários" loading="lazy" decoding="async">
+          <figcaption>Limpeza</figcaption>
+        </figure>
+        <figure class="d">
+          <img src="assets/ibm-thinkpad-365e-closed.jpg" width="1398" height="936" alt="Notebook ThinkPad fechado, fotografia de museu" loading="lazy" decoding="async">
+          <figcaption>O aparelho</figcaption>
+        </figure>
+        <figure class="e">
+          <img src="assets/sony-vaio-mainboard-xray-hg.jpg" width="1920" height="1633" alt="Placa-mãe de notebook em radiografia" loading="lazy" decoding="async">
+          <figcaption>Por baixo</figcaption>
+        </figure>
+        <figure class="f">
+          <img src="assets/banner-hero.png" width="1920" height="1080" alt="Arte de divulgação do Notebook Doctor" loading="lazy" decoding="async">
+          <figcaption>Produto</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="ferramentas" aria-labelledby="ferramentas-titulo">
+      <h2 id="ferramentas-titulo" class="reveal">O que ele faz</h2>
+      <div class="commands" role="list">
+        <button type="button" class="cmd reveal" role="listitem" aria-expanded="true" data-cmd>
+          <span class="cmd-name">Limpar com revisão</span>
+          <span class="cmd-body"><p>Temporários, caches e limpeza avançada. Senhas, cookies e favoritos ficam de fora. Você marca o que sai.</p></span>
+        </button>
+        <button type="button" class="cmd reveal" role="listitem" aria-expanded="false" data-cmd>
+          <span class="cmd-name">Programas e sobras</span>
+          <span class="cmd-body"><p>Desinstala, procura restos, atualiza pelo WinGet quando a edição permitir, e monitora uma instalação para remover exatamente o que ela criou.</p></span>
+        </button>
+        <button type="button" class="cmd reveal" role="listitem" aria-expanded="false" data-cmd>
+          <span class="cmd-name">Bateria e calor</span>
+          <span class="cmd-body"><p>Watts, previsão de duração, Modo Colo e Modo sobrevivência. Aviso quando o carregador não dá conta.</p></span>
+        </button>
+        <button type="button" class="cmd reveal" role="listitem" aria-expanded="false" data-cmd>
+          <span class="cmd-name">Rede e chamadas</span>
+          <span class="cmd-body"><p>“Conectado, mas não navega”, DNS, Wi‑Fi salvo com QR, e videochamadas com quem usa câmera e microfone.</p></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="section" id="provas" aria-labelledby="provas-titulo">
+      <div class="proof-grid reveal">
+        <div class="tile tile-head">
+          <h2 id="provas-titulo">Feito para confiar</h2>
+          <p>Sem telemetria ligada por padrão. Confirmação com Cancelar como padrão.</p>
+        </div>
+        <div class="tile"><strong>Simulação</strong><p>Vê o efeito antes de gravar.</p></div>
+        <div class="tile"><strong>Desfazer</strong><p>Aba Ações com o histórico.</p></div>
+        <div class="tile"><strong>pt · en · es</strong><p>Interface nos três idiomas.</p></div>
+        <div class="tile"><strong>Win 10/11</strong><p>x64 e Arm64 no instalador.</p></div>
+        <div class="tile"><strong>Store</strong><p>Edição sem atualizador próprio.</p></div>
+        <div class="tile"><strong>Sala limpa</strong><p>APIs públicas do Windows.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="perguntas" aria-labelledby="faq-titulo">
+      <div class="faq-layout">
+        <h2 id="faq-titulo" class="reveal">Perguntas</h2>
+        <div class="faq-list reveal">
+          <details name="faq">
+            <summary>Ele apaga meus arquivos?</summary>
+            <p>Limpeza e exclusões pedem confirmação. Senhas, cookies, favoritos e dados de jogos nunca entram. Há modo simulação e Desfazer quando a ação permite.</p>
+          </details>
+          <details name="faq">
+            <summary>Precisa de administrador?</summary>
+            <p>Muitas leituras funcionam sem. Limpar pastas do sistema, TRIM, alguns ajustes e ferramentas do Windows pedem elevação — o app avisa e oferece reiniciar como administrador.</p>
+          </details>
+          <details name="faq">
+            <summary>Envia dados para a Klivfy?</summary>
+            <p>Não por padrão. Avaliação e estatísticas anônimas só com clique ou opção ligada. A política está no app e no site.</p>
+          </details>
+          <details name="faq">
+            <summary>Serve para desktop também?</summary>
+            <p>Sim. Nasceu para notebook (bateria, calor, colo), mas diagnóstico, limpeza, programas e rede valem em desktop Windows.</p>
+          </details>
+          <details name="faq">
+            <summary>Onde baixar?</summary>
+            <p>Instalador assinado pela Klivfy (quando publicado) ou Microsoft Store na edição da Loja. Até a publicação, use o suporte em klivfy.com/suporte.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="baixar" aria-labelledby="baixar-titulo">
+      <div class="cta-grid reveal">
+        <div>
+          <p id="baixar-titulo">Baixe e veja o gargalo nesta semana.</p>
+          <a class="top-action" href="https://klivfy.com/suporte">Pedir o instalador</a>
+          <p class="cta-note">O instalador assinado entra quando o certificado de produção estiver ativo. Na Store, a Microsoft atualiza.</p>
+        </div>
+        <img class="cta-shot" src="assets/ui-inicio-escuro.png" width="1600" height="1000" alt="Início do app no tema escuro" loading="lazy" decoding="async">
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div class="tile foot-legal">
+        <p>Utilitário de diagnóstico e manutenção para Windows, da Klivfy.</p>
+        <p>© 2026 Klivfy Tecnologia</p>
+      </div>
+      <nav class="tile foot-nav" aria-label="Rodapé">
+        <ul>
+          <li><a href="#como">Como funciona</a></li>
+          <li><a href="#telas">Telas</a></li>
+          <li><a href="https://klivfy.com/pt-BR/privacidade">Privacidade</a></li>
+          <li><a href="https://klivfy.com/pt-BR/termos-de-uso">Termos</a></li>
+        </ul>
+      </nav>
+      <div class="tile foot-place">
+        <strong id="clock">—</strong>
+        <p>Horário local</p>
+      </div>
+      <div class="tile foot-mail">
+        <a href="https://klivfy.com/suporte">klivfy.com/suporte</a>
+      </div>
+      <div class="tile foot-word" aria-hidden="true"><span>Notebook Doctor</span></div>
+      <a class="tile foot-invite" href="#baixar">
+        <strong>Começar agora</strong>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg>
+      </a>
+    </div>
+    <p class="credits">Capturas de tela: interface do Notebook Doctor (Klivfy). Pictures and footage: <a href="https://commons.wikimedia.org/wiki/File:ThinkPad_T430_(keyboard).jpg">“ThinkPad T430 (keyboard)”</a> by Vitaly Zdanevich, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>, via Wikimedia Commons; <a href="https://commons.wikimedia.org/w/index.php?curid=133514780">“IBM ThinkPad 365e closed”</a> by The Science Museum UK, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, via Wikimedia Commons; <a href="https://commons.wikimedia.org/w/index.php?curid=97146883">“Sony-vaio-mainboard-xray hg”</a> by Hannes Grobe, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons; <a href="https://commons.wikimedia.org/wiki/File:Computer.ogv">“Computer”</a> by Marina Afán Espinosa, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons.</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Notebook Doctor · Klivfy</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #1a1a1a; --muted: #555; --bg: #fafafa; --card: #fff; --border: #e5e5e5; --accent: #0f6cbd; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #f2f2f2; --muted: #aaa; --bg: #111; --card: #1b1b1b; --border: #2c2c2c; --accent: #60a5fa; }
+    }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.55; }
+    main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 2.15rem; margin: 0 0 .5rem; line-height: 1.2; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 .75rem; }
+    p, li { color: var(--fg); }
+    .muted { color: var(--muted); font-size: .95rem; }
+    a { color: var(--accent); }
+    ul { padding-left: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.35rem; margin: 1rem 0; }
+    code { font-size: .92em; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="muted">Klivfy · Notebook Doctor</p>
+  <h1>Privacy Policy</h1>
+  <p class="muted">Updated November 30, 2026. This policy covers the Notebook Doctor Windows application and the endpoints on klivfy.com that it may contact.</p>
+
+  <div class="card">
+    <h2>Summary</h2>
+    <p>Notebook Doctor runs locally on your computer and <strong>does not send data by default</strong>. Data reaches Klivfy only when you turn on anonymous usage statistics or click “Send rating”. We do not use installation identifiers, cookies on those routes, advertising, or data sales.</p>
+  </div>
+
+  <h2>What stays on your computer</h2>
+  <ul>
+    <li>Usage history (CPU, memory, disk, and heaviest programs for up to 30 days), your preferences, logged actions for Undo, and displayed alerts.</li>
+    <li>Local cache files (installed program folder sizes, battery power and wear history, local backups for Undo) and, only if you enable it, crash reports redacted of personal details.</li>
+    <li>If a settings password is set, only a derived cryptographic hash (PBKDF2-SHA256) is stored locally.</li>
+  </ul>
+  <p>Everything stays inside the app's data folder (“Open data folder” in Settings › About). Uninstalling the app or deleting that folder removes this data. Saved Wi-Fi networks and the <code>hosts</code> file are read locally only for display; Wi-Fi passwords are never stored or transmitted.</p>
+
+  <h2>When the app uses the internet</h2>
+  <ul>
+    <li><strong>Check for updates:</strong> in the direct distribution edition, the app checks <code>https://klivfy.com/notebookdoctor/versao.json</code> once a day (if enabled) or on demand, sending no personal data. In the Microsoft Store edition, updates are delivered exclusively by the Microsoft Store.</li>
+    <li><strong>Rate the app (explicit opt-in):</strong> sends a POST to <code>https://klivfy.com/notebookdoctor/avaliacao</code> only after you click “Send rating” and confirm the exact payload shown on screen (1–5 star score, optional comment with personal details replaced by placeholders, app version, and language). No user or machine identifier is sent. Ratings with comments are retained for up to <strong>24 months</strong>; ratings without comments only increment aggregate counters.</li>
+    <li><strong>Anonymous usage statistics (off by default):</strong> if enabled in Settings › Privacy, sends a POST to <code>https://klivfy.com/notebookdoctor/estatisticas</code> at most once a week with tool usage/failure counts, app version, language, Windows family (10 or 11), and ISO week. File names, program names, MAC addresses, serial numbers, and error messages are never sent. Counts are aggregated immediately and raw submissions are not stored; turning the option off deletes local counts.</li>
+    <li><strong>User-initiated checks and links:</strong> network/DNS diagnostics (router, 1.1.1.1, 8.8.8.8, 9.9.9.9, klivfy.com, github.com, and wikipedia.org), official OEM driver pages, and Support, Terms of Use, or Privacy Policy pages open only when you click them.</li>
+    <li><strong>Support package:</strong> the <code>.zip</code> file is created locally on your PC (with user name, computer name, and personal paths replaced by placeholders) and only reaches Klivfy if you attach it yourself to a support ticket.</li>
+  </ul>
+
+  <h2>Server protection and retention</h2>
+  <p>On the rating and statistics endpoints, the client IP address is processed only ephemerally via an hourly cryptographic hash for rate limiting (up to 10 requests per hour per route, expiring after 1 hour) and is <strong>never stored</strong> in databases, application logs, traces, or analytics files. Data is handled solely by Klivfy Tecnologia e Consultoria em TI LTDA and is never sold or used for advertising.</p>
+
+  <h2>Contact</h2>
+  <p>Privacy questions or requests: <a href="/en-US/suporte">klivfy.com/suporte</a> · <a href="mailto:suporte@klivfy.com">suporte@klivfy.com</a>.</p>
+  <p class="muted">Languages: <a href="/pt-BR/privacidade">Português</a> · <strong>English</strong> · <a href="/es-ES/privacidade">Español</a> — See also: <a href="/en-US/termos-de-uso">Terms of Use</a> · <a href="/en-US/suporte">Support</a></p>
+</main>
+</body>
+</html>

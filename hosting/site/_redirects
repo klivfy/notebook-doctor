@@ -1,0 +1,8 @@
+# Rotas limpas e aliases caso publicado no Cloudflare Pages em vez de Worker
+/termos /pt-BR/termos-de-uso.html 200
+/termos-de-uso /pt-BR/termos-de-uso.html 200
+/privacidade /pt-BR/privacidade.html 200
+/suporte /pt-BR/suporte.html 200
+/pt-BR/termos /pt-BR/termos-de-uso.html 200
+/en-US/termos /en-US/termos-de-uso.html 200
+/es-ES/termos /es-ES/termos-de-uso.html 200

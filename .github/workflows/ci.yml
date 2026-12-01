@@ -25,8 +25,19 @@ jobs:
       - name: Compilar o app
         run: dotnet build src/NotebookDoctor/NotebookDoctor.csproj -c Release -p:EnableWindowsTargeting=true
 
+      - name: Compilar e testar edição da Microsoft Store
+        run: |
+          dotnet build src/NotebookDoctor/NotebookDoctor.csproj -c Release -p:StoreBuild=true -p:EnableWindowsTargeting=true
+          dotnet test tests/NotebookDoctor.Tests -c Release -p:StoreBuild=true -p:EnableWindowsTargeting=true --filter "FullyQualifiedName~StoreEditionTests"
+
       - name: Testes
         run: dotnet test tests/NotebookDoctor.Tests -c Release --logger "trx;LogFileName=resultados.trx"
+
+      - name: Testar receptores e páginas web
+        run: |
+          node hosting/site/scripts/build.mjs --check
+          node --test hosting/receptores/test/receptores.test.js
+          node --test hosting/site/test/site.test.js
 
       # Leva 8.4 (C20): garante que o app também publica para PCs Arm (Snapdragon). Não roda lá; só prova que compila e empacota.
       - name: Publicar para Windows Arm64

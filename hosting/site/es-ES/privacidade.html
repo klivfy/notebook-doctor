@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidad — Notebook Doctor · Klivfy</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #1a1a1a; --muted: #555; --bg: #fafafa; --card: #fff; --border: #e5e5e5; --accent: #0f6cbd; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #f2f2f2; --muted: #aaa; --bg: #111; --card: #1b1b1b; --border: #2c2c2c; --accent: #60a5fa; }
+    }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.55; }
+    main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 2.15rem; margin: 0 0 .5rem; line-height: 1.2; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 .75rem; }
+    p, li { color: var(--fg); }
+    .muted { color: var(--muted); font-size: .95rem; }
+    a { color: var(--accent); }
+    ul { padding-left: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.35rem; margin: 1rem 0; }
+    code { font-size: .92em; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="muted">Klivfy · Notebook Doctor</p>
+  <h1>Política de privacidad</h1>
+  <p class="muted">Actualizada el 30 de noviembre de 2026. Esta página cubre la aplicación Notebook Doctor para Windows y las direcciones en klivfy.com que puede consultar.</p>
+
+  <div class="card">
+    <h2>Resumen</h2>
+    <p>Notebook Doctor funciona localmente en tu ordenador y <strong>no envía datos por defecto</strong>. Solo se envía información a Klivfy si activas las estadísticas anónimas o haces clic en “Enviar valoración”. No utilizamos identificadores de instalación, cookies en esas rutas, publicidad ni venta de datos.</p>
+  </div>
+
+  <h2>Qué se guarda en tu ordenador</h2>
+  <ul>
+    <li>Historial de uso (CPU, memoria, disco y programas más pesados hasta 30 días), tus preferencias, acciones para Deshacer y avisos mostrados.</li>
+    <li>Archivos locales de lectura rápida (tamaño de carpetas de programas, historial de consumo y desgaste de batería, copias locales para Deshacer) y, solo si lo activas, informes de fallos sin datos personales.</li>
+    <li>Si defines una contraseña de configuración, únicamente se guarda localmente un código criptográfico derivado (PBKDF2-SHA256).</li>
+  </ul>
+  <p>Todo permanece en la carpeta de datos de la aplicación (“Abrir carpeta de datos” en Configuración › Acerca de). Desinstalar la app o borrar esa carpeta elimina estos datos. Las redes Wi-Fi guardadas y el archivo <code>hosts</code> se leen localmente solo para mostrarlos en pantalla; las contraseñas de Wi-Fi nunca se guardan ni se envían.</p>
+
+  <h2>Cuándo la aplicación usa internet</h2>
+  <ul>
+    <li><strong>Buscar actualización:</strong> en la edición de distribución directa, consulta <code>https://klivfy.com/notebookdoctor/versao.json</code> una vez al día (si está activado) o bajo petición, sin enviar datos personales. En la edición de Microsoft Store, las actualizaciones se entregan exclusivamente mediante la propia Store.</li>
+    <li><strong>Valorar la aplicación (opt-in explícito):</strong> envía un POST a <code>https://klivfy.com/notebookdoctor/avaliacao</code> únicamente después de hacer clic en “Enviar valoración” y confirmar el texto exacto mostrado en pantalla (nota de 1 a 5, comentario opcional con datos personales sustituidos por marcadores, versión e idioma de la app). Sin identificador personal ni del equipo. Las valoraciones con comentario se conservan como máximo <strong>24 meses</strong>; las valoraciones sin comentario solo incrementan contadores agregados.</li>
+    <li><strong>Estadísticas de uso anónimas (desactivadas por defecto):</strong> si las activas en Configuración › Privacidad, envía un POST a <code>https://klivfy.com/notebookdoctor/estatisticas</code> como máximo una vez por semana con recuentos por herramienta, versión, idioma, familia de Windows (10 u 11) y semana ISO. Nunca se envían nombres de archivos o programas, direcciones MAC, números de serie ni textos de error. Los recuentos se agregan al instante y el envío bruto no se guarda; desactivar la opción borra el recuento local.</li>
+    <li><strong>Acciones bajo clic:</strong> las pruebas de red/DNS (router, 1.1.1.1, 8.8.8.8, 9.9.9.9, klivfy.com, github.com y wikipedia.org), enlaces oficiales de fabricantes y las páginas de Soporte, Términos de uso y Política de privacidad solo se abren cuando haces clic.</li>
+    <li><strong>Paquete para soporte:</strong> el archivo <code>.zip</code> se crea en tu ordenador (sustituyendo usuario, nombre del equipo y rutas personales por marcadores) y solo llega a Klivfy si tú mismo lo adjuntas a una solicitud de soporte.</li>
+  </ul>
+
+  <h2>Protección en el servidor y retención</h2>
+  <p>En las rutas de valoración y estadísticas, la dirección IP se procesa únicamente de forma efímera mediante un hash criptográfico por hora para límite de uso (hasta 10 peticiones por hora por ruta, caducidad de 1 hora) y <strong>nunca se graba</strong> en bases de datos, registros de aplicación, trazas ni archivos de análisis. Los datos pertenecen exclusivamente a la operación técnica de Klivfy Tecnologia e Consultoria em TI LTDA y nunca se venden ni usan para publicidad.</p>
+
+  <h2>Contacto</h2>
+  <p>Consultas o solicitudes sobre privacidad: <a href="/es-ES/suporte">klivfy.com/suporte</a> · <a href="mailto:suporte@klivfy.com">suporte@klivfy.com</a>.</p>
+  <p class="muted">Idiomas: <a href="/pt-BR/privacidade">Português</a> · <a href="/en-US/privacidade">English</a> · <strong>Español</strong> — Ver también: <a href="/es-ES/termos-de-uso">Términos de uso</a> · <a href="/es-ES/suporte">Soporte</a></p>
+</main>
+</body>
+</html>

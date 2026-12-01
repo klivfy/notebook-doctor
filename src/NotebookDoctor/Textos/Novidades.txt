@@ -1,3 +1,6 @@
+Preparação para a Microsoft Store e páginas de suporte (novo)
+• Na edição da Microsoft Store, a verificação visual e as páginas públicas de privacidade, termos de uso e suporte ficam disponíveis em português, inglês e espanhol.
+
 Revisão de segurança, dados e acessibilidade (novo)
 • Números que não tremem e mini-widget que acompanha o texto: os valores ao vivo (uso de CPU, memória, disco e a nota) e as colunas de números das tabelas usam algarismos de largura fixa; o mini-widget cresce quando o "Tamanho do texto" do Windows aumenta, em vez de cortar o valor. No Alto Contraste, o ícone da bandeja usa as cores do sistema e mostra o estado pela forma (anel, círculo ou quadrado).
 • Privacidade na rede: a janela Rede e internet lista as redes Wi-Fi salvas, aponta as abertas ou com proteção antiga e mostra o código QR para a visita entrar sem digitar a senha; na internet do celular, o app avisa quem está gastando a franquia; o modo apresentação (na bandeja) silencia os avisos, esconde os ícones da área de trabalho e mantém a tela acesa; Videochamadas limpa os arquivos recentes antes de compartilhar a tela (com Desfazer); e Verificar malware aponta o arquivo hosts ou o script de proxy que desviam banco, e-mail ou atualizações.

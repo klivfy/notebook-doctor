@@ -1,0 +1,14 @@
+# Página de divulgação do Notebook Doctor (Cloudflare Workers Static Assets).
+name = "notebookdoctor-landing"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+[assets]
+directory = "."
+not_found_handling = "404-page"
+
+[observability]
+enabled = false
+
+[observability.traces]
+enabled = false

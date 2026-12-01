@@ -141,4 +141,26 @@ public class ReceptoresContractTests
         Assert.Contains(KlivfyUrls.Usage, doc);
         foreach (var tool in Telemetry.Tools) Assert.Contains($"`{tool}`", doc);
     }
+
+    [Fact]
+    public void Workers_web_respeitam_contrato_de_ferramentas_rotas_e_privacidade()
+    {
+        string workerJs = File.ReadAllText(Path.Combine(RepoPaths.Root, "hosting", "receptores", "src", "index.js"));
+        foreach (var tool in Telemetry.Tools) Assert.Contains($"\"{tool}\"", workerJs);
+
+        string wrangler = File.ReadAllText(Path.Combine(RepoPaths.Root, "hosting", "receptores", "wrangler.toml"));
+        Assert.Contains("enabled = false", wrangler);
+        Assert.DoesNotContain("enabled = true", wrangler);
+
+        string siteWorker = File.ReadAllText(Path.Combine(RepoPaths.Root, "hosting", "site", "src", "index.js"));
+        foreach (string fullUrl in new[]
+        {
+            KlivfyUrls.Support, KlivfyUrls.Terms, KlivfyUrls.Privacy,
+            KlivfyUrls.TermsEn, KlivfyUrls.TermsEs, KlivfyUrls.PrivacyEn, KlivfyUrls.PrivacyEs,
+        })
+        {
+            string route = new Uri(fullUrl).AbsolutePath;
+            Assert.Contains($"\"{route}\":", siteWorker);
+        }
+    }
 }

@@ -141,9 +141,21 @@ curl -i -X POST https://klivfy.com/notebookdoctor/estatisticas -H 'Content-Type:
 Depois de publicar: no app, Configurações › Avaliar › "Enviar avaliação" deve mostrar "Avaliação enviada. Obrigado!", e
 Configurações › Privacidade › "Ver o que seria enviado" mostra o mesmo formato da seção 3.
 
-## 6. O que ainda decide a Klivfy
+## 6. Implementação no repositório (2026-11-30)
 
-1. Onde hospedar (função de borda, servidor próprio) e como mascarar o IP nas duas rotas.
+Código e testes: `hosting/receptores/` (Worker + KV, `npm test` com 12 casos de contrato, rate-limit com hash horário SHA-256 sem IP no KV, observabilidade/traces desligados e retenção automática de 24 meses para comentários).
+
+**Ambiente publicado (Workers.dev):** `https://notebookdoctor-receptores.flaviosousa-11.workers.dev`  
+Rotas: `/notebookdoctor/avaliacao` e `/notebookdoctor/estatisticas` (conferidas com 204/400).  
+KV: `NOTEBOOKDOCTOR_RECEPTORES` (`e77a04c04aad4cbb816dc85a4042542a`, com `preview_id` isolado).
+
+**Ainda falta para produção:** a zona DNS de `klivfy.com` não está nesta conta Cloudflare. Quando existir, rodar `pwsh scripts/release/publicar-web.ps1` e criar Worker Routes / Custom Domains apontando `klivfy.com/notebookdoctor/*` para `notebookdoctor-receptores` (sem mudar o app). Até lá o app continua falhando em silêncio nesses POSTs, como previsto.
+
+Páginas de privacidade, termos e suporte: `hosting/site/` (`npm test` com 15 casos verificando rotas e idiomas `pt-BR`, `en-US` e `es-ES`), com pré-produção em `https://notebookdoctor-site.flaviosousa-11.workers.dev` (`/privacidade`, `/termos-de-uso`, `/suporte`, `/pt-BR/…`, `/en-US/…`, `/es-ES/…`). Apontar `klivfy.com/pt-BR/privacidade` etc. para este Worker (ou Pages) quando o DNS estiver na conta.
+
+## 7. O que ainda decide a Klivfy
+
+1. Apontar `klivfy.com` (DNS) para a conta que hospeda o Worker/Pages e mascarar IP nos logs de acesso.
 2. O prazo de retenção definitivo das avaliações com comentário (a sugestão acima é 24 meses).
 3. Quem lê as avaliações e como são tratadas (spam, ofensas, pedidos de apagar).
-4. Publicar `klivfy.com/privacidade` com as duas coletas antes de liberar uma versão do app que as chame.
+4. Publicar `klivfy.com/privacidade` (e locais da Loja) com as duas coletas **antes** de anunciar uma versão que dependa dos receptores em produção.

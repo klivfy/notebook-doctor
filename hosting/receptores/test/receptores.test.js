@@ -1,0 +1,200 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import worker, {
+  TOOLS,
+  RETENTION_AVALIACAO_TTL_SECONDS,
+  RATE_LIMIT_TTL_SECONDS,
+} from "../src/index.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, "../../..");
+
+function req(routePath, body, headers = {}) {
+  return new Request(`https://example.test${routePath}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+function createMemoryKv() {
+  const map = new Map();
+  const optionsByKey = new Map();
+  return {
+    map,
+    optionsByKey,
+    async get(key) {
+      return map.has(key) ? map.get(key) : null;
+    },
+    async put(key, value, options) {
+      map.set(key, String(value));
+      optionsByKey.set(key, options || {});
+    },
+  };
+}
+
+function createCtx() {
+  const pending = [];
+  return {
+    waitUntil(promise) {
+      pending.push(promise);
+    },
+    async flush() {
+      await Promise.all(pending);
+    },
+  };
+}
+
+const statelessEnv = { STORE: null };
+
+describe("receptores", () => {
+  it("avaliacao valida -> 204", async () => {
+    const r = await worker.fetch(req("/notebookdoctor/avaliacao", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 4, comentario: "Gostei",
+    }), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 204);
+  });
+
+  it("nota fora da faixa -> 400", async () => {
+    const r = await worker.fetch(req("/notebookdoctor/avaliacao", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 6,
+    }), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 400);
+  });
+
+  it("campo estranho em estatisticas -> 400", async () => {
+    const r = await worker.fetch(req("/notebookdoctor/estatisticas", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
+      semana: "2026-W44", usos: {}, falhas: {}, id: "x",
+    }), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 400);
+  });
+
+  it("ferramenta fora da lista -> 400", async () => {
+    const r = await worker.fetch(req("/notebookdoctor/estatisticas", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
+      semana: "2026-W44", usos: { "chrome.exe": 3 }, falhas: {},
+    }), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 400);
+  });
+
+  it("estatistica valida -> 204", async () => {
+    const r = await worker.fetch(req("/notebookdoctor/estatisticas", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "es", windows: "10",
+      semana: "2026-W01", usos: { limpeza: 2 }, falhas: {},
+    }), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 204);
+  });
+
+  it("content-type errado -> 415", async () => {
+    const r = await worker.fetch(new Request("https://example.test/notebookdoctor/avaliacao", {
+      method: "POST",
+      headers: { "content-type": "text/plain" },
+      body: "{}",
+    }), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 415);
+  });
+
+  it("corpo acima de 4 KB -> 413", async () => {
+    const big = JSON.stringify({
+      app: "NotebookDoctor",
+      versao: "1.1.0",
+      idioma: "pt",
+      nota: 5,
+      comentario: "x".repeat(4200),
+    });
+    const r = await worker.fetch(req("/notebookdoctor/avaliacao", big), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 413);
+  });
+
+  it("GET -> 405", async () => {
+    const r = await worker.fetch(new Request("https://example.test/notebookdoctor/avaliacao", { method: "GET" }), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 405);
+  });
+
+  it("lista TOOLS do Worker bate exatamente com specs/receptores/estatisticas.schema.json", () => {
+    const schemaPath = path.join(repoRoot, "specs", "receptores", "estatisticas.schema.json");
+    const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+    const expected = new Set(schema.$defs.contagens.propertyNames.enum);
+    assert.deepEqual([...TOOLS].sort(), [...expected].sort());
+  });
+
+  it("wrangler.toml mantem observabilidade desligada e preview_id separado de producao", () => {
+    const toml = fs.readFileSync(path.join(__dirname, "..", "wrangler.toml"), "utf8");
+    assert.match(toml, /\[observability\]\s*enabled\s*=\s*false/);
+    assert.match(toml, /\[observability\.traces\]\s*enabled\s*=\s*false/);
+    const idMatch = toml.match(/^\s*id\s*=\s*"([^"]+)"/m);
+    const previewMatch = toml.match(/^\s*preview_id\s*=\s*"([^"]+)"/m);
+    assert.ok(idMatch && previewMatch, "id e preview_id precisam existir");
+    assert.notEqual(idMatch[1], previewMatch[1], "preview_id nao pode apontar para o KV de producao");
+  });
+
+  it("rate-limit bloqueia na 11a requisicao na mesma hora e nunca grava o IP em texto claro no KV", async () => {
+    const kv = createMemoryKv();
+    const env = { STORE: kv, RATE_LIMIT_SALT: "teste-sal-fixo" };
+    const testIp = "203.0.113.77";
+
+    for (let i = 0; i < 10; i++) {
+      const ctx = createCtx();
+      const r = await worker.fetch(req("/notebookdoctor/avaliacao", {
+        app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 5,
+      }, { "cf-connecting-ip": testIp }), env, ctx);
+      await ctx.flush();
+      assert.equal(r.status, 204);
+    }
+
+    const blocked = await worker.fetch(req("/notebookdoctor/avaliacao", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 5,
+    }, { "cf-connecting-ip": testIp }), env, createCtx());
+    assert.equal(blocked.status, 429);
+
+    for (const [key, val] of kv.map.entries()) {
+      assert.ok(!key.includes(testIp), `Chave vazou IP em texto claro: ${key}`);
+      assert.ok(!val.includes(testIp), `Valor vazou IP em texto claro: ${val}`);
+      if (key.startsWith("rl:")) {
+        assert.equal(kv.optionsByKey.get(key)?.expirationTtl, RATE_LIMIT_TTL_SECONDS);
+      }
+    }
+  });
+
+  it("avaliacao com comentario expira em 24 meses, sem comentario so agrega, e estatistica so grava contadores", async () => {
+    const kv = createMemoryKv();
+    const env = { STORE: kv };
+
+    // 1. Avaliação com comentário -> linha com TTL de 24 meses + agregado
+    const ctx1 = createCtx();
+    await worker.fetch(req("/notebookdoctor/avaliacao", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 5, comentario: "Excelente!",
+    }), env, ctx1);
+    await ctx1.flush();
+
+    const commentKeys = [...kv.map.keys()].filter((k) => k.startsWith("avaliacao:"));
+    assert.equal(commentKeys.length, 1);
+    assert.equal(kv.optionsByKey.get(commentKeys[0])?.expirationTtl, RETENTION_AVALIACAO_TTL_SECONDS);
+    assert.equal(kv.map.get("agg:nota:1.1.0:pt:5"), "1");
+
+    // 2. Avaliação sem comentário -> só incrementa o agregado
+    const ctx2 = createCtx();
+    await worker.fetch(req("/notebookdoctor/avaliacao", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 5,
+    }), env, ctx2);
+    await ctx2.flush();
+
+    assert.equal([...kv.map.keys()].filter((k) => k.startsWith("avaliacao:")).length, 1);
+    assert.equal(kv.map.get("agg:nota:1.1.0:pt:5"), "2");
+
+    // 3. Estatística -> apenas chaves agregadas agg:uso e agg:falha
+    const ctx3 = createCtx();
+    await worker.fetch(req("/notebookdoctor/estatisticas", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
+      semana: "2026-W48", usos: { limpeza: 4 }, falhas: { app: 1 },
+    }), env, ctx3);
+    await ctx3.flush();
+
+    assert.equal(kv.map.get("agg:uso:2026-W48:1.1.0:pt:11:limpeza"), "4");
+    assert.equal(kv.map.get("agg:falha:2026-W48:1.1.0:pt:11:app"), "1");
+  });
+});
