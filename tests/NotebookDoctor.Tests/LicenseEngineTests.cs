@@ -236,4 +236,52 @@ public sealed class LicenseEngineTests
         string tamperedB64 = SignedLicenseKey.ToBase64Url(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(tamperedPayload));
         Assert.Null(SignedLicenseKey.Verify($"ND1.{tamperedB64}.{SignedLicenseKey.ToBase64Url(sig)}", now, [pubHex]));
     }
+
+    [WindowsFact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public void KlivfyLicenseProvider_recusa_endereco_fora_de_klivfy_com()
+    {
+        Assert.Throws<ArgumentException>(() => new KlivfyLicenseProvider("https://evil.example/licenca", () => "tok"));
+        Assert.Throws<ArgumentException>(() => new KlivfyLicenseProvider("http://klivfy.com/licenca", () => "tok"));
+    }
+
+    [WindowsFact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public async Task LicenseCoordinator_persiste_em_dpapi_e_ativa_chave_manual_offline()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "nd-lic-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        string storePath = Path.Combine(tempDir, "licenca.dat");
+        try
+        {
+            using var ecdsa = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+            string pubHex = Convert.ToHexString(ecdsa.ExportSubjectPublicKeyInfo());
+            DateTime now = new(2026, 12, 1, 13, 0, 0, DateTimeKind.Utc);
+
+            var payload = new SignedLicensePayload("NotebookDoctor", IsPerpetual: true, ExpiresAtUtc: null, IssuedAtUtc: now);
+            string payloadB64 = SignedLicenseKey.ToBase64Url(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(payload));
+            byte[] sig = ecdsa.SignData(System.Text.Encoding.ASCII.GetBytes(payloadB64), System.Security.Cryptography.HashAlgorithmName.SHA256);
+            string token = $"ND1.{payloadB64}.{SignedLicenseKey.ToBase64Url(sig)}";
+
+            LicenseCoordinator? coord = null;
+            var manualProvider = new ManualKeyLicenseProvider(() => coord!.ReadManualKey(), () => now, [pubHex]);
+            coord = new LicenseCoordinator(storePath, [manualProvider], () => now);
+
+            // 1. Sem chave ainda: entra em Trial de 15 dias e grava cifrado em DPAPI
+            LicenseState initial = await coord.RefreshAsync();
+            Assert.Equal(LicenseMode.Trial, initial.Mode);
+            string rawDisk = File.ReadAllText(storePath);
+            Assert.DoesNotContain("TrialStartedAtUtc", rawDisk);
+
+            // 2. Ativa a chave manual assinada: passa a Pro perpétuo
+            LicenseState activated = await coord.ActivateManualKeyAsync(token);
+            Assert.Equal(LicenseMode.Pro, activated.Mode);
+            Assert.True(activated.IsPerpetual);
+            Assert.Equal(LicenseSource.ManualKey, activated.Source);
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, recursive: true); } catch (IOException) { }
+        }
+    }
 }
