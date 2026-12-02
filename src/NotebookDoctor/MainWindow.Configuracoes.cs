@@ -16,12 +16,49 @@ public partial class MainWindow
             b.SetResourceReference(StyleProperty, (string)b.Tag == p.Id ? typeof(Button) : "TonalButton");
     }
 
+    private readonly AutoProfiler _auto = new();
+
+    /// <summary>N4: liga ou desliga o perfil automático conforme a preferência; ao desligar, volta ao perfil anterior.</summary>
+    private void SyncAutoProfile()
+    {
+        bool want = Host.Settings.AutoProfile;
+        if (want && !_auto.Enabled) _auto.Enable(Host.Settings.ActiveProfile);
+        else if (!want && _auto.Enabled) _ = ApplyAutoDecisionAsync(_auto.Disable(Host.Settings.ActiveProfile, Host.Settings.SimulationMode));
+    }
+
+    private void AutoProfileTick(Snapshot snapshot)
+    {
+        if (_auto.Enabled && !Host.Settings.AutoProfile) { SyncAutoProfile(); return; } // desligado pelo Desfazer
+        if (!_auto.Enabled || Host.Battery is not { } bat) return;
+        var ctx = new AutoContext(DateTime.Now, true, bat.OnAc, Host.InCall, Host.Settings.InQuietHours(DateTime.Now), Host.Settings.ActiveProfile);
+        _ = ApplyAutoDecisionAsync(_auto.Step(ctx, Host.Settings.SimulationMode));
+    }
+
+    private async Task ApplyAutoDecisionAsync(AutoDecision? d)
+    {
+        if (d is null || Profile.All.FirstOrDefault(x => x.Id == d.Target) is not { } prof) return;
+        if (d.Simulated)
+        {
+            ActionLog.Add(Loc.F("Simulação: perfil automático {0}", Loc.T(prof.Name)), Loc.T(d.Reason));
+            return;
+        }
+        try { await Dispatcher.InvokeAsync(() => ApplyProfileAsync(prof, d.Reason)).Task.Unwrap(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { ActionLog.Add(Loc.T("Perfil automático falhou"), ex.Message); }
+    }
+
     private async void Profile_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as Button)?.Tag is not string id || Profile.All.FirstOrDefault(x => x.Id == id) is not { } prof) return;
         if (!Host.EnsureUnlocked(Loc.F("ativar o perfil {0}", Loc.T(prof.Name)))) return; // B38
         if (Simulate(Loc.F("Ativar o perfil {0}", Loc.T(prof.Name)), Loc.T(prof.Description) + " " + Loc.T("Trocaria o plano de energia, os avisos e o Modo Foco conforme o perfil."))) return;
+        await ApplyProfileAsync(prof, null);
+    }
+
+    /// <param name="autoReason">Preenchido quando o perfil automático (N4) troca sozinho: vai para o registro em Ações.</param>
+    private async Task ApplyProfileAsync(Profile prof, string? autoReason)
+    {
         var notes = new List<string>();
+        string previousProfile = Host.Settings.ActiveProfile;
 
         var plans = await Task.Run(PowerPlans.List);
         var target = prof.FindPlan(plans);
@@ -39,7 +76,14 @@ public partial class MainWindow
         Host.Settings.Save();
         LoadSettingsIntoForm();
         RefreshProfileCard();
-        ActionLog.Add(Loc.F("Perfil: {0}", Loc.T(prof.Name)), string.Join(" ", notes.Select(Loc.T)));
+        ActionLog.Add(autoReason is null ? Loc.F("Perfil: {0}", Loc.T(prof.Name)) : Loc.F("Perfil automático: {0}", Loc.T(prof.Name)),
+                      (autoReason is null ? "" : Loc.T(autoReason) + " ") + string.Join(" ", notes.Select(Loc.T)),
+                      autoReason is null ? "" : "profile", previousProfile);
+        if (autoReason is not null)
+        {
+            Host.Notify(Loc.F("Perfil {0} ativado", Loc.T(prof.Name)), Loc.T(autoReason));
+            return;
+        }
         ShowSnack(Loc.F("Perfil {0} ativo", Loc.T(prof.Name)), (target is { } t ? Loc.F("Plano de energia: {0}.", t.Name) + " " : "") + string.Join(" ", notes.Select(Loc.T)),
                   "Ver em Ações", () => Tabs.SelectedIndex = TabActions);
     }
@@ -308,6 +352,8 @@ public partial class MainWindow
         var s = Host.Settings;
         SelectByTag(CfgTheme, s.ThemeMode);
         SelectByTag(CfgNavStyle, s.NavStyle);
+        SelectByTag(CfgMode, s.SimpleMode ? "simple" : "advanced");
+        CfgAutoProfile.IsChecked = s.AutoProfile;
         SelectByTag(CfgLanguage, s.Language);
         CfgThemeLight.Text = s.ThemeLightAt;
         CfgThemeDark.Text = s.ThemeDarkAt;
@@ -359,6 +405,10 @@ public partial class MainWindow
         var s = Host.Settings;
         s.ThemeMode = (CfgTheme.SelectedItem as ComboBoxItem)?.Tag as string ?? "system";
         s.NavStyle = (CfgNavStyle.SelectedItem as ComboBoxItem)?.Tag as string ?? "rail";
+        s.SimpleMode = (CfgMode.SelectedItem as ComboBoxItem)?.Tag as string == "simple";
+        s.AutoProfile = CfgAutoProfile.IsChecked == true;
+        SyncAutoProfile();
+        ApplyNavMode();
         ApplyNavDensity();
         string oldLanguage = s.Language;
         s.Language = (CfgLanguage.SelectedItem as ComboBoxItem)?.Tag as string ?? Loc.Auto;

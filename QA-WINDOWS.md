@@ -1,4 +1,4 @@
-# Teste no Windows real (Prioridades 3, 5 e 6; Fases 5 a 12)
+﻿# Teste no Windows real (Prioridades 3, 5 e 6; Fases 5 a 12)
 
 A CI abre o app num Windows de verdade (job `windows`), mas sem pessoa, sem leitor de tela e sem tela de toque. Este roteiro cobre o que ela
 não consegue. Cada item diz o que fazer, o que esperar e onde anotar. Anote o resultado no fim do arquivo (ou numa issue) com a data, a
@@ -208,7 +208,7 @@ Legenda: **[admin]** exige o app como administrador; **[pendrive]** use um pendr
 
 | Item | Resultado |
 |------|-----------|
-| `dotnet test` Release | 1870 aprovados (0 falha) depois de corrigir `xunit.runner.visualstudio` 3.0.2 → 2.8.2 e adicionar contrato dos Workers web |
+| `dotnet test` Release | 274 aprovados (0 falha), também com `-p:StoreBuild=true`. A suíte anterior (1870 testes) foi perdida e recriada por prioridade de risco (recuperação NTFS, desinstalador, limpeza/Desfazer, alertas, unidades, anonimização, diagnóstico, idiomas en/es e XAML/temas). Runner `xunit.runner.visualstudio` 2.8.2 (a 3.x não descobre testes) |
 | `--demo --smoke=` (edição direta) | `OK: todas as telas abriram` (abas, ferramentas, texto 150%/200%, Alto Contraste simulado, bandeja) |
 | `--demo --smoke=` (`-p:StoreBuild=true`) | `OK: todas as telas abriram` (175 artefatos, 22 cartões-linha acessíveis, 0 botões sem nome, WinGet/Drivers/Registro omitidos) |
 | `windows-real.txt` | Acessibilidade 23 cartões-linha ok (22 na Store); estrelas ok; ripple ok com movimento forçado; WinGet CLI ok (7 programas, ~4,6 s); COM WinGet falhou com `0x80073D54` Interface não registrada → failover CLI (comportamento esperado) |

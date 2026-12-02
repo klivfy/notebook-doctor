@@ -90,6 +90,8 @@ public partial class MainWindow
         };
         var net = new List<NetAdapter> { new("Wi-Fi", "Intel(R) Wi-Fi 6 AX201", "Wireless80211", "", 866, true, ["192.168.0.12"], "192.168.0.1", ["1.1.1.1"]) };
         var wifi = new WifiInfo("MinhaCasa", 82, 44, SystemInfoBuilder.BandOfChannel(44), "802.11ax (Wi-Fi 6)", 866, 866);
-        return SystemInfoBuilder.Build(raw, null, "UEFI", net, wifi, [], "DEMO-PC");
+        var sections = SystemInfoBuilder.Build(raw, null, "UEFI", net, wifi, [], "DEMO-PC");
+        sections.Add(Win11Readiness.ToSection(Win11Readiness.Evaluate(raw, 476)));
+        return sections;
     }
 }

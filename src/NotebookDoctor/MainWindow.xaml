@@ -244,6 +244,12 @@
                             </UniformGrid>
                         </Border>
 
+                        <!-- E3.2: a pergunta mais comum leva direto ao diagnóstico -->
+                        <Button x:Name="SlowBtn" Content="Meu notebook está lento" Style="{StaticResource TonalButton}" HorizontalAlignment="Left"
+                                Margin="0,0,0,8" Click="Slow_Click" AutomationProperties.Name="Meu notebook está lento"/>
+                        <Button x:Name="AdvancedBtn" Content="Ferramentas avançadas" Style="{StaticResource TonalButton}" HorizontalAlignment="Left"
+                                Margin="0,0,0,8" Visibility="Collapsed" Click="Advanced_Click" AutomationProperties.Name="Ferramentas avançadas"
+                                ToolTip="Mostra todas as abas (Processos, Espaço, Programas, Ações, Ajustes e Sistema). Dá para voltar ao modo Simples em Configurações."/>
                         <!-- Diagnóstico: o que está errado e o botão que resolve -->
                         <Border x:Name="DiagnosisCard" Style="{StaticResource Card}">
                             <StackPanel>
@@ -1156,6 +1162,15 @@
                                 <ComboBoxItem Content="Largo (ícone e nome)" Tag="expanded"/>
                             </ComboBox>
                         </Grid>
+                        <!-- E3.1: modo Simples (4 seções) ou Avançado (todas) -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto" MinWidth="210"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Modo do aplicativo" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="CfgMode" Grid.Column="1" AutomationProperties.Name="Modo do aplicativo">
+                                <ComboBoxItem Content="Avançado (todas as seções)" Tag="advanced"/>
+                                <ComboBoxItem Content="Simples (só o essencial)" Tag="simple"/>
+                            </ComboBox>
+                        </Grid>
                         <!-- M13: idioma (vale ao reabrir) -->
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto" MinWidth="210"/></Grid.ColumnDefinitions>
@@ -1323,7 +1338,8 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="Perfis" Style="{StaticResource CardTitle}" AutomationProperties.HeadingLevel="Level2"/>
-                        <TextBlock x:Name="ProfileDesc" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                        <TextBlock x:Name="ProfileDesc" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <CheckBox x:Name="CfgAutoProfile" Content="Trocar o perfil sozinho (reunião, na tomada, na bateria)" Margin="0,0,0,12" ToolTip="Desligado por padrão. Só troca depois de 1 minuto no mesmo contexto, respeita o horário silencioso e registra em Ações. Ao desligar, volta ao perfil anterior."/>
                         <WrapPanel>
                             <Button x:Name="ProfWork" Content="Trabalho" Tag="work" Click="Profile_Click" Margin="0,0,8,8"/>
                             <Button x:Name="ProfMeeting" Content="Reunião" Tag="meeting" Click="Profile_Click" Margin="0,0,8,8"/>

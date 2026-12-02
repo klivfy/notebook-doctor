@@ -15,6 +15,11 @@ public static class AppTabs
 
     public static string Name(int index) => Names[index];
 
+    /// <summary>E3.1, modo Simples: Painel, Limpeza, Inicialização e Histórico, mais Configurações para poder voltar ao modo Avançado.</summary>
+    public static readonly int[] SimpleModeTabs = [Panel, Clean, Startup, History, Settings];
+
+    public static bool VisibleInMode(int index, bool simple) => !simple || Array.IndexOf(SimpleModeTabs, index) >= 0;
+
     /// <summary>"programas", "Espaço" ou "4" → índice da aba; null quando não reconhece.</summary>
     public static int? Parse(string? text)
     {

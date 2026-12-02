@@ -15,6 +15,15 @@ public static class SystemInfoCollector
         var nvidia = Task.Run(SystemProbe.NvidiaTemperatures, ct);
         var firmware = Task.Run(SystemProbe.FirmwareKind, ct);
         await Task.WhenAll(raw, smbios, net, wifi, nvidia, firmware);
-        return SystemInfoBuilder.Build(await raw, await smbios, Loc.T(await firmware), await net, await wifi, await nvidia, machine);
+        var rawSys = await raw;
+        var sections = SystemInfoBuilder.Build(rawSys, await smbios, Loc.T(await firmware), await net, await wifi, await nvidia, machine);
+        sections.Add(Win11Readiness.ToSection(Win11Readiness.Evaluate(rawSys, SystemDriveTotalGb())));
+        return sections;
+    }
+
+    private static double? SystemDriveTotalGb()
+    {
+        try { return new System.IO.DriveInfo(System.IO.Path.GetPathRoot(Environment.SystemDirectory)!).TotalSize / 1073741824.0; }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
 }

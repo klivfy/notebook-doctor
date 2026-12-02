@@ -159,6 +159,9 @@ public sealed class AppSettings
     public bool Compact { get; set; }
     /// <summary>Redesign V3: "rail" (trilho com ícone sobre o rótulo, padrão do Windows 11) ou "expanded" (lateral larga com ícone e texto).</summary>
     public string NavStyle { get; set; } = "rail";
+    /// <summary>E3.1: modo Simples mostra só Início, Limpeza, Ao ligar e Histórico; o Avançado mostra tudo. Entra na exportação de preferências.</summary>
+    public bool SimpleMode { get; set; }
+    public bool AutoProfile { get; set; }
     /// <summary>B29/B30/B31: ordenação, colunas ocultas e larguras de coluna de cada tabela.</summary>
     public Dictionary<string, GridLayout> Grids { get; set; } = new();
     /// <summary>B01: número da CPU no ícone da bandeja. Desde a leva 10.3 só migra para <see cref="TrayIcon"/>.</summary>

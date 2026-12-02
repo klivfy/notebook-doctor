@@ -172,6 +172,18 @@ public static class ActionLog
                 }
                 msg = "Modo sobrevivência desfeito: tudo voltou como estava.";
                 break;
+            case "profile":
+            {
+                // UndoArg1 = id do perfil de antes; o plano de energia tem o próprio Desfazer. Desligar o automático evita que ele troque de novo.
+                var prev = Profile.All.FirstOrDefault(x => x.Id == entry.UndoArg1);
+                if (prev is null || global::NotebookDoctor.App.Current.Settings is not { } ps) return Loc.T("Esta ação não pode ser desfeita.");
+                ps.ActiveProfile = prev.Id;
+                ps.AlertsEnabled = prev.AlertsEnabled;
+                ps.AutoProfile = false;
+                ps.Save();
+                msg = "Perfil de antes restaurado e o perfil automático foi desligado. Desfaça também a troca do plano de energia, se quiser.";
+                break;
+            }
             case "plan-created":
                 msg = PowerPlans.Delete(entry.UndoArg1) ? "Plano criado foi removido." : "Não foi possível remover (talvez esteja ativo): troque de plano e tente de novo.";
                 break;

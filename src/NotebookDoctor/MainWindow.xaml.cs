@@ -51,6 +51,8 @@ public partial class MainWindow : Window
         LoadSettingsIntoForm();
         RefreshProfileCard();
         Host.SnapshotReady += OnSnapshot;
+        Host.SnapshotReady += s => Dispatcher.BeginInvoke(() => AutoProfileTick(s));
+        SyncAutoProfile();
         Host.PowerSourceChanged += onAc => Dispatcher.Invoke(() => OnPowerSourceChanged(onAc));
         Host.HealthUpdated += () => { RefreshHealthStrip(); if (Host.Latest is not null) OnSnapshot(Host.Latest); };
         Host.HeavyAlertChanged += RefreshHeavyBanner;
@@ -182,7 +184,7 @@ public partial class MainWindow : Window
     private void SnackAction_Click(object sender, RoutedEventArgs e) { var a = _snackAction; HideSnack(); a?.Invoke(); }
 
     // ---------- Barra lateral compacta em janelas estreitas ----------
-    private void Window_SizeChanged(object sender, SizeChangedEventArgs e) { ApplyNavDensity(); ApplyPainelLayout(); }
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e) { ApplyNavMode(); ApplyNavDensity(); ApplyPainelLayout(); }
 
     /// <summary>B46: sem espaço para o título e os avisos lado a lado (texto grande, janela estreita), os avisos descem para baixo do título.</summary>
     private void PageHeader_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -196,6 +198,23 @@ public partial class MainWindow : Window
         Grid.SetColumnSpan(HeaderChips, below ? 2 : 1);
         HeaderChips.Margin = below ? new Thickness(0, 8, 0, 0) : new Thickness(0);
         HeaderChips.HorizontalAlignment = below ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+    }
+
+    /// <summary>E3.1: esconde no menu as seções fora do modo Simples. As telas continuam existindo (atalhos e botões internos ainda abrem).</summary>
+    public void ApplyNavMode()
+    {
+        for (int i = 0; i < Nav.Items.Count; i++)
+            if (Nav.Items[i] is ListBoxItem item)
+                item.Visibility = AppTabs.VisibleInMode(i, Host.Settings.SimpleMode) ? Visibility.Visible : Visibility.Collapsed;
+        AdvancedBtn.Visibility = Host.Settings.SimpleMode ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Advanced_Click(object sender, RoutedEventArgs e)
+    {
+        Host.Settings.SimpleMode = false;
+        Host.Settings.Save();
+        LoadSettingsIntoForm();
+        ApplyNavMode();
     }
 
     /// <summary>Menu só com ícones na janela estreita ou no modo compacto (B15).</summary>
@@ -217,6 +236,14 @@ public partial class MainWindow : Window
         string q = text.Trim();
         grid.Tag = q; // leva 10.3: as células com SearchHighlight grifam a busca
         view.Filter = q.Length == 0 ? null : o => key(o).Contains(q, StringComparison.CurrentCultureIgnoreCase);
+    }
+
+    private void Slow_Click(object sender, RoutedEventArgs e)
+    {
+        SelectTab(AppTabs.Panel);
+        DiagnosisCard.BringIntoView();
+        DiagnosisCard.Focusable = true;
+        DiagnosisCard.Focus();
     }
 
     public void SelectTab(int index) => Tabs.SelectedIndex = Math.Clamp(index, 0, Tabs.Items.Count - 1);
