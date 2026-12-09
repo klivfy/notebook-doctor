@@ -7,7 +7,7 @@ description: Traduzir para inglês e espanhol os textos novos do Notebook Doctor
 
 A chave é o texto em português; `src/NotebookDoctor.Core/Idiomas/en.json` e `es.json` guardam a tradução.
 
-1. Liste o que falta: `python3 scripts/traducoes.py faltando`. Textos do XAML aparecem no `LocTests` (`dotnet test tests/NotebookDoctor.Tests -c Release -p:EnableWindowsTargeting=true --filter LocTests`).
+1. Liste o que falta: `python3 scripts/traducoes.py faltando`. Textos do XAML aparecem no `LocTests` (`dotnet test tests/NotebookDoctor.Tests -c Release --filter LocTests`, no Windows ou na CI do PR).
 2. Escreva um JSON na pasta de rascunho: `{"texto em português": ["inglês", "espanhol"]}`.
    - Mesmos `{0}`, `{1:N0}` da chave.
    - Tecla de acesso (`_`) nas duas traduções, sem repetir a letra de outro item do mesmo menu.

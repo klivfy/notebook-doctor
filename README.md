@@ -33,7 +33,7 @@ O app tem uma instância só: abrir de novo com argumentos repassa o pedido para
 dotnet test tests/NotebookDoctor.Tests
 ```
 
-As regras de diagnóstico, a nota de saúde, a detecção de vazamento de memória e os modelos de dados ficam em `src/NotebookDoctor.Core` (sem WPF nem chamadas ao Windows). Por isso os testes rodam em qualquer sistema. A CI (`.github/workflows/ci.yml`) roda em Linux a cada pull request: compila o app (com `EnableWindowsTargeting`) e roda os testes. O app em si só executa no Windows.
+As regras de diagnóstico, a nota de saúde, a detecção de vazamento de memória e os modelos de dados ficam em `src/NotebookDoctor.Core` (sem WPF nem chamadas ao Windows). O projeto é só para Windows: o app e os testes rodam no Windows, e a CI (`.github/workflows/ci.yml`) roda no Windows a cada pull request (compila, testa, confere as telas e monta o instalador).
 
 ## Estrutura
 

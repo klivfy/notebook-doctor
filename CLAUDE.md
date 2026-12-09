@@ -11,7 +11,7 @@ App de bandeja para Windows (WPF, .NET 8) que mostra o que deixa o notebook lent
 - `src/NotebookDoctor`: o app WPF (janelas `*.xaml`, `MainWindow.*.cs` por aba, `Dialogs.cs`, `Smoke.cs`), `Services/` (o que fala com o Windows a partir do app), `Themes/` e `Textos/`. A solução é `NotebookDoctor.sln`, na raiz.
 - `src/NotebookDoctor.Core`: regras puras, sem WPF nem chamadas ao Windows. Testável em qualquer sistema.
 - `src/NotebookDoctor.Windows`: chamadas ao Windows (registro, arquivos, volumes, Lixeira, backups).
-- `tests/NotebookDoctor.Tests`: xUnit. `[WindowsFact]` marca testes que mexem no sistema de verdade (rodam só no job Windows da CI).
+- `tests/NotebookDoctor.Tests`: xUnit, `net8.0-windows`. `[WindowsFact]` marca testes que mexem no sistema de verdade.
 - `Themes/` e `DESIGN.md`: sistema de design (tokens, componentes, como conferir mudança visual).
 - `MELHORIAS.md`: andamento das levas e pendências. `Textos/Novidades.txt`: o que a pessoa vê como novidades.
 
@@ -26,24 +26,26 @@ App de bandeja para Windows (WPF, .NET 8) que mostra o que deixa o notebook lent
 
 ## Como validar antes do commit
 
-No Linux (sessões na nuvem), com o SDK em `/root/.dotnet` quando ele não estiver no PATH:
+O projeto é só para Windows: o app, os testes e a CI rodam no Windows. Num PC com Windows e o SDK do .NET 8:
 
-```bash
-dotnet build NotebookDoctor.sln -c Release -p:EnableWindowsTargeting=true
-dotnet test tests/NotebookDoctor.Tests -c Release -p:EnableWindowsTargeting=true
+```powershell
+dotnet build NotebookDoctor.sln -c Release
+dotnet test tests/NotebookDoctor.Tests -c Release
 ```
 
-Um teste só (classe ou método): `dotnet test tests/NotebookDoctor.Tests -c Release -p:EnableWindowsTargeting=true --filter "FullyQualifiedName~LocTests"`.
+Um teste só (classe ou método): `dotnet test tests/NotebookDoctor.Tests -c Release --filter "FullyQualifiedName~LocTests"`.
+
+Sessões na nuvem (Linux) só conseguem compilar, com `-p:EnableWindowsTargeting=true` e o SDK em `/root/.dotnet` quando ele não estiver no PATH. Os testes não rodam lá (o projeto de testes é `net8.0-windows` e carrega o app WPF): a validação é a CI do PR.
 
 Não há linter à parte: `Directory.Build.props` liga `TreatWarningsAsErrors` com `AnalysisLevel latest-recommended`, então qualquer aviso quebra o build. As regras de estilo puro já estão rebaixadas para sugestão no `.editorconfig`; não rebaixe outra só para passar.
 
-A CI (`.github/workflows/ci.yml`) roda os testes no Linux e no Windows, publica para Arm64 e abre todas as telas com `NotebookDoctor.exe --demo --smoke=pasta`. O artefato **telas** traz as imagens e o `smoke.txt`, que lista ligação quebrada, texto sem tradução e texto com cara de português na interface em inglês. O job `capturas` (fotos de divulgação em português) só roda quando o título do PR tem `[capturas]`.
+A CI (`.github/workflows/ci.yml`) roda tudo no Windows: compila, roda os testes (também com `-p:StoreBuild=true`), publica x64 e Arm64 no job `instalador` e abre todas as telas com `NotebookDoctor.exe --demo --smoke=pasta`. O artefato **telas** traz as imagens e o `smoke.txt`, que lista ligação quebrada, texto sem tradução e texto com cara de português na interface em inglês. O job `capturas` (fotos de divulgação em português) só roda quando o título do PR tem `[capturas]`.
 
 ## O que exige ler mais de um arquivo
 
 - **Edição da Microsoft Store.** `-p:StoreBuild=true` define `STORE` (em `Directory.Build.props`) e `Edition.IsStore` (Core) passa a ser verdadeiro. O que a certificação da Loja não aceita (atualizador próprio, WinGet, drivers, verificador de registro e regras externas) fica atrás de `Edition.*` e é escondido em `MainWindow.ApplyEdition`. A CI compila `-p:StoreBuild=true` e roda `StoreEditionTests` com essa constante ativa; cubra qualquer gate novo com teste. Pacote e textos da Loja ficam em `packaging/store/` (`LEIA-ME.md`), e `scripts/release/empacotar-msix.ps1` gera os `.msix` (precisa do Windows SDK, não roda no Linux).
 - **Verificação visual (`Smoke*.cs`).** Janela ou ferramenta nova entra na lista `Tools(...)` de `Smoke.cs`; sem isso a CI não a fotografa nem confere a tradução dela. O que só existe num Windows de verdade fica em `Smoke.Windows.cs`.
-- **Testes de tela no Linux.** Não dá para abrir WPF no Linux, então vários testes leem o código-fonte (`RepoPaths.App`) e conferem nomes e chamadas. `[WindowsFact]` só roda no job Windows.
+- **Testes que leem o código.** Vários testes não abrem o WPF: leem o código-fonte (`RepoPaths.App`) e conferem nomes e chamadas. `[WindowsFact]` marca os que mexem no sistema de verdade.
 
 ## Fluxo de uma leva
 
