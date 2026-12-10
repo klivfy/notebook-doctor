@@ -2,7 +2,7 @@
 
 **Data:** 1º de dezembro de 2026
 **Base:** estudo de funções (01/12/2026) e verificação de prontidão da Microsoft Store
-**Complementa:** [PLANO-EXECUCAO-FASES.md](PLANO-EXECUCAO-FASES.md) (validação das Fases 5–8, tarefas T1–T8). Este plano usa "Etapas" (E0–E6) para não confundir com as Fases 5–14 do [MELHORIAS.md](MELHORIAS.md).
+**Complementa:** a validação das Fases 5–8 em Windows real, hoje em [QA-WINDOWS.md](QA-WINDOWS.md). Este plano usa "Etapas" (E0–E6) para não confundir com as Fases 5–14 do [MELHORIAS.md](MELHORIAS.md).
 
 ## Princípios (não mudam)
 
