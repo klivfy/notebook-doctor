@@ -4,6 +4,7 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   IgnorableNamespaces="uap rescap desktop">
 
   <Identity
@@ -17,10 +18,17 @@
     <PublisherDisplayName>Klivfy Tecnologia</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Diagnóstico de saúde, limpeza segura e monitoramento do seu notebook.</Description>
+    <!--
+      O app muda configurações da conta da pessoa (inicialização, menu de contexto, ajustes, limpeza de recentes) que o Windows e o
+      Explorador leem fora do pacote. Sem isto, no MSIX essas gravações em HKCU e no AppData ficam numa cópia privada do app e a tela
+      diria "feito" sem mudar nada. Exige a capacidade restrita unvirtualizedResources (justificativa em LEIA-ME.md, seção 4).
+    -->
+    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
   </Properties>
 
   <Dependencies>
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 
   <Resources>
@@ -51,6 +59,14 @@
             <uap:DisplayName>Notebook Doctor</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
+        <!--
+          "Iniciar com o Windows": no MSIX a chave Run não vale, então o início automático é esta tarefa. Começa desligada; o app a liga
+          (Configurações › Iniciar com o Windows) e a pessoa pode desligar em Configurações do Windows › Aplicativos › Inicialização.
+          O TaskId precisa ser igual a Edition.StartupTaskId (o StoreEditionTests confere).
+        -->
+        <desktop:Extension Category="windows.startupTask" Executable="NotebookDoctor.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="NotebookDoctorStartup" Enabled="false" DisplayName="Notebook Doctor" />
+        </desktop:Extension>
       </Extensions>
     </Application>
   </Applications>
@@ -58,6 +74,8 @@
   <Capabilities>
     <!-- Exigido para ferramentas desktop de diagnóstico, hardware e limpeza de sistema Win32 -->
     <rescap:Capability Name="runFullTrust" />
+    <!-- Restrita: desliga a virtualização de HKCU e do AppData (ver Properties). Precisa de aprovação na Loja; LEIA-ME.md, seção 4 -->
+    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
 </Package>
 

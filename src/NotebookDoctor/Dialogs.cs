@@ -111,6 +111,7 @@ public static class Dialogs
     /// </summary>
     public static List<Services.Leftover>? ReviewLeftovers(Window owner, string program, IReadOnlyList<Services.Leftover> items, bool isAdmin)
     {
+        if (!Services.Edition.Elevation) items = items.Where(l => !l.NeedsAdmin).ToList(); // Store: o que só sai como administrador não é oferecido
         if (!isAdmin) foreach (var l in items.Where(l => l.NeedsAdmin)) l.Selected = false;
         string title = Services.Loc.F("Sobras de {0}", program);
         var dlg = NewWindow(owner, title, 980);

@@ -12,7 +12,9 @@ public partial class MainWindow
     {
         SimMode.IsChecked = Host.Settings.SimulationMode;
         var s = Host.Latest;
-        TweaksList.ItemsSource = await Task.Run(() => WindowsTweaks.Read(s?.RamTotalGB ?? 8, s?.DiskFreePct ?? 50));
+        // Store: ajustes que exigem administrador não aparecem (Edition.Elevation)
+        TweaksList.ItemsSource = await Task.Run(() => WindowsTweaks.Read(s?.RamTotalGB ?? 8, s?.DiskFreePct ?? 50).Where(t => Edition.Elevation || !t.NeedsAdmin).ToList());
+        if (!Edition.Elevation) { await Task.WhenAll(LoadTasksAsync(), LoadExtensionsAsync()); return; } // serviços e limpeza do sistema exigem administrador
         await Task.WhenAll(LoadServicesAsync(), LoadTasksAsync(), LoadExtensionsAsync(), LoadSystemCleanupAsync());
 
 
@@ -47,6 +49,7 @@ public partial class MainWindow
     private bool AskAdmin(string what)
     {
         if (AppInfo.IsAdmin) return false;
+        if (!Edition.Elevation) return true; // Store: não oferece reabrir elevado
         if (Dialogs.ConfirmOnce(this, Host.Settings, "admin-restart", Loc.T("Precisa de administrador"), Loc.F("{0} exige privilégios elevados. Reiniciar o Notebook Doctor como administrador agora?", what), Loc.T("Reiniciar")))
             Host.RestartAsAdmin();
         return true;
@@ -124,7 +127,7 @@ public partial class MainWindow
         catch (UnauthorizedAccessException)
         {
             // Tarefas criadas para todos os usuários só mudam como administrador
-            if (!AppInfo.IsAdmin && Dialogs.ConfirmOnce(this, Host.Settings, "admin-restart", Loc.T("Precisa de administrador"),
+            if (Edition.Elevation && !AppInfo.IsAdmin && Dialogs.ConfirmOnce(this, Host.Settings, "admin-restart", Loc.T("Precisa de administrador"),
                     Loc.F("\"{0}\" foi criada para todos os usuários e só muda com privilégios elevados. Reiniciar o Notebook Doctor como administrador agora?", r.Name), Loc.T("Reiniciar")))
                 Host.RestartAsAdmin();
             else TasksMsg.Text = Loc.T("O Windows não deixou mudar esta tarefa.");
@@ -167,6 +170,7 @@ public partial class MainWindow
 
     private async void ServiceManual_Click(object sender, RoutedEventArgs e)
     {
+        if (!Edition.Elevation) return; // mudar serviço exige administrador; o cartão fica escondido na Store
         if (ServicesGrid.SelectedItem is not ServiceRow r) { ServicesMsg.Text = Loc.T("Selecione um serviço na lista."); return; }
         if (!r.CanChange) { ServicesMsg.Text = Loc.F("{0} é de proteção, hardware ou rede: o app não muda esse.", r.DisplayName); return; }
         if (Simulate(Loc.F("Serviço {0} em manual", r.DisplayName), Loc.F("Mudaria o início de \"{0}\" de automático para manual. O serviço não seria parado nem apagado.", r.Name))) return;
@@ -200,7 +204,7 @@ public partial class MainWindow
         if ((sender as FrameworkElement)?.DataContext is not Tweak t) return;
         if (t.NeedsAdmin && !AppInfo.IsAdmin)
         {
-            if (Dialogs.ConfirmOnce(this, Host.Settings, "admin-restart", Loc.T("Precisa de administrador"), Loc.F("\"{0}\" muda uma configuração do sistema. Reiniciar o Notebook Doctor como administrador agora? O Windows vai pedir sua confirmação.", t.TitleText), Loc.T("Reiniciar")))
+            if (Edition.Elevation && Dialogs.ConfirmOnce(this, Host.Settings, "admin-restart", Loc.T("Precisa de administrador"), Loc.F("\"{0}\" muda uma configuração do sistema. Reiniciar o Notebook Doctor como administrador agora? O Windows vai pedir sua confirmação.", t.TitleText), Loc.T("Reiniciar")))
                 Host.RestartAsAdmin();
             return;
         }
@@ -216,6 +220,7 @@ public partial class MainWindow
             ShowSnack(msg, t.Id == "pagefile" ? "Reinicie o computador para valer." : "", "Ver em Ações", () => Tabs.SelectedIndex = TabActions);
             _ = Host.RefreshHealthAsync();
         }
+        catch (UnauthorizedAccessException) when (!Edition.Elevation) { ShowSnack("O Windows recusou a mudança", "Nada foi alterado."); }
         catch (UnauthorizedAccessException) { ShowSnack("O Windows recusou a mudança", "Abra o app como administrador e tente de novo."); }
         catch (Exception ex) { ShowSnack("Ajuste não aplicado", ex.Message); }
         finally { btn.IsEnabled = true; await LoadTweaksAsync(); }

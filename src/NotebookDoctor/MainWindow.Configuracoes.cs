@@ -205,6 +205,7 @@ public partial class MainWindow
 
     private void Admin_Click(object sender, RoutedEventArgs e)
     {
+        if (!Edition.Elevation) return;
         if (Dialogs.ConfirmOnce(this, Host.Settings, "admin-restart", "Reiniciar como administrador?", "O Notebook Doctor será fechado e aberto novamente com privilégios elevados. O Windows vai pedir sua confirmação.", "Reiniciar"))
             Host.RestartAsAdmin();
     }
@@ -462,7 +463,8 @@ public partial class MainWindow
             ShowSnack(Loc.T("Idioma alterado"), Loc.T("Reabra o Notebook Doctor para usar o novo idioma."), Loc.T("Reabrir agora"), Host.Restart, seconds: 20);
         CfgMsg.Text = (hotkeyOk ? Loc.T("Salvo.") : Loc.F("Salvo. O atalho {0} já é usado por outro programa, então ficou desligado.", GlobalHotkey.Label))
                       + (clockOk ? "" : " " + Loc.T("Horário silencioso inválido (use HH:mm, ex.: 22:00): ficou o anterior."))
-                      + (themeClockOk ? "" : " " + Loc.T("Horário do tema inválido (use HH:mm, ex.: 07:00): ficou o anterior."));
+                      + (themeClockOk ? "" : " " + Loc.T("Horário do tema inválido (use HH:mm, ex.: 07:00): ficou o anterior."))
+                      + (s.StartWithWindows && PackagedStartup.BlockedByWindows ? " " + Loc.T("O Windows está com o início automático deste app desligado. Para ligar, abra Configurações do Windows › Aplicativos › Inicialização.") : "");
     }
 
     // ---------- B21: atalho no Menu Iniciar ----------

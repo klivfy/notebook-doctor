@@ -31,6 +31,7 @@ public partial class SecureEraseWindow : Window
         _main = main;
         Owner = main;
         FilesList.ItemsSource = _paths;
+        if (!Edition.Elevation) DriveTab.Visibility = Visibility.Collapsed; // formatar uma unidade exige administrador
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
         Loaded += async (_, _) => { await RefreshDrivesAsync(); await RefreshPlanAsync(); };
     }
@@ -291,6 +292,7 @@ public partial class SecureEraseWindow : Window
             return;
         }
         if (_main.Simulate(Loc.T("Apagar a unidade inteira"), Loc.F("Formataria {0}: por completo, com uma passada de zeros.", d.Letter))) return;
+        if (!Edition.Elevation) return;
         if (!AppInfo.IsAdmin)
         {
             if (Dialogs.Confirm(this, Loc.T("Precisa de administrador"), Loc.T("Formatar uma unidade exige administrador. Reabrir o app como administrador?"), Loc.T("Reabrir"))) Host.RestartAsAdmin();

@@ -2,6 +2,7 @@ Preparação para a Microsoft Store, transparência e suporte (novo)
 • Foco só no Windows: os avisos do WSL (disco virtual grande e memória da máquina virtual) e o botão Encerrar WSL saíram do diagnóstico.
 • Ajustes, Modo soneca e Verificar registro mostram de forma direta o que muda, o nível de risco e como desfazer antes da ação, e a Limpeza e o Modo Foco registram o comparativo antes e depois em Ações.
 • Na edição da Microsoft Store, a verificação visual e as páginas públicas de privacidade, termos de uso e suporte ficam disponíveis em português, inglês e espanhol.
+• Edição da Microsoft Store sem pedir administrador: desfragmentar, recuperar arquivos, serviços, limpeza do sistema, trocar o DNS, restaurar o hosts e as verificações de malware ficam de fora, e "Iniciar com o Windows" passa a usar a tarefa de inicialização do próprio pacote.
 
 Revisão de segurança, dados e acessibilidade (novo)
 • Números que não tremem e mini-widget que acompanha o texto: os valores ao vivo (uso de CPU, memória, disco e a nota) e as colunas de números das tabelas usam algarismos de largura fixa; o mini-widget cresce quando o "Tamanho do texto" do Windows aumenta, em vez de cortar o valor. No Alto Contraste, o ícone da bandeja usa as cores do sistema e mostra o estado pela forma (anel, círculo ou quadrado).

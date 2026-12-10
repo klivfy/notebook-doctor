@@ -44,6 +44,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // Aberto no login: pela chave Run (--background) ou, na Store, pela tarefa de inicialização do pacote (que não leva argumentos)
+        bool background = e.Args.Contains("--background") || PackagedStartup.LaunchedByStartup();
         // Reinício como administrador: espera a instância anterior fechar antes de assumir a instância única
         SingleInstanceIpc.WaitParentExit(e.Args);
         string? uri = e.Args.FirstOrDefault(a => a.StartsWith(Toasts.Scheme + ":", StringComparison.OrdinalIgnoreCase));
@@ -118,8 +120,7 @@ public partial class App : Application
 
         var win = new MainWindow();
         MainWindow = win;
-        if (e.Args.Contains("--background")) { }
-        if (e.Args.Contains("--background") && Settings.DelayedStartup.Count > 0 && !AppPaths.Demo) _ = LaunchDelayedAsync(); // leva 11.3
+        if (background && Settings.DelayedStartup.Count > 0 && !AppPaths.Demo) _ = LaunchDelayedAsync(); // leva 11.3
         // B09: aberto pelo atalho, sem pedido de aba ou de notificação, começa minimizado na barra de tarefas
         else if (Settings.StartMinimized && Settings.FirstRunDone && uri is null && !e.Args.Any(a => a.StartsWith("--tab=")))
         {
@@ -145,7 +146,7 @@ public partial class App : Application
         string pipeName = _singleIpc.PipeName;
         _ = SingleInstanceIpc.ListenAsync(pipeName, msg => Dispatcher.BeginInvoke(() => HandleUri(msg)), ex => LogError(ex, "SingleInstanceIpc"), _cts.Token);
         if (Settings.LastWeeklySummary == DateTime.MinValue) { Settings.LastWeeklySummary = DateTime.Now; Settings.Save(); }
-        if (!Settings.FirstRunDone && !e.Args.Contains("--background") && !e.Args.Any(a => a.StartsWith("--tab=")))
+        if (!Settings.FirstRunDone && !background && !e.Args.Any(a => a.StartsWith("--tab=")))
             Dispatcher.BeginInvoke(() => { Dialogs.ShowWelcome(win, Settings); ApplySettingsChanged(); win.ReloadSettings(); },
                                    System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 

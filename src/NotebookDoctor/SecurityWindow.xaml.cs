@@ -31,6 +31,8 @@ public partial class SecurityWindow : Window
         // A primeira leitura do estado do Defender pode terminar com a janela já aberta
         Host.HealthUpdated += ShowStatus;
         Closed += (_, _) => Host.HealthUpdated -= ShowStatus;
+        // Store: as verificações do Defender e do MRT exigem administrador, e o hosts só se restaura como administrador (Edition.Elevation)
+        if (!Edition.Elevation) ScanGrid.Visibility = Visibility.Collapsed;
         Loaded += async (_, _) =>
         {
             ShowStatus();
@@ -52,12 +54,13 @@ public partial class SecurityWindow : Window
         lines.AddRange(findings.Select(f => "• " + Loc.F("Arquivo hosts: {0}", f.Reason)));
         if (pacProblem is not null) lines.Add("• " + Loc.F("Proxy: {0} ({1})", pacProblem, pac!));
         HijackInfo.Text = lines.Count == 0 ? Loc.T("Nada desviando a navegação: o hosts e o proxy estão limpos.") : string.Join("\n", lines);
-        HostsBtn.Visibility = findings.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        HostsBtn.Visibility = findings.Count > 0 && Edition.Elevation ? Visibility.Visible : Visibility.Collapsed;
         PacBtn.Visibility = pacProblem is not null ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void Hosts_Click(object sender, RoutedEventArgs e)
     {
+        if (!Edition.Elevation) return;
         if (!AppInfo.IsAdmin) { HijackInfo.Text += "\n\n" + Loc.T("Para mexer no hosts, abra o app como administrador."); return; }
         if (!Dialogs.Confirm(this, Loc.T("Restaurar o hosts padrão?"),
                 Loc.T("O arquivo hosts volta a ser o de um Windows recém-instalado: todas as linhas atuais saem, inclusive as de bloqueadores de anúncio. O atual fica no backup, e o Desfazer em Ações devolve."),
@@ -140,6 +143,7 @@ public partial class SecurityWindow : Window
     private bool NeedsAdmin()
     {
         if (AppInfo.IsAdmin) return false;
+        if (!Edition.Elevation) return true; // Store: não oferece reabrir elevado (a verificação fica escondida)
         if (Dialogs.Confirm(this, Loc.T("Precisa de administrador"), Loc.T("A verificação de malware exige administrador. Reabrir o app como administrador?"), Loc.T("Reabrir")))
             Host.RestartAsAdmin();
         return true;
@@ -215,7 +219,7 @@ public partial class SecurityWindow : Window
         if (r is null) { Msg.Text = quiet ? "" : Loc.T("O Defender não respondeu. Abra a Segurança do Windows para ver se ele está ligado."); return; }
         ShowHistory(r);
         // Sem administrador o Windows pode esconder o histórico: avisa uma vez, sem tratar como erro
-        Msg.Text = r.Error is not null && !AppInfo.IsAdmin ? Loc.T("Para ver o histórico completo, abra o app como administrador.")
+        Msg.Text = r.Error is not null && !AppInfo.IsAdmin ? (Edition.Elevation ? Loc.T("Para ver o histórico completo, abra o app como administrador.") : "")
                  : quiet ? "" : Pt.N(r.Detections.Count, "ameaça no histórico", "ameaças no histórico");
     }
 

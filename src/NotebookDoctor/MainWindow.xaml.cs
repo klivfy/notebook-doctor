@@ -397,5 +397,13 @@ public partial class MainWindow : Window
             if (CfgUpdates is not null) CfgUpdates.Visibility = Visibility.Collapsed;
         }
         if (!Edition.RegistryCleanup && RegistryCheckBtn is not null) RegistryCheckBtn.Visibility = Visibility.Collapsed;
+        if (!Edition.Elevation)
+        {
+            // Store: nada que só funciona como administrador (Edition.Elevation); o app nunca oferece reabrir elevado
+            foreach (var hidden in new UIElement?[] { DefragBtn, RecoveryBtn, ProgMonitorItem, ProgStoreAllUsersItem, ServicesCard, SystemCleanupCard, AdminCard, IntegrityCard, CfgRestore, WakeBox, WakeOffBtn })
+                if (hidden is not null) hidden.Visibility = Visibility.Collapsed;
+            if (SleepDesc is not null)
+                SleepDesc.Text = Loc.T("Mostra quem está pedindo para o computador ficar acordado agora, quando o Windows informa, e quais aparelhos podem acordá-lo sozinho, como o mouse esbarrado dentro da mochila.");
+        }
     }
 }

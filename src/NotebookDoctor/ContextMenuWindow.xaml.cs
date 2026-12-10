@@ -112,6 +112,7 @@ public partial class ContextMenuWindow : Window
     private bool EnsureAdminFor(bool machine)
     {
         if (!machine || AppInfo.IsAdmin) return true;
+        if (!Edition.Elevation) { Msg.Text = Loc.T("Este item vale para todos os usuários do PC: mexer nele exige administrador, e esta edição só muda o que é da sua conta."); return false; }
         if (Dialogs.Confirm(this, Loc.T("Precisa de administrador"), Loc.T("Este item vale para todos os usuários do PC e exige administrador. Reabrir o app como administrador?"), Loc.T("Reabrir")))
             Host.RestartAsAdmin();
         return false;

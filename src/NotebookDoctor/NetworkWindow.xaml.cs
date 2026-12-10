@@ -110,10 +110,10 @@ public partial class NetworkWindow : Window
             {
                 DnsInfo.Text += "\n\n" + Loc.F("{0} responde bem mais rápido que o seu DNS atual.", _better.Name);
                 DnsUseBtn.Content = Loc.F("Usar {0}…", _better.Name);
-                DnsUseBtn.Visibility = Visibility.Visible;
+                DnsUseBtn.Visibility = Edition.Elevation ? Visibility.Visible : Visibility.Collapsed; // trocar o DNS exige administrador
             }
             else DnsInfo.Text += "\n\n" + Loc.T("O seu DNS atual já é rápido: trocar não faria diferença.");
-            if (adapter is { } a && NetProbe.StaticDns(a.Id).Length > 0) DnsAutoBtn.Visibility = Visibility.Visible;
+            if (Edition.Elevation && adapter is { } a && NetProbe.StaticDns(a.Id).Length > 0) DnsAutoBtn.Visibility = Visibility.Visible;
         }
         finally { DnsBtn.IsEnabled = true; }
     }
@@ -133,6 +133,7 @@ public partial class NetworkWindow : Window
 
     private void ChangeDns(string adapter, string id, string servers, string title)
     {
+        if (!Edition.Elevation) return; // trocar o DNS exige administrador; os botões ficam escondidos na Store
         string before = NetProbe.StaticDns(id);
         if (_main.Simulate(title, Loc.F("Mudaria o DNS da placa {0}.", adapter))) return;
         if (!AppInfo.IsAdmin) { DnsInfo.Text += "\n\n" + Loc.T("Para trocar o DNS, abra o app como administrador."); return; }
@@ -194,7 +195,8 @@ public partial class NetworkWindow : Window
         bool open = p.Auth.Equals("open", StringComparison.OrdinalIgnoreCase) && !p.Cipher.Equals("WEP", StringComparison.OrdinalIgnoreCase);
         if (p.Key is null && !open)
         {
-            ProfilesInfo.Text = Loc.F("O Windows só entrega a senha de {0} com o app aberto como administrador.", p.Ssid);
+            ProfilesInfo.Text = Edition.Elevation ? Loc.F("O Windows só entrega a senha de {0} com o app aberto como administrador.", p.Ssid)
+                                                  : Loc.F("O Windows não entregou a senha de {0} a este app.", p.Ssid);
             return;
         }
         string auth = p.Cipher.Equals("WEP", StringComparison.OrdinalIgnoreCase) ? "WEP" : p.Auth;

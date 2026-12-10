@@ -47,7 +47,8 @@ public static class Cleaner
         string win = Environment.GetEnvironmentVariable("SystemRoot") ?? @"C:\Windows";
         yield return new CleanItem { Label = Loc.T("Temporários do usuário"), Paths = [Path.GetTempPath().TrimEnd('\\')], Selected = defaultSelected };
         bool admin = AppInfo.IsAdmin;
-        yield return new CleanItem { Label = Loc.T(admin ? "Temporários do Windows" : "Temporários do Windows (exige administrador)"), Paths = [Path.Combine(win, "Temp")], Selected = defaultSelected && admin, CanClean = admin };
+        if (Edition.Elevation) // Store: a pasta Temp do Windows exige administrador e fica fora
+            yield return new CleanItem { Label = Loc.T(admin ? "Temporários do Windows" : "Temporários do Windows (exige administrador)"), Paths = [Path.Combine(win, "Temp")], Selected = defaultSelected && admin, CanClean = admin };
         yield return new CleanItem { Label = Loc.T("Cache de internet do Windows"), Paths = [Path.Combine(Local, @"Microsoft\Windows\INetCache")], Selected = defaultSelected };
         yield return new CleanItem { Label = Loc.T("Relatórios de erro (WER)"), Paths = [Path.Combine(Local, @"Microsoft\Windows\WER")], Selected = defaultSelected };
         yield return new CleanItem { Label = Loc.T("Dumps de falha de aplicativos"), Paths = [Path.Combine(Local, "CrashDumps")], Selected = defaultSelected };
@@ -139,6 +140,7 @@ public static class Cleaner
     /// <summary>Cache de atualizações do Windows: só o Windows consegue apagar com segurança, então exige administrador.</summary>
     private static IEnumerable<CleanItem> WindowsUpdateTargets()
     {
+        if (!Edition.Elevation) yield break; // Store: só o Windows, com administrador, apaga isso com segurança
         string win = Environment.GetEnvironmentVariable("SystemRoot") ?? @"C:\Windows";
         bool admin = AppInfo.IsAdmin;
         string suffix = admin ? "" : " " + Loc.T("(exige administrador)");

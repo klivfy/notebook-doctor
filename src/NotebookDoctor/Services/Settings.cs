@@ -264,6 +264,7 @@ public sealed class AppSettings
     public void ApplyStartWithWindows()
     {
         if (AppPaths.Demo) return; // a demonstração não mexe no registro
+        if (Edition.PackagedStartup) { PackagedStartup.Apply(StartWithWindows); return; } // Store: tarefa de inicialização do pacote, não a chave Run
         using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
         if (key is null) return;
         if (StartWithWindows && Environment.ProcessPath is { } exe)

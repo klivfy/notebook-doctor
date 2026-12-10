@@ -181,7 +181,7 @@ public partial class MainWindow
         if (_progBusy) { ProgMsg.Text = Loc.T("Espere a desinstalação atual terminar."); return; }
         string message = Loc.F("Abrir o desinstalador de:\n{0}\n\nO desinstalador do próprio programa vai abrir e pedir confirmação. Quando ele terminar, o app procura o que sobrou (pastas, registro, atalhos) e mostra antes de apagar.", p.Name);
         // As sobras de um programa de todos os usuários ficam em Arquivos de Programas e HKLM: sem administrador, não dá para apagar
-        if (p.MachineWide == true && !AppInfo.IsAdmin)
+        if (p.MachineWide == true && !AppInfo.IsAdmin && Edition.Elevation)
             message += "\n\n" + Loc.T("Dica: abra o app como administrador antes (Ajustes › Reabrir como administrador) para apagar também as sobras em Arquivos de Programas e no registro do sistema.");
         if (!Dialogs.Confirm(this, Loc.T("Desinstalar programa?"), message, Loc.T("Abrir desinstalador"), danger: true)) return;
 
@@ -381,6 +381,7 @@ public partial class MainWindow
     // ---------- Leva 5.4: instalação monitorada ----------
     private async void ProgMonitor_Click(object sender, RoutedEventArgs e)
     {
+        if (!Edition.Elevation) return; // exige administrador: o item do menu fica escondido na Store
         if (!AppInfo.IsAdmin)
         {
             ProgMsg.Text = Loc.T("O monitor de instalação lê o diário do disco e o registro do sistema: abra o app como administrador (Ajustes › Reabrir como administrador).");
@@ -545,6 +546,7 @@ public partial class MainWindow
     {
         if (SelectedProgram is not { Kind: ProgramKind.Store } p) { ProgMsg.Text = Loc.T("Selecione um app da Microsoft Store."); return; }
         if (!p.CanUninstall) { ProgMsg.Text = Loc.F("{0}: o Windows marca este item como não removível.", p.Name); return; }
+        if (!Edition.Elevation) return; // exige administrador: o item do menu fica escondido na Store
         if (!AppInfo.IsAdmin) { ProgMsg.Text = Loc.T("Remover de todas as contas exige administrador: Ajustes › Reabrir como administrador."); return; }
         if (Simulate(Loc.F("Remover {0}", p.Name), Loc.F("Removeria {0} de todas as contas deste computador e das contas criadas depois.", p.Name))) return;
         if (!Host.EnsureUnlocked(Loc.T("desinstalar programas"))) return; // B38
@@ -609,7 +611,8 @@ public partial class MainWindow
         if (pid == 0 || pid == Environment.ProcessId) { ProgMsg.Text = Loc.T("Solte sobre a janela de outro programa."); return; }
         if (ProcessIcons.PathOfPid(pid) is not { } exe)
         {
-            ProgMsg.Text = Loc.T("O Windows não deixou ver qual programa é esse. Tente com o app aberto como administrador.");
+            ProgMsg.Text = Edition.Elevation ? Loc.T("O Windows não deixou ver qual programa é esse. Tente com o app aberto como administrador.")
+                                             : Loc.T("O Windows não deixou ver qual programa é esse.");
             return;
         }
         await RevealProgramForAsync(exe);
