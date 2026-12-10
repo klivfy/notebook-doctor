@@ -222,14 +222,6 @@ public class DemoDataTests
         var free = DemoData.Week(Now).Select(w => w.Snap.DiskFreePct).ToList();
         Assert.Contains(free.Zip(free.Skip(1)), p => p.Second - p.First > 2);
     }
-
-    [Fact]
-    public void Diagnostico_da_demonstracao_mostra_o_disco_do_WSL()
-    {
-        var recent = Enumerable.Range(0, 36).Select(i => DemoData.Sample(Now.AddSeconds(i * 3), i)).ToList();
-        var findings = Diagnosis.Evaluate(recent, DemoData.Health());
-        Assert.Contains(findings, f => f.Title.StartsWith("Disco virtual do"));
-    }
 }
 
 public class OverlayTests

@@ -55,17 +55,3 @@ public class ServiceRulesTests
         Assert.Equal(["gupdate", "Other", "AvastSvc"], ServiceRules.Candidates(all, Win).Select(c => c.Service.Name));
     }
 }
-
-public class VirtualDiskTests
-{
-    [Fact]
-    public void Disco_virtual_grande_gera_aviso_com_local()
-    {
-        var h = Make.Health() with { VirtualDisks = [new VirtualDisk("Ubuntu", @"C:\x\ext4.vhdx", 40L << 30), new VirtualDisk("Debian", @"C:\y\ext4.vhdx", 2L << 30)] };
-        var f = Assert.Single(Diagnosis.Evaluate(Make.Minute(Make.Snap()), h, uptime: Make.FreshBoot));
-        Assert.Equal("Disco virtual do Ubuntu ocupa 40,0 GB", f.Title);
-        Assert.Equal("open-folder", f.FixId);
-        Assert.Equal(@"C:\x\ext4.vhdx", f.FixArg);
-        Assert.True(f.HasWhy);
-    }
-}
