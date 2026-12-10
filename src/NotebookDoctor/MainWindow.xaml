@@ -133,17 +133,15 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <!-- Fatos de saúde do hardware, no estilo número sobre rótulo -->
+                                <!-- Fatos de saúde do hardware, no estilo número sobre rótulo. Sem faixa lateral: a proximidade já agrupa -->
                                 <UniformGrid Grid.Row="2" Columns="2" Margin="0,16,0,0">
                                     <DockPanel Margin="0,0,16,0">
-                                        <Border DockPanel.Dock="Left" Width="3" CornerRadius="2" Background="{DynamicResource OutlineVariant}" Margin="0,4,12,4"/>
                                         <StackPanel>
                                             <TextBlock x:Name="DiskHealthText" Style="{StaticResource Value}" Margin="0"/>
                                             <TextBlock x:Name="DiskHealthTitle" Text="Disco · saúde" Style="{StaticResource Label}" ToolTip="Estado informado pelo próprio disco (SMART). Desgaste e temperatura do SSD aparecem com o app em modo administrador." AutomationProperties.HelpText="Estado informado pelo próprio disco (SMART). Desgaste e temperatura do SSD aparecem com o app em modo administrador."/>
                                         </StackPanel>
                                     </DockPanel>
                                     <DockPanel>
-                                        <Border DockPanel.Dock="Left" Width="3" CornerRadius="2" Background="{DynamicResource OutlineVariant}" Margin="0,4,12,4"/>
                                         <StackPanel>
                                             <TextBlock x:Name="BatteryBootText" Style="{StaticResource Value}" Margin="0"/>
                                             <TextBlock Text="Bateria · tempo de inicialização" Style="{StaticResource Label}" ToolTip="Capacidade da bateria comparada à de fábrica e quanto o Windows levou para iniciar da última vez." AutomationProperties.HelpText="Capacidade da bateria comparada à de fábrica e quanto o Windows levou para iniciar da última vez."/>
@@ -164,18 +162,8 @@
                             </Grid>
                         </Border>
 
-                        <!-- Atalhos 2 × 2 (redesign V4): o resumo de cada área, clicável -->
-                        <UniformGrid x:Name="Tiles" Columns="2">
-                            <Button Style="{StaticResource TileButton}" Click="TileDiagnosis_Click" AutomationProperties.Name="Diagnóstico">
-                                <Grid>
-                                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource FontIcons}" FontSize="{DynamicResource FsIconLarge}" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="{DynamicResource TextSecondary}"/>
-                                    <StackPanel>
-                                        <TextBlock Text="Diagnóstico" FontFamily="{StaticResource FontTitle}" FontSize="{DynamicResource FsCardTitle}"/>
-                                        <TextBlock Text="O que foi encontrado" Style="{StaticResource Label}" Margin="0,12,0,0"/>
-                                        <TextBlock x:Name="TileDiagValue" Text="–" Foreground="{DynamicResource AccentText}" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
+                        <!-- Atalhos (redesign V4): o resumo de cada área, clicável. Sem ladrilho de Diagnóstico: o cartão e o chip do cabeçalho já dizem isso -->
+                        <UniformGrid x:Name="Tiles" Columns="3">
                             <Button Style="{StaticResource TileButton}" Click="TileProcesses_Click" AutomationProperties.Name="Processos">
                                 <Grid>
                                     <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource FontIcons}" FontSize="{DynamicResource FsIconLarge}" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="{DynamicResource TextSecondary}"/>
@@ -266,22 +254,28 @@
                                                 </Border>
                                                 <StackPanel Grid.Column="1">
                                                     <!-- O nível também em texto: a cor nunca é o único sinal -->
-                                                    <TextBlock x:Name="ChipText" Text="{Binding TagText}" FontFamily="{StaticResource FontSemi}" FontSize="{DynamicResource FsLabel}"
+                                                    <TextBlock x:Name="ChipText" Text="{Binding LevelText}" FontFamily="{StaticResource FontSemi}" FontSize="{DynamicResource FsLabel}"
                                                                Foreground="{DynamicResource Success}"/>
                                                     <TextBlock Text="{Binding TitleText}" FontFamily="{StaticResource FontMedium}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                                     <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                                     <TextBlock Text="{Binding AdviceText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                    <TextBlock Text="{Binding EvidenceLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                    <TextBlock Text="{Binding ProposedChangeLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                    <TextBlock Text="{Binding RiskLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                    <TextBlock Text="{Binding ConfidenceLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                    <TextBlock Text="{Binding UndoLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                    <ToggleButton x:Name="WhyToggle" Content="{Binding WhyLabel}" HorizontalAlignment="Left" Margin="0,4,0,0"
-                                                                  Visibility="{Binding HasWhy, Converter={StaticResource B2V}}" Style="{StaticResource WhyToggle}"
+                                                    <!-- Revelação progressiva: o achado mostra o que é e o que fazer; explicação, evidência, risco,
+                                                         confiança e como desfazer abrem num clique (antes eram cinco linhas fixas por achado) -->
+                                                    <ToggleButton x:Name="WhyToggle" Content="{Binding DetailsLabel}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                                                  Visibility="{Binding HasDetails, Converter={StaticResource B2V}}" Style="{StaticResource WhyToggle}"
                                                                   IsChecked="{Binding WhyOpen, Mode=OneWay}" Checked="WhyToggle_Changed" Unchecked="WhyToggle_Changed"
                                                                   AutomationProperties.HelpText="{Binding TitleText}"/>
-                                                    <TextBlock Text="{Binding WhyText}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                                               Visibility="{Binding IsChecked, ElementName=WhyToggle, Converter={StaticResource B2V}}"/>
+                                                    <StackPanel Visibility="{Binding IsChecked, ElementName=WhyToggle, Converter={StaticResource B2V}}">
+                                                        <TextBlock Text="{Binding WhyText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                                   Visibility="{Binding HasWhy, Converter={StaticResource B2V}}"/>
+                                                        <StackPanel Visibility="{Binding HasTransparency, Converter={StaticResource B2V}}">
+                                                            <TextBlock Text="{Binding EvidenceLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                                            <TextBlock Text="{Binding ProposedChangeLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                            <TextBlock Text="{Binding RiskLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                            <TextBlock Text="{Binding ConfidenceLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                            <TextBlock Text="{Binding UndoLine}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
                                                 </StackPanel>
                                                 <Button Grid.Column="2" Content="{Binding FixLabelText}" Style="{StaticResource TonalButton}" Margin="12,0,0,0" VerticalAlignment="Top"
                                                         AutomationProperties.HelpText="{Binding TitleText}"
@@ -484,23 +478,21 @@
                         </WrapPanel>
                     </Grid>
                 </Border>
-                <!-- Redesign V5: as ferramentas da limpeza como cartões-linha (ícone, título, descrição e seta) -->
+                <!-- Redesign V5: as ferramentas da limpeza como cartões-linha (ícone, título, descrição e seta), em lista como em Espaço › Relacionado -->
                 <StackPanel Grid.Row="1">
                     <TextBlock Text="Mais ferramentas" Style="{StaticResource GroupTitle}" AutomationProperties.HeadingLevel="Level2"/>
-                    <UniformGrid Columns="3">
-                        <Button Content="Limpeza avançada…" Tag="&#xE9F5;" Style="{StaticResource ActionRow}" Click="AdvancedClean_Click"
-                                ToolTip="Rastros do Windows e do Office, regras de programas, arquivos inúteis e a Limpeza de Disco do Windows."/>
-                        <Button Content="Desfragmentar…" Tag="&#xEDA2;" Style="{StaticResource ActionRow}" Click="Defrag_Click"
-                                ToolTip="Analisa e desfragmenta HDs, refaz o TRIM de SSDs, mostra o mapa da unidade e junta os pedaços de um arquivo ou pasta."/>
-                        <Button Content="Recuperar arquivos…" Tag="&#xE777;" Style="{StaticResource ActionRow}" Click="Recovery_Click"
-                                ToolTip="Procura arquivos apagados em um pen drive, cartão ou disco, pelo Windows File Recovery, e guarda o que achar em outra unidade."/>
-                        <Button Content="Apagar de vez…" Tag="&#xE74D;" Style="{StaticResource ActionRow}" Click="SecureErase_Click"
-                                ToolTip="Apaga arquivos e pastas sem chance de recuperar, limpa o espaço livre de uma unidade ou apaga um pen drive inteiro."/>
-                        <Button x:Name="RegistryCheckBtn" Content="Verificar registro…" Tag="&#xE9D5;" Style="{StaticResource ActionRow}" Click="RegistryCheck_Click"
-                                ToolTip="Aponta só entradas do registro com prova de estarem quebradas (o arquivo que citam não existe mais) e apaga as que você marcar, com backup."/>
-                        <Button Content="Destravar arquivo ou pendrive…" Tag="&#xE785;" Style="{StaticResource ActionRow}" Click="FileUnlock_Click"
-                                ToolTip="Mostra quais programas estão usando um arquivo, uma pasta ou um pendrive que o Windows diz estar em uso, e fecha o que você escolher."/>
-                    </UniformGrid>
+                    <Button Content="Limpeza avançada…" Tag="&#xE9F5;" Style="{StaticResource ActionRow}" Click="AdvancedClean_Click"
+                            ToolTip="Rastros do Windows e do Office, regras de programas, arquivos inúteis e a Limpeza de Disco do Windows."/>
+                    <Button Content="Desfragmentar…" Tag="&#xEDA2;" Style="{StaticResource ActionRow}" Click="Defrag_Click"
+                            ToolTip="Analisa e desfragmenta HDs, refaz o TRIM de SSDs, mostra o mapa da unidade e junta os pedaços de um arquivo ou pasta."/>
+                    <Button Content="Recuperar arquivos…" Tag="&#xE777;" Style="{StaticResource ActionRow}" Click="Recovery_Click"
+                            ToolTip="Procura arquivos apagados em um pen drive, cartão ou disco, pelo Windows File Recovery, e guarda o que achar em outra unidade."/>
+                    <Button Content="Apagar de vez…" Tag="&#xE74D;" Style="{StaticResource ActionRow}" Click="SecureErase_Click"
+                            ToolTip="Apaga arquivos e pastas sem chance de recuperar, limpa o espaço livre de uma unidade ou apaga um pen drive inteiro."/>
+                    <Button x:Name="RegistryCheckBtn" Content="Verificar registro…" Tag="&#xE9D5;" Style="{StaticResource ActionRow}" Click="RegistryCheck_Click"
+                            ToolTip="Aponta só entradas do registro com prova de estarem quebradas (o arquivo que citam não existe mais) e apaga as que você marcar, com backup."/>
+                    <Button Content="Destravar arquivo ou pendrive…" Tag="&#xE785;" Style="{StaticResource ActionRow}" Click="FileUnlock_Click"
+                            ToolTip="Mostra quais programas estão usando um arquivo, uma pasta ou um pendrive que o Windows diz estar em uso, e fecha o que você escolher."/>
                 </StackPanel>
               </Grid>
               </ScrollViewer>
