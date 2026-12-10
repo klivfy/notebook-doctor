@@ -1,4 +1,5 @@
 Preparação para a Microsoft Store, transparência e suporte (novo)
+• Diagnóstico mais fácil de ler: cada achado mostra o que é e o que fazer; a explicação, a evidência, o risco e como desfazer abrem em "Detalhes e como desfazer". O nível aparece como "Atenção" ou "Problema", sem letras maiúsculas, e as ferramentas da Limpeza viraram uma lista, como em Espaço.
 • Foco só no Windows: os avisos do WSL (disco virtual grande e memória da máquina virtual) e o botão Encerrar WSL saíram do diagnóstico.
 • Ajustes, Modo soneca e Verificar registro mostram de forma direta o que muda, o nível de risco e como desfazer antes da ação, e a Limpeza e o Modo Foco registram o comparativo antes e depois em Ações.
 • Na edição da Microsoft Store, a verificação visual e as páginas públicas de privacidade, termos de uso e suporte ficam disponíveis em português, inglês e espanhol.

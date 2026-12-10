@@ -103,6 +103,17 @@ Não há estilo de interruptor: as opções do app são caixas de seleção. Se 
 | V-D5 | A primeira seção se chama "Início" (inglês "Home", espanhol "Inicio"). No espanhol, a seção Inicialização passou a se chamar "Arranque" para não repetir o nome. `--tab=painel` e `--tab=inicio` abrem a mesma seção |
 | V-D6 | Mudanças visuais e estruturais em PR próprio, depois do klivfy/notebook-doctor#4 |
 
+## Regras anti-vício (revisão de 10/12/2026)
+
+Padrões que uma interface montada no automático repete e que o app recusa. Valem para telas novas e revisões.
+
+| Regra | Por quê |
+|---|---|
+| Nada de faixa colorida ou cinza na lateral de cartão, bloco ou aviso | A proximidade e o espaço já agrupam; a faixa vira enfeite. A barra de peso na tabela de Processos (B32) fica, porque é dado e repete o número da coluna |
+| Nível de achado em caixa de frase ("Atenção", "Problema"), nunca em maiúsculas acima do título | O título carrega o peso; o rótulo gritado compete com ele. O ícone (forma) e o texto garantem que a cor não seja o único sinal. `Finding.Tag` em maiúsculas segue só nos relatórios e no selo |
+| Revelação progressiva no diagnóstico: o achado mostra o que é, o número e o que fazer; evidência, mudança proposta, risco, confiança e como desfazer abrem em "Detalhes e como desfazer" | Cinco linhas fixas por achado empurravam o segundo achado para fora da tela e diluíam a ação. A transparência continua a um clique, e a escolha de abrir sobrevive à atualização da lista |
+| Ferramentas e atalhos para outras telas em lista de cartões-linha (`ActionRow`), não em grade de cartões iguais | Grade de ícone + título + texto obriga a ler em zigue-zague e corta a descrição; a lista lê de cima para baixo e é igual em Limpeza, Espaço e Sistema |
+
 ## Estado para o leitor de tela
 
 - **Nota de saúde:** o número (`ScoreText`) tem o nome "Nota de saúde N de 100, estado". Ele não é lido a cada atualização; o leitor de tela só é avisado quando o estado muda (Bom, Regular, Ruim…).

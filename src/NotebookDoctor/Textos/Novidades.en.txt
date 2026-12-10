@@ -1,4 +1,5 @@
 Microsoft Store readiness, transparency and support (new)
+• Easier-to-read diagnosis: each finding shows what it is and what to do; the explanation, evidence, risk and how to undo open under "Details and how to undo". The level reads "Attention" or "Problem", without capital letters, and the Cleanup tools became a list, as in Space.
 • Windows-only focus: the WSL warnings (large virtual disk and virtual machine memory) and the Shut down WSL button were removed from the diagnosis.
 • Tweaks, Snooze mode and Verify registry clearly show what changes, the risk level and how to undo before acting, and Cleanup and Focus Mode record the before-and-after comparison in Actions.
 • In the Microsoft Store edition, visual checks and the public privacy policy, terms of use and support pages are available in Portuguese, English and Spanish.

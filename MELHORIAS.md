@@ -229,6 +229,10 @@ Critérios de impacto
 - **Bug achado no teste:** a explicação fechava sozinha a cada 3 s e não respondia ao leitor de tela. Agora fica aberta e usa Checked/Unchecked.
 - **Atenção neste PC:** o diagnóstico mostra a proteção em tempo real do Windows desativada, sem outro antivírus, e a CPU em 92–97 °C.
 
+## Revisão anti-vício de design (10/12/2026)
+
+Auditoria da interface com a skill anti-vício-design (rubrica de 6 dimensões e catálogo de vícios). Feito nesta leva: diagnóstico com revelação progressiva ("Detalhes e como desfazer"), nível do achado em caixa de frase (`Finding.LevelText`), fatos de hardware do Início sem a faixa lateral, ferramentas da Limpeza em lista de cartões-linha. Regras registradas em `DESIGN.md` › Regras anti-vício. Pendente, por depender de decisão de produto: no Início largo, o ladrilho "Diagnóstico" repete o cartão Diagnóstico da coluna da direita; os gráficos do Histórico não têm eixo de tempo.
+
 ## Próximo lote sugerido
 
 Fases 5 e 6 completas (levas 5.1 a 6.3); Fases 5, 6 e 7 completas (levas 5.1 a 7.4); Fase 8, levas 8.1 (aba Sistema), 8.2 (apagar de vez), 8.3 (recuperar arquivos) e 8.4 (ferramentas do Windows, desfragmentação de HD e build Arm64) prontas, e também a 8.5 (opcional): motor próprio de recuperação NTFS, com prévia e chance de recuperação. O plano das Fases 5 a 8 está completo. O plano completo das Fases 5 a 8 está em `ESTUDO-VIABILIDADE-E-PLANO.md`.

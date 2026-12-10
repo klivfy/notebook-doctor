@@ -82,6 +82,8 @@ public sealed record Finding(string Level, string Title, string Detail, string A
     public string? FixLabelText => FixLabel is null ? null : Loc.T(FixLabel);
     public string WhyText => Loc.T(Why);
     public string TagText => Tag == "OK" ? Tag : Loc.T(Tag); // "OK" é igual em todo idioma (a tradução de "OK" é a do botão)
+    /// <summary>O nível em caixa de frase, para a tela ("Atenção", não "ATENÇÃO"); <see cref="TagText"/> segue nos relatórios.</summary>
+    public string LevelText => Level switch { "PROBLEMA" => Loc.T("Problema"), "ATENCAO" => Loc.T("Atenção"), _ => "OK" };
     public string WhyLabel => Loc.T("Por que isso importa?");
     public string EvidenceText => Evidence is { Length: > 0 } ? Loc.T(Evidence) : Detail;
     public string ProposedChangeText => Loc.T(ProposedChange ?? FallbackProposedChange);
@@ -94,6 +96,13 @@ public sealed record Finding(string Level, string Title, string Detail, string A
     public string ConfidenceLine => $"{Loc.T("Confiança:")} {ConfidenceText}";
     public string UndoLine => $"{Loc.T("Como desfazer:")} {UndoText}";
     public bool HasTransparency => HasFix || Level != "OK";
+
+    /// <summary>
+    /// Revelação progressiva: evidência, mudança proposta, risco, confiança e como desfazer ficam num bloco que abre com um clique,
+    /// junto da explicação (<see cref="Why"/>). A linha do achado mostra só o que é, o número e o que fazer.
+    /// </summary>
+    public bool HasDetails => HasWhy || HasTransparency;
+    public string DetailsLabel => Loc.T(HasTransparency ? "Detalhes e como desfazer" : "Por que isso importa?");
 
     /// <summary>A explicação está aberta na tela (sobrevive à atualização da lista a cada 3 s).</summary>
     public bool WhyOpen { get; set; }
