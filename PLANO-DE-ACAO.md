@@ -15,7 +15,7 @@ O **Notebook Doctor** é um aplicativo de bandeja para Windows que diagnostica e
 - Linguagem: C# (.NET 8)
 - UI: WPF + ícone de bandeja em Windows Forms
 - Design: Fluent Design (Windows 11)
-- Testes: xUnit (Core testável em Linux)
+- Testes: xUnit, no Windows (`net8.0-windows`)
 - CI/CD: GitHub Actions
 - Distribuição: Store, instalador NSIS, portátil
 
@@ -118,7 +118,7 @@ Estas são as restrições de qualidade, segurança e privacidade que guiam toda
 
 6. **Build Quebra com Aviso** — `TreatWarningsAsErrors` ligado, `AnalysisLevel latest-recommended`. Sem exceções.
 
-7. **CI Rígida** — Linux (compile + testes) a cada PR, Windows (testes, smoke, screenshots) em merge. Sem PR quebrada.
+7. **CI Rígida** — Windows (compile, testes, edição da Loja, smoke, screenshots e instalador) a cada PR e em merge. Sem PR quebrada. O projeto é só para Windows: não há alvo nem CI no Linux.
 
 ---
 
@@ -130,7 +130,7 @@ Estas são as restrições de qualidade, segurança e privacidade que guiam toda
 - **[C3] Falta do certificado de assinatura** — Atualização automática depende de `PinnedKeys` Klivfy não preenchida.
 
 ### 3.2 Altos
-- **[A1] Windows File Recovery em máquinas reais** — Integração `winfr` não testada (Linux não tem Windows File Recovery).
+- **[A1] Windows File Recovery em máquinas reais** — Integração `winfr` não testada em máquina real (a CI não instala o Windows File Recovery).
 - **[A2] Drivers do fabricante**: URLs e reconhecimento incompletos (Dell, Lenovo, HP, ASUS) — Apenas 3 fabricantes cobertos.
 - **[A3] Motor próprio de recuperação de arquivos** — Leitura de MFT planejada (Fase 8.5), não implementada. Sem isso, Recuva fica como "não fazer".
 - **[A4] Temperatura por núcleo bloqueada** — WinRing0 detectado como ameaça; solução sem driver de kernel ainda indefinida.

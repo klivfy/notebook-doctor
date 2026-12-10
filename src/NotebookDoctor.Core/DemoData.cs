@@ -57,8 +57,7 @@ public static class DemoData
         BatteryHealthPct: 83, BatteryCycles: 312, BootSeconds: 38, BootAvgSeconds: 31,
         RebootPending: false, OnAc: true, ActivePlan: "Equilibrado", HighPlanGuid: null,
         StartupEnabled: 14, TempBytes: 2_400_000_000L, DriverErrors: [], Unsigned: [],
-        Security: new SecurityInfo(true, 1, [], []),
-        VirtualDisks: [new VirtualDisk("Ubuntu", @"C:\Users\demo\AppData\Local\Packages\Ubuntu\LocalState\ext4.vhdx", 26_000_000_000L)]);
+        Security: new SecurityInfo(true, 1, [], []));
 
     /// <summary>
     /// Sete dias de histórico, uma amostra a cada <paramref name="stepMinutes"/> minutos, só com o PC ligado

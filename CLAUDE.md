@@ -9,7 +9,7 @@ App de bandeja para Windows (WPF, .NET 8) que mostra o que deixa o notebook lent
 ## Onde fica cada coisa
 
 - `src/NotebookDoctor`: o app WPF (janelas `*.xaml`, `MainWindow.*.cs` por aba, `Dialogs.cs`, `Smoke.cs`), `Services/` (o que fala com o Windows a partir do app), `Themes/` e `Textos/`. A solução é `NotebookDoctor.sln`, na raiz.
-- `src/NotebookDoctor.Core`: regras puras, sem WPF nem chamadas ao Windows. Testável em qualquer sistema.
+- `src/NotebookDoctor.Core`: regras puras, sem WPF nem chamadas ao Windows (testadas pelo projeto de testes, no Windows).
 - `src/NotebookDoctor.Windows`: chamadas ao Windows (registro, arquivos, volumes, Lixeira, backups).
 - `tests/NotebookDoctor.Tests`: xUnit, `net8.0-windows`. `[WindowsFact]` marca testes que mexem no sistema de verdade.
 - `Themes/` e `DESIGN.md`: sistema de design (tokens, componentes, como conferir mudança visual).
@@ -35,7 +35,7 @@ dotnet test tests/NotebookDoctor.Tests -c Release
 
 Um teste só (classe ou método): `dotnet test tests/NotebookDoctor.Tests -c Release --filter "FullyQualifiedName~LocTests"`.
 
-Sessões na nuvem (Linux) só conseguem compilar, com `-p:EnableWindowsTargeting=true` e o SDK em `/root/.dotnet` quando ele não estiver no PATH. Os testes não rodam lá (o projeto de testes é `net8.0-windows` e carrega o app WPF): a validação é a CI do PR.
+Não há build nem testes fora do Windows. Numa sessão na nuvem (Linux), a validação é a CI do PR.
 
 Não há linter à parte: `Directory.Build.props` liga `TreatWarningsAsErrors` com `AnalysisLevel latest-recommended`, então qualquer aviso quebra o build. As regras de estilo puro já estão rebaixadas para sugestão no `.editorconfig`; não rebaixe outra só para passar.
 
@@ -43,7 +43,7 @@ A CI (`.github/workflows/ci.yml`) roda tudo no Windows: compila, roda os testes 
 
 ## O que exige ler mais de um arquivo
 
-- **Edição da Microsoft Store.** `-p:StoreBuild=true` define `STORE` (em `Directory.Build.props`) e `Edition.IsStore` (Core) passa a ser verdadeiro. O que a certificação da Loja não aceita (atualizador próprio, WinGet, drivers, verificador de registro e regras externas) fica atrás de `Edition.*` e é escondido em `MainWindow.ApplyEdition`. A CI compila `-p:StoreBuild=true` e roda `StoreEditionTests` com essa constante ativa; cubra qualquer gate novo com teste. Pacote e textos da Loja ficam em `packaging/store/` (`LEIA-ME.md`), e `scripts/release/empacotar-msix.ps1` gera os `.msix` (precisa do Windows SDK, não roda no Linux).
+- **Edição da Microsoft Store.** `-p:StoreBuild=true` define `STORE` (em `Directory.Build.props`) e `Edition.IsStore` (Core) passa a ser verdadeiro. O que a certificação da Loja não aceita (atualizador próprio, WinGet, drivers, verificador de registro e regras externas) fica atrás de `Edition.*` e é escondido em `MainWindow.ApplyEdition`. A CI compila `-p:StoreBuild=true` e roda `StoreEditionTests` com essa constante ativa; cubra qualquer gate novo com teste. Pacote e textos da Loja ficam em `packaging/store/` (`LEIA-ME.md`), e `scripts/release/empacotar-msix.ps1` gera os `.msix` (precisa do Windows SDK).
 - **Verificação visual (`Smoke*.cs`).** Janela ou ferramenta nova entra na lista `Tools(...)` de `Smoke.cs`; sem isso a CI não a fotografa nem confere a tradução dela. O que só existe num Windows de verdade fica em `Smoke.Windows.cs`.
 - **Testes que leem o código.** Vários testes não abrem o WPF: leem o código-fonte (`RepoPaths.App`) e conferem nomes e chamadas. `[WindowsFact]` marca os que mexem no sistema de verdade.
 
