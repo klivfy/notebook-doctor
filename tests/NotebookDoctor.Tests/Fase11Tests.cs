@@ -331,7 +331,8 @@ public class Fase11InicializacaoTests
     public void Inicializacao_atrasada_e_aberta_pelo_app_no_login()
     {
         string app = File.ReadAllText(Path.Combine(RepoPaths.App, "App.xaml.cs"));
-        Assert.Contains("e.Args.Contains(\"--background\") && Settings.DelayedStartup.Count > 0", app);
+        Assert.Contains("background && Settings.DelayedStartup.Count > 0", app);
+        Assert.Contains("e.Args.Contains(\"--background\") || PackagedStartup.LaunchedByStartup()", app); // chave Run (--background) ou tarefa do pacote (Loja)
         Assert.Equal(TimeSpan.FromMinutes(2), DelayedStartupItem.Delay);
     }
 }
