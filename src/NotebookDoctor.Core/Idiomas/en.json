@@ -1265,6 +1265,7 @@
  "Inicialização Rápida ligada.": "Fast Startup turned on.",
  "Inicialização Rápida restaurada.": "Fast Startup restored.",
  "Inicialização segura": "Secure Boot",
+ "Inicialização Segura (UEFI)": "Secure Boot (UEFI)",
  "Inicialização, serviços e tarefas de volta.": "Startup, services and tasks are back.",
  "Inicialização: {0} ativado": "Startup: {0} turned on",
  "Inicialização: {0} atrasado 2 min": "Startup: {0} delayed 2 min",

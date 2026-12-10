@@ -17,9 +17,9 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       DOTNET_NOLOGO: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
 
@@ -31,7 +31,7 @@ jobs:
 
       - name: Publicar resultados dos testes
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: resultados-testes
           path: tests/NotebookDoctor.Tests/TestResults/*.trx
@@ -68,7 +68,7 @@ jobs:
 
       - name: Publicar as imagens das telas
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: telas
           path: smoke-out
@@ -90,9 +90,9 @@ jobs:
       DOTNET_NOLOGO: 1
       NOTEBOOKDOCTOR_DEMO_LANG: pt
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
 
@@ -110,7 +110,7 @@ jobs:
 
       - name: Publicar as capturas
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: capturas-pt
           path: capturas-out
@@ -124,9 +124,9 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       DOTNET_NOLOGO: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
 
@@ -170,7 +170,7 @@ jobs:
           "Desinstalado."
 
       - name: Publicar o instalador
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: instalador
           path: instalador-out/NotebookDoctor-Setup-*.exe

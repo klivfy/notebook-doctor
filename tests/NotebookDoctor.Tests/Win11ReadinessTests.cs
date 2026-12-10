@@ -77,4 +77,17 @@ public class Win11ReadinessTests
         Assert.All(rep.Checks, c => Assert.False(string.IsNullOrWhiteSpace(c.Reason)));
         Assert.False(string.IsNullOrWhiteSpace(rep.NextStep));
     }
+
+    /// <summary>O nome do requisito é traduzido em ToSection por Loc.T(c.Requirement), que a varredura do LocTests não enxerga.</summary>
+    [Fact]
+    public void Requirement_names_have_english_and_spanish_translations()
+    {
+        var en = Loc.Load("en");
+        var es = Loc.Load("es");
+        var names = new[] { Pc(), Pc(secure: false), Pc(secure: null, noCpu: true) }
+            .SelectMany(p => Win11Readiness.Evaluate(p, 237).Checks)
+            .Select(c => c.Requirement).Distinct().ToList();
+        Assert.Equal(6, names.Count);
+        Assert.All(names, n => Assert.True(en.ContainsKey(n) && es.ContainsKey(n), "Sem tradução: " + n));
+    }
 }
