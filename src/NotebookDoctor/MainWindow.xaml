@@ -162,18 +162,8 @@
                             </Grid>
                         </Border>
 
-                        <!-- Atalhos 2 × 2 (redesign V4): o resumo de cada área, clicável -->
-                        <UniformGrid x:Name="Tiles" Columns="2">
-                            <Button Style="{StaticResource TileButton}" Click="TileDiagnosis_Click" AutomationProperties.Name="Diagnóstico">
-                                <Grid>
-                                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource FontIcons}" FontSize="{DynamicResource FsIconLarge}" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="{DynamicResource TextSecondary}"/>
-                                    <StackPanel>
-                                        <TextBlock Text="Diagnóstico" FontFamily="{StaticResource FontTitle}" FontSize="{DynamicResource FsCardTitle}"/>
-                                        <TextBlock Text="O que foi encontrado" Style="{StaticResource Label}" Margin="0,12,0,0"/>
-                                        <TextBlock x:Name="TileDiagValue" Text="–" Foreground="{DynamicResource AccentText}" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
+                        <!-- Atalhos (redesign V4): o resumo de cada área, clicável. Sem ladrilho de Diagnóstico: o cartão e o chip do cabeçalho já dizem isso -->
+                        <UniformGrid x:Name="Tiles" Columns="3">
                             <Button Style="{StaticResource TileButton}" Click="TileProcesses_Click" AutomationProperties.Name="Processos">
                                 <Grid>
                                     <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource FontIcons}" FontSize="{DynamicResource FsIconLarge}" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="{DynamicResource TextSecondary}"/>

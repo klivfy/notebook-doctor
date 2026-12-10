@@ -1,5 +1,5 @@
 Preparación para Microsoft Store, transparencia y soporte (nuevo)
-• Diagnóstico más fácil de leer: cada hallazgo muestra qué es y qué hacer; la explicación, la evidencia, el riesgo y cómo deshacer se abren en "Detalles y cómo deshacer". El nivel aparece como "Atención" o "Problema", sin mayúsculas, y las herramientas de Limpieza pasaron a ser una lista, como en Espacio.
+• Diagnóstico más fácil de leer: cada hallazgo muestra qué es y qué hacer; la explicación, la evidencia, el riesgo y cómo deshacer se abren en "Detalles y cómo deshacer". El nivel aparece como "Atención" o "Problema", sin mayúsculas, las herramientas de Limpieza pasaron a ser una lista, como en Espacio, y se quitó el atajo "Diagnóstico" de Inicio, que repetía la tarjeta de al lado.
 • Enfoque solo en Windows: los avisos de WSL (disco virtual grande y memoria de la máquina virtual) y el botón Apagar WSL salieron del diagnóstico.
 • Ajustes, Modo siesta y Verificar registro muestran con claridad qué cambia, el nivel de riesgo y cómo deshacer antes de actuar, y Limpieza y Modo concentración registran la comparativa antes y después en Acciones.
 • En la edición de Microsoft Store, las comprobaciones visuales y las páginas públicas de privacidad, términos de uso y soporte están disponibles en portugués, inglés y español.

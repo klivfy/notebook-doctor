@@ -231,7 +231,7 @@ Critérios de impacto
 
 ## Revisão anti-vício de design (10/12/2026)
 
-Auditoria da interface com a skill anti-vício-design (rubrica de 6 dimensões e catálogo de vícios). Feito nesta leva: diagnóstico com revelação progressiva ("Detalhes e como desfazer"), nível do achado em caixa de frase (`Finding.LevelText`), fatos de hardware do Início sem a faixa lateral, ferramentas da Limpeza em lista de cartões-linha. Regras registradas em `DESIGN.md` › Regras anti-vício. Pendente, por depender de decisão de produto: no Início largo, o ladrilho "Diagnóstico" repete o cartão Diagnóstico da coluna da direita; os gráficos do Histórico não têm eixo de tempo.
+Auditoria da interface com a skill anti-vício-design (rubrica de 6 dimensões e catálogo de vícios). Feito nesta leva: diagnóstico com revelação progressiva ("Detalhes e como desfazer"), nível do achado em caixa de frase (`Finding.LevelText`), fatos de hardware do Início sem a faixa lateral, ferramentas da Limpeza em lista de cartões-linha. Regras registradas em `DESIGN.md` › Regras anti-vício. O ladrilho "Diagnóstico" do Início, que repetia o cartão da coluna da direita e o chip do cabeçalho, foi removido (decisão do Flávio); os três atalhos restantes ficam numa linha. Pendente: os gráficos do Histórico não têm eixo de tempo.
 
 ## Próximo lote sugerido
 
