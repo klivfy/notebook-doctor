@@ -120,8 +120,8 @@ Critérios de impacto
 | M37 | Limpar pontos de restauração antigos (manter o último) | 🟡 aba Ajustes, como administrador: mostra quantos pontos e o espaço das cópias de sombra; apaga todos menos o mais recente (SRRemoveRestorePoint), com confirmação e simulação |
 | M38 | Caches de desenvolvimento (npm, NuGet, pip, Gradle) | ✅ npm, NuGet, Gradle, pip, Yarn e pnpm na Limpeza, desmarcados por padrão |
 | M39 | Caches de apps (Spotify, Teams, Discord, Slack) | 🟡 caches de Discord, Slack, Teams (clássico e novo) e VS Code, desmarcados; Spotify fica de fora porque o cache dele guarda as músicas offline; não testado no Windows |
-| M40 | Compactar disco virtual do WSL / detectar `vmmem` | 🟡 diagnóstico avisa disco virtual do WSL/Docker com 20 GB+ e explica como compactar (não compacta sozinho); não testado no Windows |
-| M41 | Avisar RAM alta do WSL/Docker e sugerir `.wslconfig` | 🟡 alerta quando vmmem passa de 2 GB, com dica de .wslconfig e botão "Encerrar WSL"; WSL não estava rodando no teste |
+| M40 | Compactar disco virtual do WSL / detectar `vmmem` | ❌ removido em 10/12/2026 (foco só em Windows): o aviso de disco virtual do WSL/Docker saiu do diagnóstico |
+| M41 | Avisar RAM alta do WSL/Docker e sugerir `.wslconfig` | ❌ removido em 10/12/2026 (foco só em Windows): o alerta de vmmem e o botão "Encerrar WSL" saíram |
 | M42 | Reduzir a frequência de amostragem na bateria | 🟡 em segundo plano: 15 s na tomada, 30 s na bateria, 60 s com economia de bateria ou carga ≤ 20%; à vista continua 3 s. A nota usa no máximo os últimos 15 min |
 | M43 | Silenciar alertas em tela cheia/apresentação | 🟡 com app em tela cheia, jogo ou apresentação, o aviso vai só para o histórico (opção ligada por padrão); não testado no Windows |
 | M44 | Horário silencioso | 🟡 horário silencioso configurável (aceita faixa pela meia-noite, ex.: 22:00–07:00); avisos continuam no histórico; não testado no Windows |
@@ -205,7 +205,7 @@ Critérios de impacto
 ## Verificação do lote 5
 
 - **Visto funcionando:** tela de boas-vindas; link `notebookdoctor:tab/1` com o app aberto (a 2ª instância repassou ao app aberto, que trocou de aba, e saiu); notificação nativa entregue na central do Windows; colunas Conexões e E/S; tráfego de rede no cabeçalho; busca; teste de conexão.
-- **Não exercitado:** clique duplo em Processos, dicas dos gráficos (precisam do mouse), resumo semanal (só daqui a 7 dias), superaquecimento e WSL (sem caso real).
+- **Não exercitado:** clique duplo em Processos, dicas dos gráficos (precisam do mouse), resumo semanal (só daqui a 7 dias), superaquecimento (sem caso real).
 - **Registro do Windows:** na abertura, o app cria em HKCU o ID de notificação `Klivfy.NotebookDoctor` e o link `notebookdoctor:` (apontando para o executável atual).
 
 ## Verificação do lote 6
