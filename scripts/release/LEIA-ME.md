@@ -41,4 +41,4 @@ pwsh scripts/release/chave-publica.ps1 -Arquivo artifacts/certs/klivfy-dev-codes
 
 A CI (job `instalador`) constrói o instalador, instala e desinstala sem janelas e confere atalho e registro de desinstalação. O arquivo vem no artefato **instalador**, sem assinatura: o Windows mostra o SmartScreen e o app **recusa** instalá-lo como atualização. Serve para testar a instalação à mão, nunca para distribuir. O mesmo se faz localmente com `pwsh scripts/release/construir-instalador.ps1 -Versao 1.2.0 -OrigemX64 <pasta> -OrigemArm64 <pasta>`.
 
-Os scripts de assinatura (`gerar-release.ps1`) não foram executados no ambiente de desenvolvimento (Linux, sem signtool nem o certificado). O instalador em si é construído e testado na CI do Windows.
+Os scripts de assinatura (`gerar-release.ps1`) ainda não foram executados (precisam do signtool e do certificado da Klivfy, num Windows). O instalador em si é construído e testado na CI do Windows.

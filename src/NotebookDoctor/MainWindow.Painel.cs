@@ -32,16 +32,6 @@ public partial class MainWindow
             case "power-high" when f.FixArg is { } guid:
                 await ActivatePlanAsync(guid);
                 break;
-            case "wsl-shutdown":
-                if (Simulate("Encerrar o WSL", "Executaria \"wsl --shutdown\": todas as distribuições Linux e o Docker Desktop seriam desligados.")) break;
-                if (Dialogs.Confirm(this, "Encerrar o WSL?", "Todas as distribuições Linux do WSL (e o Docker Desktop, se usar o WSL) serão desligadas e a memória volta para o Windows.\n\nTerminais, servidores e contêineres em execução nelas serão fechados.", "Encerrar", danger: true))
-                {
-                    int code = await SystemIntegrity.RunAsync("wsl.exe", "--shutdown", _ => { }, CancellationToken.None);
-                    ActionLog.Add("WSL encerrado", Loc.F("wsl --shutdown (código {0})", code));
-                    ShowSnack(code == 0 ? "WSL encerrado" : "O WSL não respondeu como esperado",
-                              code == 0 ? "A memória volta para o Windows em alguns segundos." : Loc.F("O comando terminou com código {0}. Tente de novo ou reinicie o PC.", code));
-                }
-                break;
             case "open-security":
                 AppInfo.OpenShell("windowsdefender:");
                 break;
