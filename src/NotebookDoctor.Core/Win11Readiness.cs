@@ -86,11 +86,13 @@ public static class Win11Readiness
         return new(name, totalGb >= 58 ? Win11Verdict.Compatible : Win11Verdict.NotCompatible, $"{totalGb:0} GB");
     }
 
+    private const string SecureBootName = "Inicialização Segura (UEFI)";
+
     private static Win11Check SecureBoot(RawSystem r) => r.SecureBoot switch
     {
-        true => new("Inicialização Segura (UEFI)", Win11Verdict.Compatible, Loc.T("Ativada")),
-        false => new("Inicialização Segura (UEFI)", Win11Verdict.NotCompatible, Loc.T("Desativada ou BIOS legada; veja se dá para ativar na BIOS")),
-        _ => new("Inicialização Segura (UEFI)", Win11Verdict.Uncertain, Loc.T("Não deu para ler (BIOS legada ou sem permissão)"))
+        true => new(SecureBootName, Win11Verdict.Compatible, Loc.T("Ativada")),
+        false => new(SecureBootName, Win11Verdict.NotCompatible, Loc.T("Desativada ou BIOS legada; veja se dá para ativar na BIOS")),
+        _ => new(SecureBootName, Win11Verdict.Uncertain, Loc.T("Não deu para ler (BIOS legada ou sem permissão)"))
     };
 
     private static Win11Check Tpm(RawSystem r)
