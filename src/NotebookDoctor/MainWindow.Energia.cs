@@ -66,7 +66,8 @@ public partial class MainWindow
             ? ((List<PowerRequest>?)[new("SYSTEM", "PROCESS", "Teams.exe"), new("DISPLAY", "PROCESS", "chrome.exe")], (List<string>)["Mouse HID", "Intel(R) Wi-Fi 6 AX201"])
             : await Task.Run(() => (PowerProbe.PowerRequests(), PowerProbe.WakeDevices()));
         var lines = new List<string>();
-        if (requests is null) lines.Add(Loc.T("Quem segura o computador acordado: abra o app como administrador para ver (o Windows exige)."));
+        if (requests is null && !Edition.Elevation) lines.Add(Loc.T("O Windows não informou quem segura o computador acordado."));
+        else if (requests is null) lines.Add(Loc.T("Quem segura o computador acordado: abra o app como administrador para ver (o Windows exige)."));
         else if (requests.Count == 0) lines.Add(Loc.T("Nenhum programa está segurando o computador acordado agora."));
         else lines.AddRange(requests.Select(r => $"• {r.Name} {PowerAudit.KindText(r.Kind)}"));
         lines.Add(wake.Count == 0 ? Loc.T("Nenhum aparelho pode acordar o computador sozinho.")
@@ -74,12 +75,13 @@ public partial class MainWindow
         SleepInfo.Text = string.Join("\n", lines);
         WakeBox.ItemsSource = wake;
         WakeBox.SelectedIndex = wake.Count > 0 ? 0 : -1;
-        WakeBox.Visibility = WakeOffBtn.Visibility = wake.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // Store: tirar a permissão de acordar exige administrador, então fica só a lista (Edition.Elevation)
+        WakeBox.Visibility = WakeOffBtn.Visibility = wake.Count > 0 && Edition.Elevation ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void WakeOff_Click(object sender, RoutedEventArgs e)
     {
-        if (WakeBox.SelectedItem is not string device) return;
+        if (!Edition.Elevation || WakeBox.SelectedItem is not string device) return;
         if (Simulate(Loc.F("Não deixar {0} acordar o computador", device), Loc.F("Tiraria de {0} a permissão de acordar o computador.", device))) return;
         if (!AppInfo.IsAdmin) { SleepInfo.Text = Loc.T("Para mudar quem acorda o computador, abra o app como administrador."); return; }
         if (!Dialogs.Confirm(this, Loc.F("Não deixar {0} acordar o computador?", device),

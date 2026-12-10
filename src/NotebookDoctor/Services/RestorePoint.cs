@@ -16,6 +16,7 @@ public static class RestorePoint
     public static async Task<string> EnsureAsync(AppSettings settings, string reason, bool force = false)
     {
         if (!force && !settings.RestorePointBeforeChanges) return "desativado nas configurações";
+        if (!Edition.Elevation) return "não se aplica"; // Store: criar ponto exige administrador, e a edição não pede elevação
         if (!AppInfo.IsAdmin) return "não criado (exige administrador)";
         if ((DateTime.Now - settings.LastRestorePoint).TotalHours < 24) return "já existe um ponto recente (< 24 h)";
 

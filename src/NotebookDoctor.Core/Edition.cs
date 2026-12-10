@@ -31,4 +31,21 @@ public static class Edition
     /// Na Store ficam só as regras que vão no app: um arquivo externo poderia apontar para qualquer pasta.
     /// </summary>
     public static bool CommunityRules => !IsStore;
+
+    /// <summary>
+    /// Oferecer "Reabrir como administrador" e as funções que só funcionam com o app elevado (desfragmentar, trocar o DNS,
+    /// serviços, ajustes do sistema, ponto de restauração, pastas do Windows na limpeza, senha de Wi-Fi, hosts, SFC/DISM...).
+    /// Na Store fica tudo escondido: a Microsoft não aceita app que exige elevação para qualquer parte do que faz, e a
+    /// capacidade <c>allowElevation</c> passa por aprovação rígida. Pode voltar numa versão futura, com justificativa por escrito.
+    /// </summary>
+    public static bool Elevation => !IsStore;
+
+    /// <summary>
+    /// "Iniciar com o Windows" pela tarefa de inicialização do pacote (<c>windows.startupTask</c> no manifesto, id
+    /// <see cref="StartupTaskId"/>) em vez da chave Run do registro, que não vale para app empacotado.
+    /// </summary>
+    public static bool PackagedStartup => IsStore;
+
+    /// <summary>Id da tarefa de inicialização declarada em packaging/store/AppxManifest.xml (os dois precisam bater).</summary>
+    public const string StartupTaskId = "NotebookDoctorStartup";
 }

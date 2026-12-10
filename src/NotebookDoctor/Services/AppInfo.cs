@@ -33,9 +33,13 @@ public static class AppInfo
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { /* sem navegador padrão ou bloqueado: nada a fazer */ }
     }
 
-    /// <summary>Reabre o app com permissão de administrador (o Windows mostra o aviso do UAC). Retorna false se o usuário negar.</summary>
+    /// <summary>
+    /// Reabre o app com permissão de administrador (o Windows mostra o aviso do UAC). Retorna false se o usuário negar.
+    /// Na edição da Store nunca pede elevação (ver <see cref="Edition.Elevation"/>).
+    /// </summary>
     public static bool RestartElevated()
     {
+        if (!Edition.Elevation) return false;
         if (Environment.ProcessPath is not { } exe) return false;
         try
         {

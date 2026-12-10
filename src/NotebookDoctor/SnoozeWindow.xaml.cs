@@ -147,7 +147,7 @@ public partial class SnoozeWindow : Window
         bool admin = AppInfo.IsAdmin;
         var lines = new List<string>();
         if (app.Startup.Count > 0) lines.Add("• " + Loc.F("Inicialização desligada: {0}", string.Join(", ", app.Startup.Select(s => s.Name))));
-        if (app.Services.Count > 0)
+        if (app.Services.Count > 0 && Edition.Elevation)
             lines.Add("• " + (admin ? Loc.F("Serviços em manual: {0}", string.Join(", ", app.Services.Select(s => s.Name)))
                                      : Loc.F("Serviços ({0}) ficam como estão: exigem administrador", app.Services.Count)));
         if (app.Tasks.Count > 0) lines.Add("• " + Loc.F("Tarefas desativadas: {0}", string.Join(", ", app.Tasks.Select(t => t.Name))));
@@ -172,12 +172,12 @@ public partial class SnoozeWindow : Window
             {
                 Host.Snooze.Save(record);
                 string detail = Loc.F("Liberou cerca de {0} de RAM em segundo plano.", Units.Bytes(record.RamMb * 1048576))
-                    + (result.NeedsAdmin ? " " + Loc.T("Alguns serviços ficaram como estavam: exigem administrador.") : "");
+                    + (result.NeedsAdmin && Edition.Elevation ? " " + Loc.T("Alguns serviços ficaram como estavam: exigem administrador.") : "");
                 ActionLog.Add(Loc.F("{0} em soneca", app.Name), detail, "snooze", app.Key);
                 Msg.Text = detail;
             }
             else
-                Msg.Text = result.NeedsAdmin ? Loc.T("Nada foi desligado: o que sobrou exige administrador.") : Loc.T("Não consegui desligar nada.");
+                Msg.Text = result.NeedsAdmin && Edition.Elevation ? Loc.T("Nada foi desligado: o que sobrou exige administrador.") : Loc.T("Não consegui desligar nada.");
         }
         finally { _busy = false; }
         await ReloadAsync();
@@ -203,7 +203,7 @@ public partial class SnoozeWindow : Window
             else
             {
                 Host.Snooze.Save(record);
-                Msg.Text = result.NeedsAdmin ? Loc.T("Algumas peças exigem administrador: abra o app como administrador e acorde de novo.") : Loc.T("Algumas peças não voltaram. Tente de novo.");
+                Msg.Text = result.NeedsAdmin && Edition.Elevation ? Loc.T("Algumas peças exigem administrador: abra o app como administrador e acorde de novo.") : Loc.T("Algumas peças não voltaram. Tente de novo.");
             }
         }
         finally { _busy = false; }

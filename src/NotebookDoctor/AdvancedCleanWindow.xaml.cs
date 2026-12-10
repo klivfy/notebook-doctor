@@ -131,6 +131,8 @@ public partial class AdvancedCleanWindow : Window
         Owner = main;
         // Edição da Store: sem regras vindas de arquivo externo (ver Edition.CommunityRules)
         if (!Edition.CommunityRules) RulesImportBtn.Visibility = RulesRemoveBtn.Visibility = Visibility.Collapsed;
+        // Edição da Store: a Limpeza de Disco do Windows exige administrador (ver Edition.Elevation)
+        if (!Edition.Elevation) TabDisk.Visibility = Visibility.Collapsed;
         RulesGrid.ItemsSource = _rules;
         JunkGrid.ItemsSource = _junk;
         DiskGrid.ItemsSource = _disk;
@@ -144,7 +146,7 @@ public partial class AdvancedCleanWindow : Window
             InitBrowsers();
             RulesInfo.Text = Loc.T("Clique em Analisar para ver o que pode ser limpo.");
             JunkInfo.Text = Loc.T("Clique em Procurar para achar arquivos inúteis.");
-            _ = LoadDiskAsync();
+            if (Edition.Elevation) _ = LoadDiskAsync();
         };
     }
 
@@ -212,7 +214,7 @@ public partial class AdvancedCleanWindow : Window
                 return engine.PlanAll(rules, _cts.Token);
             });
             _rules.Clear();
-            foreach (var entry in plan)
+            foreach (var entry in plan.Where(p => Edition.Elevation || !p.NeedsAdmin)) // Store: nada que só sai como administrador
             {
                 var row = new RuleRow(entry);
                 row.PropertyChanged += (_, _) => UpdateRulesInfo();

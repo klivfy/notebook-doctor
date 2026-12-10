@@ -189,7 +189,8 @@ public static partial class Smoke
                 Loc.T("Animações, sombras e transparência usam a placa de vídeo integrada e a CPU. Em notebooks mais simples, desligar deixa a interface mais ágil. O texto continua suavizado."),
                 "Usar melhor desempenho", "", NeedsAdmin: false, Recommended: false, CanApply: true),
         };
-        if (main.FindName("TweaksList") is ItemsControl list) list.ItemsSource = tweaks;
+        // As capturas são da vitrine da Store, e lá os ajustes que exigem administrador não aparecem (Edition.Elevation)
+        if (main.FindName("TweaksList") is ItemsControl list) list.ItemsSource = tweaks.Where(t => !t.NeedsAdmin).ToList();
     }
 
     /// <summary>

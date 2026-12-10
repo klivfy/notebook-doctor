@@ -490,11 +490,11 @@
                     <UniformGrid Columns="3">
                         <Button Content="Limpeza avançada…" Tag="&#xE9F5;" Style="{StaticResource ActionRow}" Click="AdvancedClean_Click"
                                 ToolTip="Rastros do Windows e do Office, regras de programas, arquivos inúteis e a Limpeza de Disco do Windows."/>
-                        <Button Content="Desfragmentar…" Tag="&#xEDA2;" Style="{StaticResource ActionRow}" Click="Defrag_Click"
+                        <Button x:Name="DefragBtn" Content="Desfragmentar…" Tag="&#xEDA2;" Style="{StaticResource ActionRow}" Click="Defrag_Click"
                                 ToolTip="Analisa e desfragmenta HDs, refaz o TRIM de SSDs, mostra o mapa da unidade e junta os pedaços de um arquivo ou pasta."/>
-                        <Button Content="Recuperar arquivos…" Tag="&#xE777;" Style="{StaticResource ActionRow}" Click="Recovery_Click"
+                        <Button x:Name="RecoveryBtn" Content="Recuperar arquivos…" Tag="&#xE777;" Style="{StaticResource ActionRow}" Click="Recovery_Click"
                                 ToolTip="Procura arquivos apagados em um pen drive, cartão ou disco, pelo Windows File Recovery, e guarda o que achar em outra unidade."/>
-                        <Button Content="Apagar de vez…" Tag="&#xE74D;" Style="{StaticResource ActionRow}" Click="SecureErase_Click"
+                        <Button x:Name="SecureEraseBtn" Content="Apagar de vez…" Tag="&#xE74D;" Style="{StaticResource ActionRow}" Click="SecureErase_Click"
                                 ToolTip="Apaga arquivos e pastas sem chance de recuperar, limpa o espaço livre de uma unidade ou apaga um pen drive inteiro."/>
                         <Button x:Name="RegistryCheckBtn" Content="Verificar registro…" Tag="&#xE9D5;" Style="{StaticResource ActionRow}" Click="RegistryCheck_Click"
                                 ToolTip="Aponta só entradas do registro com prova de estarem quebradas (o arquivo que citam não existe mais) e apaga as que você marcar, com backup."/>
@@ -622,7 +622,7 @@
                                     <ContextMenu>
                                         <MenuItem Header="_Desinstalar…" Click="ProgUninstall_Click"/>
                                         <MenuItem Header="Remoção _forçada…" Click="ProgForced_Click"/>
-                                        <MenuItem Header="Remover de _todas as contas (app da Store)…" Click="ProgStoreAllUsers_Click"/>
+                                        <MenuItem x:Name="ProgStoreAllUsersItem" Header="Remover de _todas as contas (app da Store)…" Click="ProgStoreAllUsers_Click"/>
                                         <MenuItem Header="Re_definir app da Store…" Click="ProgStoreReset_Click"/>
                                         <Separator/>
                                         <MenuItem Header="Abrir _pasta" Click="ProgOpenFolder_Click"/>
@@ -681,7 +681,7 @@
                                         <MenuItem Header="_Exportar lista…" Click="ProgExport_Click"/>
                                         <Separator/>
                                         <MenuItem Header="Procurar _sobras…" Click="ProgFindLeftovers_Click"/>
-                                        <MenuItem Header="_Instalar monitorando…" Click="ProgMonitor_Click"/>
+                                        <MenuItem x:Name="ProgMonitorItem" Header="_Instalar monitorando…" Click="ProgMonitor_Click"/>
                                         <MenuItem Header="Instalações _monitoradas…" Click="ProgTraces_Click"/>
                                         <MenuItem Header="_Backups…" Click="ProgBackups_Click"/>
                                         <Separator/>
@@ -907,7 +907,7 @@
                                             ToolTip="Deixa o Windows desligar, na bateria, os aparelhos USB parados (webcam, leitor de digitais, mouse sem uso)."/>
                                 </WrapPanel>
                                 <TextBlock Text="Por que o notebook não dorme?" FontFamily="{StaticResource FontMedium}" Margin="0,8,0,4" AutomationProperties.HeadingLevel="Level3"/>
-                                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                <TextBlock x:Name="SleepDesc" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
                                            Text="Mostra quem está pedindo para o computador ficar acordado agora (exige o app como administrador) e quais aparelhos podem acordá-lo sozinho, como o mouse esbarrado dentro da mochila."/>
                                 <WrapPanel>
                                     <Button Content="Verificar" Style="{StaticResource TonalButton}" Click="SleepCheck_Click" Margin="0,0,8,8"/>
@@ -934,7 +934,7 @@
                             </StackPanel>
                         </Border>
                         <!-- M30: serviços de terceiros que iniciam com o Windows -->
-                        <Border Style="{StaticResource Card}">
+                        <Border x:Name="ServicesCard" Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Text="Serviços de terceiros que iniciam com o Windows" Style="{StaticResource CardTitle}" AutomationProperties.HeadingLevel="Level2"/>
                                 <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
@@ -1007,7 +1007,7 @@
                             </StackPanel>
                         </Border>
                         <!-- M36/M37: o que apaga dados do Windows de vez fica separado da Limpeza -->
-                        <Border Style="{StaticResource Card}">
+                        <Border x:Name="SystemCleanupCard" Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Text="Limpeza do sistema (administrador)" Style="{StaticResource CardTitle}" AutomationProperties.HeadingLevel="Level2"/>
                                 <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12"
@@ -1367,7 +1367,7 @@
                 </Border>
 
                 <!-- Administrador -->
-                <Border Style="{StaticResource Card}">
+                <Border x:Name="AdminCard" Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="Permissões" Style="{StaticResource CardTitle}" AutomationProperties.HeadingLevel="Level2"/>
                         <TextBlock x:Name="AdminText" TextWrapping="Wrap" Style="{StaticResource Muted}" Margin="0,0,0,12"/>
@@ -1386,7 +1386,7 @@
                 </Border>
 
                 <!-- Integridade do sistema (SFC/DISM) -->
-                <Border Style="{StaticResource Card}">
+                <Border x:Name="IntegrityCard" Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="Integridade do Windows" Style="{StaticResource CardTitle}" AutomationProperties.HeadingLevel="Level2"/>
                         <TextBlock Text="Procura arquivos do Windows danificados com as ferramentas oficiais do sistema (SFC e DISM). Exige modo administrador e pode levar vários minutos. Verificar só lê; Reparar corrige arquivos do sistema." Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12"/>

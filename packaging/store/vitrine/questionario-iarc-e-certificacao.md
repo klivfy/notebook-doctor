@@ -22,7 +22,12 @@ Notebook Doctor is a native Windows desktop system diagnostics, hardware monitor
    - The self-updater (GitHub Releases updater) and third-party software/driver downloaders (WinGet / Windows Update COM installer) are completely disabled at compile time and hidden from the UI. Updates are delivered exclusively through the Microsoft Store.
    - The registry verifier ("Verify registry") and the import of external cleanup rule files (winapp2.ini) are also disabled in this edition. Cleanup in the Store edition only uses the rules shipped inside the app.
 
-3. Testing Instructions for Reviewer:
+3. Elevation and registry/file virtualization (Store Edition Build):
+   - The Store edition never asks for administrator rights and does not declare "allowElevation". Every function that needs elevation (defragment, services, system restore points, DNS change, hosts restore, malware scans, SFC/DISM, formatting a drive...) is hidden at compile time (Edition.Elevation == false).
+   - "Start with Windows" uses the package's own startup task (windows.startupTask, disabled by default; the user can turn it off in Windows Settings > Apps > Startup).
+   - The package declares the restricted capability "unvirtualizedResources" with RegistryWriteVirtualization and FileSystemWriteVirtualization set to "disabled". Justification: the app's documented purpose is to change per-user settings that Windows and Explorer read outside the package (startup entries, Explorer context-menu entries, visual/background-app settings, Run-dialog history, proxy script), always for the current user's own account, after explicit confirmation, with backup and Undo. With virtualization on, these writes would land in a private copy and the app would report changes that never happen. See packaging/store/LEIA-ME.md, section 4.
+
+4. Testing Instructions for Reviewer:
    - No login or external account is required. The app works 100% locally and offline.
    - Standard user permissions are sufficient to launch and use all core tabs (Home/Dashboard, Processes, Cleanup, Disk Space, Startup, History, Actions, Tweaks, System, and Settings).
    - You can toggle "Simulation Mode" in the "Tweaks" tab (or click the top Simulation chip) to test any optimization safely without modifying the test machine.
@@ -33,6 +38,8 @@ Notebook Doctor is a native Windows desktop system diagnostics, hardware monitor
 O Notebook Doctor é um utilitário desktop nativo (.NET 8 WPF empacotado em MSIX) para diagnóstico de saúde do PC, limpeza de temporários e eficiência de bateria.
 - Permissão runFullTrust: necessária para leitura de contadores de hardware/WMI, S.M.A.R.T. do disco, taxa de descarga da bateria, gerenciamento de inicialização (StartupApproved) e planos de energia.
 - Conformidade com a Política 10.2.4 da Store: compilado com StoreBuild=true; o auto-atualizador externo e os instaladores de pacotes/drivers de terceiros estão desativados nesta edição da Microsoft Store.
+- Elevação: a edição da Loja nunca pede administrador nem declara allowElevation; as funções que exigem administrador ficam escondidas. "Iniciar com o Windows" usa a tarefa de inicialização do pacote (windows.startupTask).
+- Capacidade unvirtualizedResources (com a virtualização de HKCU e AppData desligada): o app muda configurações da própria conta da pessoa que o Windows lê fora do pacote (inicialização, menu de contexto, ajustes, limpeza de recentes, script de proxy), sempre com confirmação, backup e Desfazer. Justificativa completa em packaging/store/LEIA-ME.md, seção 4.
 - Nenhum login ou conta é necessário para testar o aplicativo.
 ```
 

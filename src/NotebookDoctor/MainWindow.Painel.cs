@@ -179,7 +179,7 @@ public partial class MainWindow
         if (Host.Settings.SimulationMode)
         {
             long would = await Task.Run(() => Cleaner.SafeJunkBytes(Host.Settings.TempDays));
-            Simulate("Otimizar agora", Loc.F(AppInfo.IsAdmin ? "Apagaria cerca de {0} de temporários com mais de {1} dias e otimizaria o SSD (TRIM)." : "Apagaria cerca de {0} de temporários com mais de {1} dias.", Cleaner.FormatBytes(would), Host.Settings.TempDays));
+            Simulate("Otimizar agora", Loc.F(AppInfo.IsAdmin && Edition.Elevation ? "Apagaria cerca de {0} de temporários com mais de {1} dias e otimizaria o SSD (TRIM)." : "Apagaria cerca de {0} de temporários com mais de {1} dias.", Cleaner.FormatBytes(would), Host.Settings.TempDays));
             return;
         }
         OptimizeBtn.IsEnabled = false;
@@ -194,7 +194,7 @@ public partial class MainWindow
         string compare = fullCompare.Length > 0 ? fullCompare + " " : "";
         if (fullCompare.Length > 0)
             ActionLog.Add("Otimização rápida (comparativo)", fullCompare);
-        string admin = Loc.T(AppInfo.IsAdmin ? "O SSD também foi otimizado (TRIM)." : "Pastas do Windows e otimização do SSD exigem o modo administrador.");
+        string admin = !Edition.Elevation ? "" : Loc.T(AppInfo.IsAdmin ? "O SSD também foi otimizado (TRIM)." : "Pastas do Windows e otimização do SSD exigem o modo administrador.");
         // Resultado no próprio app, sem diálogo modal; o detalhe fica no registro de Ações
         var outcome = CleanOutcome.Describe(freed);
         ShowSnack(outcome.Celebrate ? Loc.T(outcome.Title) : Loc.F("Otimização concluída: {0} liberados", Cleaner.FormatBytes(freed)), compare + admin,
