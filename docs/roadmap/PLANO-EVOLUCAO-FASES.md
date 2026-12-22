@@ -2,11 +2,11 @@
 
 **Data:** 1º de dezembro de 2026
 **Base:** estudo de funções (01/12/2026) e verificação de prontidão da Microsoft Store
-**Complementa:** [PLANO-EXECUCAO-FASES.md](PLANO-EXECUCAO-FASES.md) (validação das Fases 5–8, tarefas T1–T8). Este plano usa "Etapas" (E0–E6) para não confundir com as Fases 5–14 do [MELHORIAS.md](MELHORIAS.md).
+**Complementa:** [PLANO-EXECUCAO-FASES.md](PLANO-EXECUCAO-FASES.md) (validação das Fases 5–8, tarefas T1–T8). Este plano usa "Etapas" (E0–E6) para não confundir com as Fases 5–14 do [MELHORIAS.md](../../MELHORIAS.md).
 
 ## Princípios (não mudam)
 
-- Método sala limpa, zero telemetria, offline-first e modo simulação com Desfazer em tudo que muda o sistema (ver [CLAUDE.md](CLAUDE.md)).
+- Método sala limpa, zero telemetria, offline-first e modo simulação com Desfazer em tudo que muda o sistema (ver [CLAUDE.md](../../CLAUDE.md)).
 - Nada entra na edição Store sem validação em Windows real.
 - Função nova só entra depois que a etapa de validação anterior fechou.
 - Cada função nova segue o contrato de explicabilidade: evidência, mudança proposta, risco, confiança e reversão.
@@ -33,7 +33,7 @@ O encadeamento crítico é E0 → E1 → E2 → E5. E3 e E4 correm em paralelo a
 
 | # | Tarefa | Critério de aceite |
 |---|---|---|
-| E0.1 | Confirmar D1–D3 (sala limpa, WinGet COM, escopo do rastreador) | Decisões registradas em [CLAUDE.md](CLAUDE.md) ou no plano anterior |
+| E0.1 | Confirmar D1–D3 (sala limpa, WinGet COM, escopo do rastreador) | Decisões registradas em [CLAUDE.md](../../CLAUDE.md) ou no plano anterior |
 | E0.2 | Confirmar D6 (Store na v1.1) e D4/D5 | Decisão escrita; D4 e D5 podem ficar para janeiro |
 | E0.3 | Reservar o nome "Notebook Doctor" no Partner Center e copiar Nome do pacote e Publisher ID | Valores em mãos, sem colocar em arquivo público se forem sensíveis |
 | E0.4 | Publicar `klivfy.com`: privacidade, termos e suporte nos 3 idiomas | As 9 URLs do `checar-prontidao-release.ps1` abrem com HTTP 200 (as respostas 429 de 01/12 precisam ser reconfirmadas) |
@@ -55,13 +55,13 @@ O encadeamento crítico é E0 → E1 → E2 → E5. E3 e E4 correm em paralelo a
 - **Progresso (01/12/2026): parte de software concluída.** `AlertScenarioTests.cs` (19 testes; suíte total 244) prova A07, A08, A41, A42 e A06 com sequências sintéticas no Core, incluindo cenários sem falso positivo e 500 "minutos" aleatórios de uso normal sem nenhum PROBLEMA. **Pendente (depende de PC real):** a verificação de 24 h com processos reais.
 
 ### E1.2 QA destrutivo em VM descartável
-Executar as seções 7 a 16 do [QA-WINDOWS.md](QA-WINDOWS.md), na ordem de risco, sempre simulação primeiro e Desfazer depois:
+Executar as seções 7 a 16 do [QA-WINDOWS.md](../../QA-WINDOWS.md), na ordem de risco, sempre simulação primeiro e Desfazer depois:
 1. Limpeza e verificador de registro (T2 parcial)
 2. Desinstalador com varredura de sobras, com o corpus de 15+ programas reais (T1; riscos R1 e R2)
 3. Limpeza de navegadores com sincronização ligada (T2)
 4. Inicialização, modo soneca, menu de contexto
 5. Recuperação de arquivos e apagar de vez (T3)
-- **Aceite:** 0 apagamentos indevidos; todo item com Desfazer volta ao estado anterior; resultados anotados no fim do [QA-WINDOWS.md](QA-WINDOWS.md) com data, versão do Windows e tipo de máquina.
+- **Aceite:** 0 apagamentos indevidos; todo item com Desfazer volta ao estado anterior; resultados anotados no fim do [QA-WINDOWS.md](../../QA-WINDOWS.md) com data, versão do Windows e tipo de máquina.
 
 ### E1.3 Acessibilidade e telas reais
 - Narrador, NVDA, Alto Contraste, escalas 100–200% e dois monitores (seções 2 a 4 do QA).
@@ -106,7 +106,7 @@ Executar as seções 7 a 16 do [QA-WINDOWS.md](QA-WINDOWS.md), na ordem de risco
 - **E3.1 Modo Simples e Avançado:** simples mostra Painel, Limpeza, Inicialização e Histórico; as demais abas e janelas ficam em "Ferramentas avançadas". Preferência salva e incluída no backup de preferências.
   - **Andamento:** feito o modo Simples/Avançado (padrão Avançado, para não surpreender quem já usa): regra em `AppTabs.VisibleInMode` (testada), opção em Configurações, itens do menu recolhidos no Simples (Configurações permanece, para poder voltar), textos en/es. Ponto de acesso feito: botão "Ferramentas avançadas" no Painel (só no Simples) volta ao modo Avançado. Falta: validar visualmente com 3 pessoas de fora. 274 testes passando.
 - **E3.2 Atalho para a pergunta comum:** botão "Meu notebook está lento" no Painel, que por enquanto leva ao diagnóstico atual (o assistente completo é o N1 da E6). **Feito (01/12/2026):** botão `SlowBtn` no Painel; compilado e suíte verde.
-- **E3.3 Texto de uma linha por ferramenta:** cada janela diz "o que isto faz por mim" com evidência, conforme o [explainability-contract.md](docs/roadmap/explainability-contract.md).
+- **E3.3 Texto de uma linha por ferramenta:** cada janela diz "o que isto faz por mim" com evidência, conforme o [explainability-contract.md](explainability-contract.md).
 - **Aceite:** teste com 3 pessoas fora do projeto; cada uma resolve "limpar o notebook" e "ver o que deixa lento" sem ajuda. Telas conferidas nos 3 idiomas e nos temas claro, escuro e alto contraste.
 
 ---
@@ -134,7 +134,7 @@ Executar as seções 7 a 16 do [QA-WINDOWS.md](QA-WINDOWS.md), na ordem de risco
 |---|---|---|
 | E5.1 | Build RC1 e smoke tests em Windows 10 e 11 (T7–T8 do plano anterior) | 100% das telas abrem; sem crash em 30 min de uso |
 | E5.2 | Congelar versão e atualizar Novidades, README e MELHORIAS | Documentação coerente com o que foi entregue |
-| E5.3 | Preencher o Partner Center (propriedades, IARC, listagens, notas de certificação) com [questionario-iarc-e-certificacao.md](packaging/store/vitrine/questionario-iarc-e-certificacao.md) | Submissão enviada |
+| E5.3 | Preencher o Partner Center (propriedades, IARC, listagens, notas de certificação) com [questionario-iarc-e-certificacao.md](../../packaging/store/vitrine/questionario-iarc-e-certificacao.md) | Submissão enviada |
 | E5.4 | Acompanhar a certificação e tratar eventual rodada de correção | Aprovado, ou lista de pendências respondida em até 2 dias úteis |
 | E5.5 | Publicar, monitorar avaliações e falhas relatadas | Primeiro relatório de feedback em 7 dias |
 

@@ -47,7 +47,7 @@ O Notebook Doctor tem **Fases 1–4 completas e validadas** (Painel, Processos, 
 
 ### Checklist
 
-Arquivo: [`CHECKLIST-SCREENSHOTS.md`](./CHECKLIST-SCREENSHOTS.md)
+Arquivo: [`CHECKLIST-SCREENSHOTS.md`](CHECKLIST-SCREENSHOTS.md)
 
 **Faltam:**
 - 13 capturas pt-BR (críticas: Programas claro/escuro, Ações claro/escuro)

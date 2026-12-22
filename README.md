@@ -69,7 +69,7 @@ Limite: a senha protege as telas do app. Quem editar o arquivo de preferências 
 ## Documentos
 
 - [MELHORIAS.md](MELHORIAS.md): 150 melhorias e o status de cada uma
-- [REVISAO-DESIGN.md](REVISAO-DESIGN.md): revisão de design e acessibilidade
+- [docs/roadmap](docs/roadmap/README.md): planos, estudos e revisão de design
 
 ## Licenças
 
