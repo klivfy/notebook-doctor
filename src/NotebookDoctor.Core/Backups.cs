@@ -99,6 +99,21 @@ public static class BackupRules
         return expired;
     }
 
+    /// <summary>As chaves que um arquivo .reg muda; "[-chave]" (apagar) aparece com o sinal, como está no arquivo.</summary>
+    public static IEnumerable<string> RegFileKeys(IEnumerable<string> lines) =>
+        lines.Select(l => l.Trim()).Where(l => l.Length > 2 && l[0] == '[' && l[^1] == ']').Select(l => l[1..^1]);
+
+    /// <summary>Os programas que o XML de uma tarefa agendada roda, com os argumentos.</summary>
+    public static IEnumerable<string> TaskCommands(string xml)
+    {
+        System.Xml.Linq.XDocument doc;
+        try { doc = System.Xml.Linq.XDocument.Parse(xml); }
+        catch (System.Xml.XmlException) { return []; }
+        return doc.Descendants().Where(e => e.Name.LocalName == "Exec")
+            .Select(e => string.Join(' ', e.Elements().Where(x => x.Name.LocalName is "Command" or "Arguments").Select(x => x.Value.Trim())))
+            .ToList();
+    }
+
     public static string Describe(BackupManifest m) =>
         $"{m.Created.ToString("g", CultureInfo.CurrentCulture)} · {m.Title} · {Pt.N(m.Items.Count, Loc.T("item"), Loc.T("itens"))}"
         + (m.Bytes > 0 ? $" · {Units.Bytes(m.Bytes)}" : "") + (m.Restored ? $" · {Loc.T("restaurado")}" : "");

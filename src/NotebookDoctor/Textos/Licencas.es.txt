@@ -16,5 +16,5 @@ Iconos y fuente del propio Windows, usados por la app sin distribuirse con ella.
 Formato winapp2.ini
 La app lee el formato de reglas de limpieza winapp2.ini (https://github.com/MoscaDotTo/Winapp2). Ninguna regla de ese proyecto viene con la app. Si importas un archivo, las reglas son de la comunidad que lo escribió, bajo la licencia CC BY-SA 4.0.
 
-.NET 8, Windows Presentation Foundation (WPF) y Windows Forms
+.NET 10, Windows Presentation Foundation (WPF) y Windows Forms
 © .NET Foundation y colaboradores. Licencia MIT (github.com/dotnet/runtime, github.com/dotnet/wpf y github.com/dotnet/winforms).

@@ -60,6 +60,40 @@ public sealed class BackupStore(string root)
         return expired.Count;
     }
 
+    /// <summary>
+    /// O que restaurar esta sessão grava, lido do manifesto e dos próprios arquivos .reg e .xml. A pasta dos backups é do
+    /// usuário, então quem restaura como administrador confere esta lista antes.
+    /// </summary>
+    public List<string> Targets(string id)
+    {
+        if (DirOf(id) is not { } dir || Read(dir) is not { } m) return [];
+        var list = new List<string>();
+        foreach (var item in m.Items)
+        {
+            try
+            {
+                switch (item.Kind)
+                {
+                    case BackupKind.File or BackupKind.Folder:
+                        list.Add(item.OriginalPath);
+                        break;
+                    case BackupKind.RegistryValue:
+                        list.Add($"{item.OriginalPath} → {item.ValueName} = {item.ValueData}");
+                        break;
+                    case BackupKind.RegistryKey or BackupKind.Service:
+                        list.AddRange(BackupRules.RegFileKeys(File.ReadLines(Archive(dir, item))));
+                        break;
+                    case BackupKind.Task:
+                        list.Add(item.OriginalPath);
+                        list.AddRange(BackupRules.TaskCommands(File.ReadAllText(Archive(dir, item))).Select(c => "    " + c));
+                        break;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { list.Add(item.OriginalPath); }
+        }
+        return list.Distinct().ToList();
+    }
+
     /// <summary>Devolve tudo ao lugar. Pode ser repetido: o que já voltou é sobrescrito com o mesmo conteúdo.</summary>
     public string Restore(string id)
     {

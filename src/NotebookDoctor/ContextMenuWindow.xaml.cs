@@ -164,6 +164,7 @@ public partial class ContextMenuWindow : Window
         {
             if (row.Off is { } off)
             {
+                if (AppInfo.IsAdmin && !Dialogs.ConfirmAdminRestore(this, new BackupStore(ContextMenuEditor.BackupRoot(AppPaths.Dir)), off.SessionId)) return;
                 string msg = ContextMenuEditor.EnableHandler(off, AppPaths.Dir, out bool restored);
                 if (!restored) { Msg.Text = Loc.T("Não consegui devolver a chave. Tente como administrador.") + " " + msg; return; }
                 ActionLog.Add(Loc.F("Item do menu de contexto reativado: {0}", name), row.Where);

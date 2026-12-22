@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Notebook Doctor: guia para agentes
 
-App de bandeja para Windows (WPF, .NET 8) que mostra o que deixa o notebook lento e corrige com segurança. Interface em português do Brasil, com inglês e espanhol. Produto da Klivfy.
+App de bandeja para Windows (WPF, .NET 10) que mostra o que deixa o notebook lento e corrige com segurança. Interface em português do Brasil, com inglês e espanhol. Produto da Klivfy.
 
 ## Onde fica cada coisa
 
 - `src/NotebookDoctor`: o app WPF (janelas `*.xaml`, `MainWindow.*.cs` por aba, `Dialogs.cs`, `Smoke.cs`), `Services/` (o que fala com o Windows a partir do app), `Themes/` e `Textos/`. A solução é `NotebookDoctor.sln`, na raiz.
 - `src/NotebookDoctor.Core`: regras puras, sem WPF nem chamadas ao Windows (testadas pelo projeto de testes, no Windows).
 - `src/NotebookDoctor.Windows`: chamadas ao Windows (registro, arquivos, volumes, Lixeira, backups).
-- `tests/NotebookDoctor.Tests`: xUnit, `net8.0-windows`. `[WindowsFact]` marca testes que mexem no sistema de verdade.
+- `tests/NotebookDoctor.Tests`: xUnit, `net10.0-windows`. `[WindowsFact]` marca testes que mexem no sistema de verdade.
 - `Themes/` e `DESIGN.md`: sistema de design (tokens, componentes, como conferir mudança visual).
 - `MELHORIAS.md`: andamento das levas e pendências. `Textos/Novidades.txt`: o que a pessoa vê como novidades.
 
@@ -26,7 +26,7 @@ App de bandeja para Windows (WPF, .NET 8) que mostra o que deixa o notebook lent
 
 ## Como validar antes do commit
 
-O projeto é só para Windows: o app, os testes e a CI rodam no Windows. Num PC com Windows e o SDK do .NET 8:
+O projeto é só para Windows: o app, os testes e a CI rodam no Windows. Num PC com Windows e o SDK do .NET 10:
 
 ```powershell
 dotnet build NotebookDoctor.sln -c Release

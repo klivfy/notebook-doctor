@@ -10,7 +10,7 @@
 
   O app só instala se o hash do arquivo baixado bater com o do versao.json, a assinatura for válida e o certificado for da Klivfy.
   Este script NÃO envia nada ao site: publicar o instalador e o versao.json é um passo manual da Klivfy.
-  Precisa do Windows, do SDK do .NET 8, do signtool (Windows SDK) e do PowerShell 7. A chave privada nunca sai do repositório de certificados.
+  Precisa do Windows, do SDK do .NET 10, do signtool (Windows SDK) e do PowerShell 7. A chave privada nunca sai do repositório de certificados.
 .EXAMPLE
   pwsh scripts/release/gerar-release.ps1 -Versao 1.2.0 -Impressao 0123ABCD...
 #>

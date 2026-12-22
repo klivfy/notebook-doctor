@@ -381,6 +381,31 @@ public static class Dialogs
         return result;
     }
 
+    /// <summary>Restaurar como administrador: mostra tudo o que será gravado antes de a pessoa confirmar.</summary>
+    public static bool ConfirmAdminRestore(Window owner, Services.BackupStore store, string id)
+    {
+        string title = Services.Loc.T("Restaurar como administrador?");
+        var dlg = NewWindow(owner, title, 720);
+        var heading = Heading(title, "FsTitle", new Thickness(0, 0, 0, 8));
+        var sub = new TextBlock
+        {
+            Text = Services.Loc.T("Confira o que será gravado. Se aparecer algo que você não reconhece, cancele."),
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12),
+        };
+        sub.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+        var list = new ListBox { Height = 260, Margin = new Thickness(0, 0, 0, 16), ItemsSource = store.Targets(id) };
+        System.Windows.Automation.AutomationProperties.SetName(list, title);
+        bool confirmed = false;
+        var ok = new Button { Content = Services.Loc.T("Restaurar"), Margin = new Thickness(0, 0, 8, 0) };
+        ok.Click += (_, _) => { confirmed = true; dlg.Close(); };
+        var cancel = new Button { Content = Services.Loc.T("Cancelar"), IsCancel = true, IsDefault = true };
+        cancel.SetResourceReference(FrameworkElement.StyleProperty, "TextButton");
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } };
+        dlg.Content = new StackPanel { Margin = new Thickness(24), Children = { heading, sub, list, buttons } };
+        dlg.ShowDialog();
+        return confirmed;
+    }
+
     /// <summary>Fase 5: backups da remoção de sobras, com restaurar e apagar.</summary>
     public static void ShowBackups(Window owner, Services.BackupStore store)
     {
@@ -410,7 +435,10 @@ public static class Dialogs
         restore.Click += (_, _) =>
         {
             if (Selected() is not { } id) { msg.Text = Services.Loc.T("Selecione um backup na lista."); return; }
-            if (!Confirm(dlg, Services.Loc.T("Restaurar backup?"), Services.Loc.T("Os arquivos, chaves e tarefas guardados voltam para onde estavam."), Services.Loc.T("Restaurar"))) return;
+            bool go = Services.AppInfo.IsAdmin
+                ? ConfirmAdminRestore(dlg, store, id)
+                : Confirm(dlg, Services.Loc.T("Restaurar backup?"), Services.Loc.T("Os arquivos, chaves e tarefas guardados voltam para onde estavam."), Services.Loc.T("Restaurar"));
+            if (!go) return;
             msg.Text = store.Restore(id);
             Services.ActionLog.Add("Backup de sobras restaurado", id);
             Load();

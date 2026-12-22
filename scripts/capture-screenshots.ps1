@@ -23,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 
 # Caminhos
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$AppExe = Join-Path $ProjectRoot "src\NotebookDoctor\bin\Release\net8.0-windows10.0.22000.0\NotebookDoctor.exe"
+$AppExe = Join-Path $ProjectRoot "src\NotebookDoctor\bin\Release\net10.0-windows10.0.22000.0\NotebookDoctor.exe"
 $ParentRoot = Split-Path -Parent $ProjectRoot
 $ScreenshotDir = Join-Path $ParentRoot "packaging\store\vitrine\screenshots\$LanguageCode"
 $LogFile = Join-Path $ParentRoot "build-logs\screenshot-$(Get-Date -Format yyyyMMdd-HHmmss).log"
