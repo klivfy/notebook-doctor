@@ -37,7 +37,7 @@ public static class BrowserExtensionRules
     public static BrowserExtension? FromChromiumManifest(string json, string browser, string profile, string id, Func<string, string?> message, long bytes = 0)
     {
         JsonElement root;
-        try { root = JsonDocument.Parse(json, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }).RootElement; }
+        try { root = JsonElement.Parse(json, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }); }
         catch (JsonException) { return null; }
         if (root.ValueKind != JsonValueKind.Object || root.TryGetProperty("theme", out _)) return null; // tema não roda código
 
@@ -83,7 +83,7 @@ public static class BrowserExtensionRules
 
     public static string? DefaultLocale(string manifestJson)
     {
-        try { return Str(JsonDocument.Parse(manifestJson).RootElement, "default_locale"); }
+        try { return Str(JsonElement.Parse(manifestJson), "default_locale"); }
         catch (JsonException) { return null; }
     }
 
