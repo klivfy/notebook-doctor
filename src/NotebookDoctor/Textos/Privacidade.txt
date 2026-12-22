@@ -27,3 +27,8 @@ Pacote para o suporte
 O arquivo .zip é criado no seu computador e só vai para a Klivfy se você mesmo anexá-lo num atendimento. Ele troca seu nome de usuário, o nome do computador e a pasta pessoal por marcadores. Dá para abrir e conferir antes de enviar.
 
 O app não tem propaganda nem rastreamento. A única telemetria é a das estatísticas anônimas acima, que só existe se você ligar.
+
+Quem é o responsável
+O Notebook Doctor é desenvolvido e mantido pela Klivfy Tecnologia e Consultoria em TI LTDA.
+CNPJ: 68.027.889/0001-34
+Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150

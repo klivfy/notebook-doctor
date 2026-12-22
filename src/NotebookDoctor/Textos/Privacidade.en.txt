@@ -27,3 +27,8 @@ Support package
 The .zip file is created on your computer and only goes to Klivfy if you attach it to a support request yourself. It replaces your user name, computer name and personal folder with placeholders. You can open and check it before sending.
 
 The app has no advertising or tracking. The only telemetry is the anonymous statistics above, which exist only if you turn them on.
+
+Who is responsible
+Notebook Doctor is developed and maintained by Klivfy Tecnologia e Consultoria em TI LTDA.
+CNPJ: 68.027.889/0001-34
+Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150

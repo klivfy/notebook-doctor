@@ -75,4 +75,8 @@ Limite: a senha protege as telas do app. Quem editar o arquivo de preferências 
 
 A fonte Google Sans Flex segue a SIL Open Font License 1.1.
 
+Desenvolvido e mantido pela Klivfy Tecnologia e Consultoria em TI LTDA.  
+CNPJ: 68.027.889/0001-34  
+Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150
+
 © 2026 Klivfy Tecnologia e Consultoria em TI LTDA. Todos os direitos reservados.

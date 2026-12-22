@@ -1,4 +1,5 @@
 Microsoft Store readiness, transparency and support (new)
+• About, privacy and terms now show Klivfy’s CNPJ (company tax ID) and address.
 • Security: the app now runs on .NET 10; restoring a backup as administrator first shows everything that will be written; importing preferences no longer brings programs to open at sign-in; and the update checks the installer version.
 • Windows-only focus: the WSL warnings (large virtual disk and virtual machine memory) and the Shut down WSL button were removed from the diagnosis.
 • Tweaks, Snooze mode and Verify registry clearly show what changes, the risk level and how to undo before acting, and Cleanup and Focus Mode record the before-and-after comparison in Actions.

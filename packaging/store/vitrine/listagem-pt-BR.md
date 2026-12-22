@@ -93,4 +93,5 @@ Versão 1.1.0 — Lançamento na Microsoft Store:
 - **URL de suporte:** `https://klivfy.com/suporte`
 - **E-mail de contato de suporte:** `suporte@klivfy.com`
 - **Direitos autorais (Copyright):** `© 2026 Klivfy. Todos os direitos reservados.`
+- **Empresa desenvolvedora e mantenedora:** Klivfy Tecnologia e Consultoria em TI LTDA, CNPJ: 68.027.889/0001-34, Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150
 
