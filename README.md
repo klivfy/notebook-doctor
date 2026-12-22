@@ -2,7 +2,7 @@
 
 Aplicativo de bandeja para Windows que mostra o que deixa o notebook lento e corrige com segurança: diagnóstico em tempo real, limpeza, gerenciamento de processos e inicialização, histórico, ajustes do Windows e notificações. Interface no estilo do Windows 11 (Fluent), em português, inglês e espanhol, nos temas claro e escuro (sistema de design em `DESIGN.md`).
 
-- .NET 8, WPF (com Windows Forms só para o ícone da bandeja)
+- .NET 10, WPF (com Windows Forms só para o ícone da bandeja)
 - Suporte: https://klivfy.com/suporte
 
 ## Compilar
@@ -12,7 +12,7 @@ dotnet build NotebookDoctor.sln -c Release
 dotnet run --project src/NotebookDoctor -c Release
 ```
 
-Requer Windows 10/11 e o SDK do .NET 8. Para gerar o executável: `dotnet publish src/NotebookDoctor -c Release -r win-x64 --self-contained false`.
+Requer Windows 10/11 e o SDK do .NET 10. Para gerar o executável: `dotnet publish src/NotebookDoctor -c Release -r win-x64 --self-contained false`.
 
 ## Linha de comando
 

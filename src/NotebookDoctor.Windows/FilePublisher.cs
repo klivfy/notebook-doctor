@@ -12,7 +12,9 @@ public static class FilePublisher
         if (!ext.Equals(".exe", StringComparison.OrdinalIgnoreCase) && !ext.Equals(".dll", StringComparison.OrdinalIgnoreCase)) return Loc.T("Atalho ou script (veja o local)");
         try
         {
+#pragma warning disable SYSLIB0057 // só lê o nome do signatário; não há substituto para arquivos assinados
             string subject = System.Security.Cryptography.X509Certificates.X509Certificate.CreateFromSignedFile(path).Subject;
+#pragma warning restore SYSLIB0057
             string? cn = subject.Split(',').Select(p => p.Trim()).FirstOrDefault(p => p.StartsWith("CN=", StringComparison.OrdinalIgnoreCase))?[3..];
             return Loc.F("Assinado: {0}", cn?.Trim('"') ?? subject);
         }

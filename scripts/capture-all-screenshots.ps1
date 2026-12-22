@@ -38,7 +38,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # Configurações
-$appPath = "C:\Users\FlávioSantos\Documents\Projetos por Klivfy\Notebook Doctor\notebook-doctor\src\NotebookDoctor\bin\Release\net8.0-windows10.0.22000.0\NotebookDoctor.exe"
+$appPath = "C:\Users\FlávioSantos\Documents\Projetos por Klivfy\Notebook Doctor\notebook-doctor\src\NotebookDoctor\bin\Release\net10.0-windows10.0.22000.0\NotebookDoctor.exe"
 $screenshotDir = "C:\Users\FlávioSantos\Documents\Projetos por Klivfy\Notebook Doctor\notebook-doctor\packaging\store\vitrine\screenshots"
 $tabNumberMap = @{
     'inicio'          = 0

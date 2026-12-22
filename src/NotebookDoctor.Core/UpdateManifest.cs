@@ -63,6 +63,13 @@ public static class UpdateManifest
         return remote > local ? (UpdateCheck.Available, info) : (UpdateCheck.UpToDate, info);
     }
 
+    /// <summary>
+    /// O instalador baixado precisa ser da versão anunciada: um instalador antigo, mesmo assinado, não passa por versão nova.
+    /// Compara os três primeiros números (a revisão do arquivo não vai no manifesto).
+    /// </summary>
+    public static bool SameVersion(string? announced, int major, int minor, int build) =>
+        Version.TryParse(announced, out var v) && v.Major == major && v.Minor == minor && Math.Max(v.Build, 0) == build;
+
     /// <summary>SHA-256 em hexadecimal: 64 caracteres de 0 a 9 e A a F.</summary>
     public static bool IsSha256(string? s) => s is { Length: 64 } && s.All(Uri.IsHexDigit);
 }

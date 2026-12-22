@@ -3420,5 +3420,8 @@
  "Automático desligado: voltando ao perfil anterior": "Automatic off: going back to the previous profile",
  "Ferramentas avançadas": "Advanced tools",
  "Mostra todas as abas (Processos, Espaço, Programas, Ações, Ajustes e Sistema). Dá para voltar ao modo Simples em Configurações.": "Shows every tab (Processes, Space, Programs, Actions, Tweaks and System). You can go back to Simple mode in Settings.",
- "Perfil de antes restaurado e o perfil automático foi desligado. Desfaça também a troca do plano de energia, se quiser.": "Previous profile restored and automatic profile turned off. Also undo the power plan change if you want."
+ "Perfil de antes restaurado e o perfil automático foi desligado. Desfaça também a troca do plano de energia, se quiser.": "Previous profile restored and automatic profile turned off. Also undo the power plan change if you want.",
+  "O instalador baixado não é da versão anunciada.": "The downloaded installer is not the announced version.",
+  "Restaurar como administrador?": "Restore as administrator?",
+  "Confira o que será gravado. Se aparecer algo que você não reconhece, cancele.": "Check what will be written. If you see something you don't recognize, cancel."
 }

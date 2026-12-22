@@ -6,7 +6,7 @@
     compilando e testando em qualquer sistema. O app usa este motor atrás de IUpdateEngine, com a linha de comando como reserva.
   -->
   <PropertyGroup>
-    <TargetFramework>net8.0-windows10.0.22000.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>NotebookDoctor</RootNamespace>

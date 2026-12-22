@@ -3420,5 +3420,8 @@
  "Automático desligado: voltando ao perfil anterior": "Automático desactivado: volviendo al perfil anterior",
  "Ferramentas avançadas": "Herramientas avanzadas",
  "Mostra todas as abas (Processos, Espaço, Programas, Ações, Ajustes e Sistema). Dá para voltar ao modo Simples em Configurações.": "Muestra todas las pestañas (Procesos, Espacio, Programas, Acciones, Ajustes y Sistema). Puedes volver al modo Simple en Configuración.",
- "Perfil de antes restaurado e o perfil automático foi desligado. Desfaça também a troca do plano de energia, se quiser.": "Perfil anterior restaurado y perfil automático desactivado. Deshaz también el cambio del plan de energía si quieres."
+ "Perfil de antes restaurado e o perfil automático foi desligado. Desfaça também a troca do plano de energia, se quiser.": "Perfil anterior restaurado y perfil automático desactivado. Deshaz también el cambio del plan de energía si quieres.",
+  "O instalador baixado não é da versão anunciada.": "El instalador descargado no es la versión anunciada.",
+  "Restaurar como administrador?": "¿Restaurar como administrador?",
+  "Confira o que será gravado. Se aparecer algo que você não reconhece, cancele.": "Revise lo que se va a escribir. Si ve algo que no reconoce, cancele."
 }

@@ -21,12 +21,21 @@ public static class SettingsTransfer
         "SettingsLock",
     };
 
+    /// <summary>
+    /// Também não viajam num arquivo (o que roda no login, confirmações dispensadas e estados a desfazer), para um arquivo
+    /// recebido de outra pessoa não abrir programas nem calar avisos. Redefinir preferências continua zerando estes.
+    /// </summary>
+    private static readonly HashSet<string> NotPortable = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "DelayedStartup", "SkipConfirm", "SurvivalState", "LapModePrevious", "DynamicHzHigh",
+    };
+
     public static string Export(string settingsJson, string appVersion)
     {
         var obj = JsonNode.Parse(settingsJson) as JsonObject ?? throw new FormatException("Configurações atuais ilegíveis.");
         var result = new JsonObject { ["_tipo"] = Marker, ["_versao"] = appVersion };
         foreach (var (key, value) in obj)
-            if (!MachineOnly.Contains(key)) result[key] = value?.DeepClone();
+            if (!MachineOnly.Contains(key) && !NotPortable.Contains(key)) result[key] = value?.DeepClone();
         return result.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 
@@ -52,7 +61,7 @@ public static class SettingsTransfer
         var current = JsonNode.Parse(currentJson) as JsonObject ?? new JsonObject();
         foreach (var (key, value) in imported)
         {
-            if (key.StartsWith('_') || MachineOnly.Contains(key)) continue;
+            if (key.StartsWith('_') || MachineOnly.Contains(key) || NotPortable.Contains(key)) continue;
             current[key] = value?.DeepClone();
         }
         return current.ToJsonString(new JsonSerializerOptions { WriteIndented = true });

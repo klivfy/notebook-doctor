@@ -10,7 +10,7 @@ Copie e cole o texto abaixo (em inglês e português, pois a equipe de revisão 
 
 ```text
 [ENGLISH — Reviewer Notes for runFullTrust Desktop Bridge App]
-Notebook Doctor is a native Windows desktop system diagnostics, hardware monitoring, disk cleanup, and power management utility (.NET 8 WPF packaged via MSIX Desktop Bridge).
+Notebook Doctor is a native Windows desktop system diagnostics, hardware monitoring, disk cleanup, and power management utility (.NET 10 WPF packaged via MSIX Desktop Bridge).
 
 1. Justification for "runFullTrust" restricted capability:
    - Reads Windows hardware & performance telemetry via WMI/CIM, Performance Counters, S.M.A.R.T. disk health, battery discharge rate (Watts), and Windows Event Logs.
@@ -30,7 +30,7 @@ Notebook Doctor is a native Windows desktop system diagnostics, hardware monitor
 ---
 
 [PORTUGUÊS — Notas para o Revisor]
-O Notebook Doctor é um utilitário desktop nativo (.NET 8 WPF empacotado em MSIX) para diagnóstico de saúde do PC, limpeza de temporários e eficiência de bateria.
+O Notebook Doctor é um utilitário desktop nativo (.NET 10 WPF empacotado em MSIX) para diagnóstico de saúde do PC, limpeza de temporários e eficiência de bateria.
 - Permissão runFullTrust: necessária para leitura de contadores de hardware/WMI, S.M.A.R.T. do disco, taxa de descarga da bateria, gerenciamento de inicialização (StartupApproved) e planos de energia.
 - Conformidade com a Política 10.2.4 da Store: compilado com StoreBuild=true; o auto-atualizador externo e os instaladores de pacotes/drivers de terceiros estão desativados nesta edição da Microsoft Store.
 - Nenhum login ou conta é necessário para testar o aplicativo.

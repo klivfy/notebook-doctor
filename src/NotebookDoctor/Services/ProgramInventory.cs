@@ -67,10 +67,10 @@ $kb=@(Get-HotFix | ForEach-Object { [ordered]@{ id=$_.HotFixID; d=$_.Description
     /// <summary>Remove o app da Store para o usuário atual. Devolve a mensagem de erro do Windows, ou null quando deu certo.</summary>
     public static string? RemoveStoreApp(string packageFullName)
     {
-        string name = packageFullName.Replace("'", "''");
+        string name = DefenderRules.Quote(packageFullName);
         return Ok(PowerShell($$"""
 [Console]::OutputEncoding=[Text.Encoding]::UTF8
-try { Remove-AppxPackage -Package '{{name}}' -ErrorAction Stop; 'ok' } catch { $_.Exception.Message }
+try { Remove-AppxPackage -Package {{name}} -ErrorAction Stop; 'ok' } catch { $_.Exception.Message }
 """, 180_000));
     }
 
@@ -80,13 +80,13 @@ try { Remove-AppxPackage -Package '{{name}}' -ErrorAction Stop; 'ok' } catch { $
     /// </summary>
     public static string? RemoveStoreAppAllUsers(string packageFullName)
     {
-        string full = packageFullName.Replace("'", "''");
-        string name = full.Split('_')[0];
+        string full = DefenderRules.Quote(packageFullName);
+        string name = DefenderRules.Quote(packageFullName.Split('_')[0]);
         return Ok(PowerShell($$"""
 [Console]::OutputEncoding=[Text.Encoding]::UTF8
 try {
-  Remove-AppxPackage -Package '{{full}}' -AllUsers -ErrorAction Stop
-  Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq '{{name}}' } | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null
+  Remove-AppxPackage -Package {{full}} -AllUsers -ErrorAction Stop
+  Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq {{name}} } | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null
   'ok'
 } catch { $_.Exception.Message }
 """, 300_000));
@@ -95,10 +95,10 @@ try {
     /// <summary>Leva 5.3: volta o app ao estado de recém-instalado (configurações e dados locais apagados).</summary>
     public static string? ResetStoreApp(string packageFullName)
     {
-        string full = packageFullName.Replace("'", "''");
+        string full = DefenderRules.Quote(packageFullName);
         return Ok(PowerShell($$"""
 [Console]::OutputEncoding=[Text.Encoding]::UTF8
-try { Get-AppxPackage | Where-Object { $_.PackageFullName -eq '{{full}}' } | Reset-AppxPackage -ErrorAction Stop; 'ok' } catch { $_.Exception.Message }
+try { Get-AppxPackage | Where-Object { $_.PackageFullName -eq {{full}} } | Reset-AppxPackage -ErrorAction Stop; 'ok' } catch { $_.Exception.Message }
 """, 180_000));
     }
 

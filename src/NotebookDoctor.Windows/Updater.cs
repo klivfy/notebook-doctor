@@ -113,7 +113,14 @@ public static class Updater
                 dst.Flush(flushToDisk: true);
             }
 
-            return await VerifyAndLockAsync(file, info.Sha256);
+            var installer = await VerifyAndLockAsync(file, info.Sha256);
+            var built = FileVersionInfo.GetVersionInfo(file);
+            if (!UpdateManifest.SameVersion(info.Version, built.FileMajorPart, built.FileMinorPart, built.FileBuildPart))
+            {
+                installer.Dispose();
+                throw new InvalidOperationException(Loc.T("O instalador baixado não é da versão anunciada."));
+            }
+            return installer;
         }
         catch (Exception)
         {
