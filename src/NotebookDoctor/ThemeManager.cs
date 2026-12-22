@@ -125,7 +125,7 @@ public static class ThemeManager
 
     /// <summary>
     /// Redesign V1: fundo Mica do Windows 11 (o material que deixa a moldura no tom do papel de parede). Ligado por padrão; a decisão
-    /// final fica com a pessoa (PLANO-VISUAL-FLUENT.md, V-D2).
+    /// final fica com a pessoa (docs/roadmap/PLANO-VISUAL-FLUENT.md, V-D2).
     /// </summary>
     public static bool UseMica { get; set; } = true;
 
