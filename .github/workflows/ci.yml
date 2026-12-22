@@ -9,17 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  # TEMPORÁRIO: confere a descoberta de testes com o SDK 11. Sai antes do merge.
-  sdk11:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 11.0.x
-      - run: dotnet --version
-      - run: dotnet test tests/NotebookDoctor.Tests -c Release -p:TreatWarningsAsErrors=false
-
   windows:
     # O app só existe para Windows: compilação, testes, edição da Loja e verificação visual rodam todos aqui.
     # Desinstalador e varredura de sobras dependem do registro, de caminhos e de permissões do Windows de verdade.
