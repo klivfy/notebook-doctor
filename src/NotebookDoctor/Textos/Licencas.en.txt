@@ -1,5 +1,7 @@
 Notebook Doctor
 © 2026 Klivfy Tecnologia e Consultoria em TI LTDA. All rights reserved.
+CNPJ: 68.027.889/0001-34
+Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150
 
 Credits
 Developed by Klivfy Tecnologia e Consultoria em TI LTDA, with suggestions from people who use the app through support (klivfy.com/suporte).
