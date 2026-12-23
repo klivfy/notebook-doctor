@@ -8,6 +8,8 @@
 export const MAX_BODY = 4096;
 export const RATE_LIMIT_MAX_PER_HOUR = 10;
 export const RATE_LIMIT_TTL_SECONDS = 3600;
+/** Teto de cada contagem somada por envio. Acima disso o envio é aceito e entra com este valor. */
+export const MAX_CONTAGEM_SOMADA = 1000;
 export const RETENTION_DAYS = 730; // ~24 meses
 export const RETENTION_AVALIACAO_TTL_SECONDS = 60 * 60 * 24 * RETENTION_DAYS;
 /** Cabeçalho com o segredo que a regra da Vercel acrescenta ao encaminhar o klivfy.com para cá (LEIA-ME.md). */
@@ -72,13 +74,11 @@ async function handle(request, env, ctx, kind) {
 
   let text;
   try {
-    text = await request.text();
+    text = await readText(request, MAX_BODY);
   } catch {
     return new Response(null, { status: 400 });
   }
-  if (new TextEncoder().encode(text).byteLength > MAX_BODY) {
-    return new Response(null, { status: 413 });
-  }
+  if (text === null) return new Response(null, { status: 413 });
 
   let body;
   try {
@@ -89,6 +89,10 @@ async function handle(request, env, ctx, kind) {
 
   const err = kind === "avaliacao" ? validateAvaliacao(body) : validateEstatisticas(body);
   if (err) return new Response(null, { status: 400 });
+  if (kind === "estatisticas") {
+    capCounts(body.usos);
+    capCounts(body.falhas);
+  }
 
   if (env?.DB) {
     ctx.waitUntil(persistD1(env.DB, kind, body));
@@ -96,6 +100,41 @@ async function handle(request, env, ctx, kind) {
     ctx.waitUntil(persistKv(env.STORE, kind, body));
   }
   return new Response(null, { status: 204 });
+}
+
+/** Lê o corpo aos pedaços e desiste (null) assim que passa do limite, mesmo sem Content-Length. */
+async function readText(request, max) {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return new Blob(chunks).text();
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+}
+
+/** Semana ISO 8601 (AAAA-Www) em UTC. */
+export function isoWeek(date) {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); // a quinta-feira define o ano da semana
+  const week = Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
+/** O app manda a semana do próprio envio; as vizinhas cobrem fuso e relógio um pouco errado. */
+function isRecentWeek(semana, now = new Date()) {
+  return [-7, 0, 7].some((days) => isoWeek(new Date(now.getTime() + days * 86400000)) === semana);
+}
+
+function capCounts(counts) {
+  for (const k of Object.keys(counts)) counts[k] = Math.min(counts[k], MAX_CONTAGEM_SOMADA);
 }
 
 /**
@@ -275,7 +314,7 @@ function validateEstatisticas(b) {
   if (typeof b.versao !== "string" || b.versao.length > 20 || !VERSAO_RE.test(b.versao)) return "versao";
   if (!IDIOMAS.has(b.idioma)) return "idioma";
   if (!WINDOWS.has(b.windows)) return "windows";
-  if (typeof b.semana !== "string" || !SEMANA_RE.test(b.semana)) return "semana";
+  if (typeof b.semana !== "string" || !SEMANA_RE.test(b.semana) || !isRecentWeek(b.semana)) return "semana";
   if (!isCounts(b.usos) || !isCounts(b.falhas)) return "contagens";
   return null;
 }

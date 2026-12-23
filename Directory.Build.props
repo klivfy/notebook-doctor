@@ -9,6 +9,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     <Deterministic>true</Deterministic>
+    <!-- Deixa restaurar fora do Windows: o envio automático das dependências ao GitHub roda em Linux -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
   <!-- Edição da Microsoft Store: dotnet build -p:StoreBuild=true (ver packaging/store/LEIA-ME.md) -->
