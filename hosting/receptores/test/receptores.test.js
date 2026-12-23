@@ -7,6 +7,7 @@ import worker, {
   TOOLS,
   RETENTION_AVALIACAO_TTL_SECONDS,
   RATE_LIMIT_TTL_SECONDS,
+  LimiteDeEnvios,
   VERCEL_HEADER,
   ipBucket,
 } from "../src/receptores.js";
@@ -35,6 +36,30 @@ function createMemoryKv() {
     async put(key, value, options) {
       map.set(key, String(value));
       optionsByKey.set(key, options || {});
+    },
+  };
+}
+
+/** Durable Objects de mentira: um objeto por nome, com o armazenamento dele. */
+function createLimiter() {
+  const objects = new Map();
+  return {
+    objects,
+    idFromName: (name) => name,
+    get(name) {
+      if (!objects.has(name)) {
+        const data = new Map();
+        const storage = {
+          data,
+          alarmAt: null,
+          async get(key) { return data.get(key); },
+          async put(key, value) { data.set(key, value); },
+          async setAlarm(at) { this.alarmAt = at; },
+          async deleteAll() { data.clear(); },
+        };
+        objects.set(name, { storage, counter: new LimiteDeEnvios({ storage }) });
+      }
+      return objects.get(name).counter;
     },
   };
 }
@@ -125,8 +150,9 @@ describe("receptores", () => {
     assert.deepEqual([...TOOLS].sort(), [...expected].sort());
   });
 
-  it("a entrada do Worker só exporta o handler, porque o Cloudflare recusa constantes", () => {
-    assert.deepEqual(Object.keys(entry), ["default"]);
+  it("a entrada do Worker só exporta o handler e a classe do limite, porque o Cloudflare recusa constantes", () => {
+    assert.deepEqual(Object.keys(entry).sort(), ["LimiteDeEnvios", "default"]);
+    assert.equal(entry.LimiteDeEnvios, LimiteDeEnvios);
     assert.equal(entry.default, worker);
   });
 
@@ -140,32 +166,46 @@ describe("receptores", () => {
     assert.notEqual(idMatch[1], previewMatch[1], "preview_id nao pode apontar para o KV de producao");
   });
 
-  it("rate-limit bloqueia na 11a requisicao na mesma hora e nunca grava o IP em texto claro no KV", async () => {
-    const kv = createMemoryKv();
-    const env = { STORE: kv, RATE_LIMIT_SALT: "teste-sal-fixo" };
+  it("o 11º envio na mesma hora recebe 429, e o IP não aparece em lugar nenhum", async () => {
+    const env = { STORE: createMemoryKv(), LIMITE: createLimiter(), RATE_LIMIT_SALT: "teste-sal-fixo" };
     const testIp = "203.0.113.77";
-
-    for (let i = 0; i < 10; i++) {
+    const send = async () => {
       const ctx = createCtx();
       const r = await worker.fetch(req("/notebookdoctor/avaliacao", {
         app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 5,
       }, { "cf-connecting-ip": testIp }), env, ctx);
       await ctx.flush();
-      assert.equal(r.status, 204);
-    }
+      return r.status;
+    };
+    for (let i = 0; i < 10; i++) assert.equal(await send(), 204);
+    assert.equal(await send(), 429);
 
-    const blocked = await worker.fetch(req("/notebookdoctor/avaliacao", {
-      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 5,
-    }, { "cf-connecting-ip": testIp }), env, createCtx());
-    assert.equal(blocked.status, 429);
+    assert.equal(env.LIMITE.objects.size, 1);
+    const [[name, { storage }]] = env.LIMITE.objects;
+    assert.match(name, /^rl:avaliacao:[0-9a-f]{32}$/);
+    assert.deepEqual([...storage.data], [["n", 10]]);
+    assert.ok(![...env.STORE.map].flat().join(" ").includes(testIp));
+  });
 
-    for (const [key, val] of kv.map.entries()) {
-      assert.ok(!key.includes(testIp), `Chave vazou IP em texto claro: ${key}`);
-      assert.ok(!val.includes(testIp), `Valor vazou IP em texto claro: ${val}`);
-      if (key.startsWith("rl:")) {
-        assert.equal(kv.optionsByKey.get(key)?.expirationTtl, RATE_LIMIT_TTL_SECONDS);
-      }
-    }
+  it("o contador se apaga em 1 hora, sem adiar o prazo a cada envio", async () => {
+    const limiter = createLimiter();
+    const counter = limiter.get("rl:avaliacao:x");
+    const before = Date.now();
+    await counter.fetch();
+    const { storage } = limiter.objects.get("rl:avaliacao:x");
+    const alarmAt = storage.alarmAt;
+    assert.ok(alarmAt >= before + RATE_LIMIT_TTL_SECONDS * 1000 && alarmAt <= Date.now() + RATE_LIMIT_TTL_SECONDS * 1000);
+    storage.alarmAt = null;
+    await counter.fetch();
+    assert.equal(storage.alarmAt, null);
+    await counter.alarm();
+    assert.equal(storage.data.size, 0);
+  });
+
+  it("wrangler.toml liga o limite de envios e cria a classe dele", () => {
+    const toml = fs.readFileSync(path.join(__dirname, "..", "wrangler.toml"), "utf8");
+    assert.match(toml, /\[\[durable_objects\.bindings\]\]\s*name = "LIMITE"\s*class_name = "LimiteDeEnvios"/);
+    assert.match(toml, /new_sqlite_classes = \["LimiteDeEnvios"\]/);
   });
 
   it("avaliacao com comentario expira em 24 meses, sem comentario so agrega, e estatistica so grava contadores", async () => {
@@ -298,7 +338,7 @@ describe("receptores", () => {
     assert.notEqual(ipBucket("2001:db8:1:2::1"), ipBucket("2001:db8:1:3::1"));
     assert.equal(ipBucket("2001:db8::1"), "2001:db8:0:0::/64");
     assert.equal(ipBucket("203.0.113.7"), "203.0.113.7");
-    const env = { STORE: createMemoryKv() };
+    const env = { LIMITE: createLimiter() };
     const ctx = createCtx();
     let last;
     for (let i = 1; i <= 11; i++) {
@@ -318,25 +358,24 @@ describe("receptores", () => {
       await ctx.flush();
       return r.status;
     };
-    const limitKeys = (kv) => [...kv.map.keys()].filter((k) => k.startsWith("rl:"));
 
     it("com o segredo, o limite vale para cada pessoa e não para o IP da Vercel", async () => {
-      const kv = createMemoryKv();
-      const env = { STORE: kv, VERCEL_SECRET: secret };
+      const limiter = createLimiter();
+      const env = { LIMITE: limiter, VERCEL_SECRET: secret };
       const from = (ip) => ({ [VERCEL_HEADER]: secret, "x-forwarded-for": `${ip}, ${vercelIp}` });
       for (let i = 0; i < 10; i++) assert.equal(await send(env, from("203.0.113.1")), 204);
       assert.equal(await send(env, from("203.0.113.1")), 429);
       assert.equal(await send(env, from("203.0.113.2")), 204);
-      assert.equal(limitKeys(kv).length, 2);
-      for (const entry of kv.map.entries()) assert.doesNotMatch(entry.join(" "), /203\.0\.113|198\.51\.100/);
+      assert.equal(limiter.objects.size, 2);
+      assert.doesNotMatch([...limiter.objects.keys()].join(" "), /203\.0\.113|198\.51\.100/);
     });
 
     it("o mesmo IP cai no mesmo limite pelo klivfy.com e direto no workers.dev", async () => {
-      const kv = createMemoryKv();
-      const env = { STORE: kv, VERCEL_SECRET: secret };
+      const limiter = createLimiter();
+      const env = { LIMITE: limiter, VERCEL_SECRET: secret };
       await send(env, { [VERCEL_HEADER]: secret, "x-forwarded-for": "203.0.113.1" });
       await send(env, { "cf-connecting-ip": "203.0.113.1" });
-      assert.equal(limitKeys(kv).length, 1);
+      assert.equal(limiter.objects.size, 1);
     });
 
     for (const [name, env, header] of [
@@ -346,17 +385,17 @@ describe("receptores", () => {
       ["com segredo vazio no Worker", { VERCEL_SECRET: " " }, { [VERCEL_HEADER]: " " }],
     ]) {
       it(`${name}, trocar o X-Forwarded-For não foge do limite`, async () => {
-        const kv = createMemoryKv();
+        const limiter = createLimiter();
         let last;
-        for (let i = 1; i <= 11; i++) last = await send({ ...env, STORE: kv }, { ...header, "x-forwarded-for": `203.0.113.${i}` });
+        for (let i = 1; i <= 11; i++) last = await send({ ...env, LIMITE: limiter }, { ...header, "x-forwarded-for": `203.0.113.${i}` });
         assert.equal(last, 429);
-        assert.equal(limitKeys(kv).length, 1);
+        assert.equal(limiter.objects.size, 1);
       });
     }
 
     it("com o segredo e sem X-Forwarded-For, usa o IP da conexão", async () => {
-      const kv = createMemoryKv();
-      const env = { STORE: kv, VERCEL_SECRET: secret };
+      const limiter = createLimiter();
+      const env = { LIMITE: limiter, VERCEL_SECRET: secret };
       let last;
       for (let i = 1; i <= 11; i++) last = await send(env, { [VERCEL_HEADER]: secret });
       assert.equal(last, 429);

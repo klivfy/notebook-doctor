@@ -1,6 +1,6 @@
 /**
  * Receptores klivfy.com/notebookdoctor/{avaliacao|estatisticas}
- * Contrato: RECEPTORES.md — sem IP em log/KV/D1 (chave de rate-limit com hash SHA-256 por janela horária),
+ * Contrato: RECEPTORES.md — sem IP em log nem em banco (limite de envios em Durable Object, achado por hash SHA-256 horário),
  * agregação atômica via Cloudflare D1 (com reserva em KV enquanto D1 não estiver ligado),
  * 10 req/h por IP em cada rota e retenção automática de 24 meses para comentários.
  */
@@ -62,11 +62,11 @@ async function handle(request, env, ctx, kind) {
   if (len > MAX_BODY) return new Response(null, { status: 413 });
 
   const ip = await clientIp(request, env);
-  if (env?.STORE && ip) {
+  if (env?.LIMITE && ip) {
     const salt = typeof env.RATE_LIMIT_SALT === "string" && env.RATE_LIMIT_SALT.length > 0
       ? env.RATE_LIMIT_SALT
       : "nd-rl-v1";
-    const limited = await rateLimit(env.STORE, kind, ip, salt);
+    const limited = await rateLimit(env.LIMITE, kind, ip, salt);
     if (limited) return new Response(null, { status: 429 });
   }
 
@@ -140,14 +140,33 @@ async function rateLimitKey(kind, ip, salt, now = new Date()) {
   return `rl:${kind}:${hex.slice(0, 32)}`;
 }
 
-/** Limite de uso com TTL de 1h e hash horário: o IP em texto claro nunca entra em chave nem em valor do KV. */
-async function rateLimit(kv, kind, ip, salt) {
-  const key = await rateLimitKey(kind, ip, salt);
-  const raw = await kv.get(key);
-  const n = raw ? Number(raw) : 0;
-  if (n >= RATE_LIMIT_MAX_PER_HOUR) return true;
-  await kv.put(key, String(n + 1), { expirationTtl: RATE_LIMIT_TTL_SECONDS });
-  return false;
+/** O IP em texto claro nunca sai daqui: o contador é achado pelo resumo horário dele. */
+async function rateLimit(namespace, kind, ip, salt) {
+  const counter = namespace.get(namespace.idFromName(await rateLimitKey(kind, ip, salt)));
+  return (await counter.fetch("https://limite/")).status === 429;
+}
+
+/**
+ * Conta os envios de uma pessoa em uma rota durante uma hora (Durable Object, um por resumo horário).
+ * O KV não serve para isto: a leitura pode vir de uma cópia com até 60 s de atraso, e uma rajada passa inteira.
+ * Aqui os pedidos leem e gravam um de cada vez. Só o número é guardado, e o alarme apaga tudo em 1 hora.
+ */
+export class LimiteDeEnvios {
+  constructor(state) {
+    this.storage = state.storage;
+  }
+
+  async fetch() {
+    const n = (await this.storage.get("n")) ?? 0;
+    if (n >= RATE_LIMIT_MAX_PER_HOUR) return new Response(null, { status: 429 });
+    if (n === 0) await this.storage.setAlarm(Date.now() + RATE_LIMIT_TTL_SECONDS * 1000);
+    await this.storage.put("n", n + 1);
+    return new Response(null, { status: 204 });
+  }
+
+  async alarm() {
+    await this.storage.deleteAll();
+  }
 }
 
 /** Persistência primária atômica em Cloudflare D1 (SQLite): imune a corrida de escrita sob concorrência. */
