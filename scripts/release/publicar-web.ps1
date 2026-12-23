@@ -5,16 +5,27 @@
   Lista de serviços a processar: receptores, site, landing (padrão: todos).
 .PARAMETER ApenasTestar
   Executa apenas o build/verificação e os testes locais, sem chamar o wrangler deploy.
+.PARAMETER TrocarSegredoVercel
+  Cria outro VERCEL_SECRET mesmo que já exista um (perdido ou exposto). Depois, cole o novo valor na regra da Vercel.
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('receptores', 'site', 'landing')]
     [string[]]$Servicos = @('receptores', 'site', 'landing'),
-    [switch]$ApenasTestar
+    [switch]$ApenasTestar,
+    [switch]$TrocarSegredoVercel
 )
 
 $ErrorActionPreference = 'Stop'
 $raiz = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+
+# Grava um valor aleatório no segredo do Worker da pasta atual e devolve o valor
+function New-SegredoDoWorker([string]$Nome) {
+    $valor = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    $valor | & npx --no-install wrangler secret put $Nome | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "Não consegui gravar o $Nome." }
+    $valor
+}
 
 Write-Host '=== Validando camada web do Notebook Doctor ===' -ForegroundColor Cyan
 
@@ -53,8 +64,20 @@ foreach ($srv in $Servicos) {
             if ($LASTEXITCODE -ne 0) { throw 'Não consegui ler os segredos dos receptores. Faça "npx wrangler login" e confira a conta.' }
             if (($segredos -join "`n") -notmatch '"RATE_LIMIT_SALT"') {
                 Write-Host '   RATE_LIMIT_SALT não existe: criando um valor aleatório.'
-                [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) | & npx --no-install wrangler secret put RATE_LIMIT_SALT
-                if ($LASTEXITCODE -ne 0) { throw 'Não consegui gravar o RATE_LIMIT_SALT.' }
+                $null = New-SegredoDoWorker 'RATE_LIMIT_SALT'
+            }
+            # Prova que o envio veio pela regra da Vercel, a única que pode dizer o IP de quem enviou
+            if ($TrocarSegredoVercel -or ($segredos -join "`n") -notmatch '"VERCEL_SECRET"') {
+                $valor = New-SegredoDoWorker 'VERCEL_SECRET'
+                try {
+                    Set-Clipboard -Value $valor
+                    $onde = 'O valor está na área de transferência'
+                } catch {
+                    $onde = "Copie este valor: $valor"
+                }
+                Write-Host "   VERCEL_SECRET criado. $onde." -ForegroundColor Yellow
+                Write-Host '   Agora, na Vercel, abra o projeto do klivfy.com > CDN > Routing Rules > "Notebook Doctor: receptores",'
+                Write-Host '   cole o valor no cabeçalho x-notebookdoctor-origem, salve e publique.'
             }
         }
     } finally {
