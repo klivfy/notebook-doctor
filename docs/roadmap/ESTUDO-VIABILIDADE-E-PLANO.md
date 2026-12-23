@@ -177,7 +177,7 @@ Três itens repetem uma função de outro produto e contam uma vez só: C03 = R1
 ## 5. Desenho técnico por módulo
 
 Princípios herdados das fases anteriores, que valem para tudo:
-- **Lógica pura no Core** (`src/NotebookDoctor.Core`, testável no Linux) e **acesso ao Windows em `Services/`**.
+- **Lógica pura no Core** (`src/NotebookDoctor.Core`, sem WPF, testável isoladamente) e **acesso ao Windows em `Services/`**.
 - Toda ação que muda o sistema:
   - passa pelo **modo simulação** (`Simulate()`);
   - pede **confirmação** (`Dialogs.Confirm`);

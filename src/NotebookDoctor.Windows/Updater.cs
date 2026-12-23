@@ -33,7 +33,7 @@ public sealed class VerifiedInstaller : IDisposable
     public void Launch()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        Process.Start(new ProcessStartInfo(FilePath) { UseShellExecute = true });
+        using var _ = UserShell.Tool(FilePath); // conferido e travado; elevado, vai direto ao arquivo, sem passar pelas associações da pessoa
     }
 
     public void Dispose()
@@ -54,7 +54,12 @@ public static class Updater
 {
     public const string ManifestUrl = KlivfyUrls.Manifest;
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    /// <summary>O limite de tamanho vale para o manifesto, lido inteiro para a memória; o instalador tem o próprio limite.</summary>
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 256 * 1024 };
+
+    /// <summary>Bem acima do instalador de verdade: uma resposta sem fim não enche o disco nem deixa a atualização presa.</summary>
+    private const long MaxInstallerBytes = 500L << 20;
+    private static readonly TimeSpan DownloadLimit = TimeSpan.FromMinutes(30);
 
     public static async Task<(UpdateCheck Result, UpdateInfo? Info)> CheckAsync(string? currentVersion = null)
     {
@@ -97,6 +102,7 @@ public static class Updater
             {
                 resp.EnsureSuccessStatusCode();
                 long total = resp.Content.Headers.ContentLength ?? -1, read = 0;
+                using var limit = new CancellationTokenSource(DownloadLimit);
                 await using var src = await resp.Content.ReadAsStreamAsync();
                 await using var dst = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
                 if (!SafeDelete.VerifyExclusiveFileHandle(dst.SafeFileHandle, file))
@@ -104,16 +110,24 @@ public static class Updater
 
                 var buf = new byte[81920];
                 int n;
-                while ((n = await src.ReadAsync(buf)) > 0)
+                while ((n = await src.ReadAsync(buf, limit.Token)) > 0)
                 {
-                    await dst.WriteAsync(buf.AsMemory(0, n));
                     read += n;
+                    if (read > MaxInstallerBytes) throw new InvalidOperationException(Loc.T("O instalador é maior do que o esperado."));
+                    await dst.WriteAsync(buf.AsMemory(0, n), limit.Token);
                     if (total > 0) progress?.Report((int)(read * 100 / total));
                 }
                 dst.Flush(flushToDisk: true);
             }
 
-            return await VerifyAndLockAsync(file, info.Sha256);
+            var installer = await VerifyAndLockAsync(file, info.Sha256);
+            var built = FileVersionInfo.GetVersionInfo(file);
+            if (!UpdateManifest.SameVersion(info.Version, built.FileMajorPart, built.FileMinorPart, built.FileBuildPart))
+            {
+                installer.Dispose();
+                throw new InvalidOperationException(Loc.T("O instalador baixado não é da versão anunciada."));
+            }
+            return installer;
         }
         catch (Exception)
         {

@@ -99,7 +99,8 @@ public static class FileSignatures
 public static class NtfsRecoveryRules
 {
     private static readonly Regex DriveFolder = new(@"^[A-Za-z]:\\", RegexOptions.Compiled);
-    private static readonly string[] Reserved = ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"];
+    private static readonly string[] Reserved = ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+        "COM\u00B9", "COM\u00B2", "COM\u00B3", "LPT\u00B9", "LPT\u00B2", "LPT\u00B3", "CONIN$", "CONOUT$"];
 
     /// <summary>
     /// Erro do destino, ou null se serve. Tem de ser pasta com letra de unidade, sem "..", e em OUTRA unidade: gravar na mesma poderia

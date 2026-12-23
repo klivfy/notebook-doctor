@@ -1,4 +1,6 @@
 Copyright (c) 2026 Klivfy Tecnologia e Consultoria em TI LTDA.
+CNPJ: 68.027.889/0001-34
+Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150
 Todos os direitos reservados. / All rights reserved.
 
 Este software e seus arquivos associados são de propriedade exclusiva da Klivfy Tecnologia e Consultoria em TI LTDA.

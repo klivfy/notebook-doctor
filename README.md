@@ -2,7 +2,7 @@
 
 Aplicativo de bandeja para Windows que mostra o que deixa o notebook lento e corrige com segurança: diagnóstico em tempo real, limpeza, gerenciamento de processos e inicialização, histórico, ajustes do Windows e notificações. Interface no estilo do Windows 11 (Fluent), em português, inglês e espanhol, nos temas claro e escuro (sistema de design em `DESIGN.md`).
 
-- .NET 8, WPF (com Windows Forms só para o ícone da bandeja)
+- .NET 10, WPF (com Windows Forms só para o ícone da bandeja)
 - Suporte: https://klivfy.com/suporte
 
 ## Compilar
@@ -12,7 +12,7 @@ dotnet build NotebookDoctor.sln -c Release
 dotnet run --project src/NotebookDoctor -c Release
 ```
 
-Requer Windows 10/11 e o SDK do .NET 8. Para gerar o executável: `dotnet publish src/NotebookDoctor -c Release -r win-x64 --self-contained false`.
+Requer Windows 10/11 e o SDK do .NET 10. Para gerar o executável: `dotnet publish src/NotebookDoctor -c Release -r win-x64 --self-contained false`.
 
 ## Linha de comando
 
@@ -33,7 +33,7 @@ O app tem uma instância só: abrir de novo com argumentos repassa o pedido para
 dotnet test tests/NotebookDoctor.Tests
 ```
 
-As regras de diagnóstico, a nota de saúde, a detecção de vazamento de memória e os modelos de dados ficam em `src/NotebookDoctor.Core` (sem WPF nem chamadas ao Windows). Por isso os testes rodam em qualquer sistema. A CI (`.github/workflows/ci.yml`) roda em Linux a cada pull request: compila o app (com `EnableWindowsTargeting`) e roda os testes. O app em si só executa no Windows.
+As regras de diagnóstico, a nota de saúde, a detecção de vazamento de memória e os modelos de dados ficam em `src/NotebookDoctor.Core` (sem WPF nem chamadas ao Windows). O projeto é só para Windows: o app e os testes rodam no Windows, e a CI (`.github/workflows/ci.yml`) roda no Windows a cada pull request (compila, testa, confere as telas e monta o instalador).
 
 ## Estrutura
 
@@ -69,10 +69,14 @@ Limite: a senha protege as telas do app. Quem editar o arquivo de preferências 
 ## Documentos
 
 - [MELHORIAS.md](MELHORIAS.md): 150 melhorias e o status de cada uma
-- [REVISAO-DESIGN.md](REVISAO-DESIGN.md): revisão de design e acessibilidade
+- [docs/roadmap](docs/roadmap/README.md): planos, estudos e revisão de design
 
 ## Licenças
 
 A fonte Google Sans Flex segue a SIL Open Font License 1.1.
+
+Desenvolvido e mantido pela Klivfy Tecnologia e Consultoria em TI LTDA.  
+CNPJ: 68.027.889/0001-34  
+Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150
 
 © 2026 Klivfy Tecnologia e Consultoria em TI LTDA. Todos os direitos reservados.

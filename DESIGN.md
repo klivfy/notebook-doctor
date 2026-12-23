@@ -1,6 +1,6 @@
 # Sistema de design do Notebook Doctor
 
-Linguagem do Windows 11 (Fluent), aplicada pelo redesign V1–V6 (`PLANO-VISUAL-FLUENT.md`). Os valores vêm dos recursos de tema públicos do WinUI (`microsoft-ui-xaml`, licença MIT); nada é copiado de outro produto (logotipos, ilustrações, ícones próprios ou textos).
+Linguagem do Windows 11 (Fluent), aplicada pelo redesign V1–V6 (`docs/roadmap/PLANO-VISUAL-FLUENT.md`). Os valores vêm dos recursos de tema públicos do WinUI (`microsoft-ui-xaml`, licença MIT); nada é copiado de outro produto (logotipos, ilustrações, ícones próprios ou textos).
 
 ## Onde fica cada coisa
 

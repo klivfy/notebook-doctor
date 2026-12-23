@@ -34,10 +34,6 @@ public sealed record Finding(string Level, string Title, string Detail, string A
             "Com o PC parado, o Windows faz TRIM no SSD, atualiza componentes e verifica o sistema. Desligado, o SSD vai ficando mais lento ao gravar e as pendências se acumulam.",
         var t when t.StartsWith("OneDrive") =>
             "Arquivos que o OneDrive mantém baixados ocupam o disco do mesmo jeito que na nuvem. Com o disco cheio, o SSD fica mais lento e o Windows não consegue se atualizar.",
-        var t when t.StartsWith("Disco virtual do") =>
-            "O disco virtual do Linux cresce quando você baixa ou cria arquivos dentro dele, mas não encolhe sozinho quando eles são apagados. O espaço continua ocupado no disco do Windows.",
-        var t when t.StartsWith("WSL") =>
-            "A máquina virtual do WSL/Docker reserva memória para si e raramente a devolve, mesmo parada. Essa RAM fica indisponível para o resto do Windows.",
         var t when t.StartsWith("Mais de um antivírus") =>
             "Cada antivírus examina todo arquivo aberto. Com dois ao mesmo tempo, o trabalho dobra e eles podem bloquear um ao outro, deixando abrir programas e copiar arquivos bem mais lento.",
         var t when t.Contains("Proteção") || t.Contains("vírus") || t.Contains("Firewall") =>
@@ -210,26 +206,6 @@ public static class Diagnosis
                           "O Modo sobrevivência liga o economizador de bateria, deixa os programas sem janela no modo eficiência, baixa a tela para 60 Hz e passa para o tema escuro. Tudo volta ao ligar na tomada.",
                           "survival", "Modo sobrevivência"));
         }
-
-        // M41: a máquina virtual do WSL/Docker reserva RAM e quase nunca devolve sozinha
-        long vmMB = now.Groups.Where(g => g.Name.StartsWith("vmmem", StringComparison.OrdinalIgnoreCase)).Sum(g => g.MemMB);
-        if (vmMB >= 2048)
-            f.Add(new("ATENCAO", "WSL/Docker ocupando muita memória", Loc.F("{0} reservados pela máquina virtual (vmmem)", Units.Gb(vmMB / 1024.0)),
-                      "Limite a memória em %UserProfile%\\.wslconfig (ex.: [wsl2] memory=4GB) ou encerre o WSL quando não estiver usando.",
-                      "wsl-shutdown", "Encerrar WSL")
-            {
-                Evidence = "Processo vmmem reservando mais de 2 GB de memória.",
-                ProposedChange = "Encerrar o WSL para devolver memória ao Windows.",
-                Risk = "Médio",
-                Confidence = "Alta",
-                Undo = "Você pode abrir o WSL ou Docker novamente quando precisar."
-            });
-
-        // M40: o .vhdx do WSL/Docker cresce conforme o uso, mas não devolve o espaço quando arquivos são apagados dentro dele
-        foreach (var vd in (h.VirtualDisks ?? Array.Empty<VirtualDisk>()).Where(v => v.Bytes >= 20L << 30).OrderByDescending(v => v.Bytes).Take(2))
-            f.Add(new("ATENCAO", $"Disco virtual do {vd.Name} ocupa {Pt.Bytes(vd.Bytes)}", vd.Path,
-                      "Com o WSL desligado (wsl --shutdown), compacte: no WSL 2.0+ use \"wsl --manage <distro> --set-sparse true\"; no Docker Desktop, \"Clean / Purge data\" em Troubleshoot.",
-                      "open-folder", "Abrir local", vd.Path) { TitleShown = Loc.F("Disco virtual do {0} ocupa {1}", vd.Name, Pt.Bytes(vd.Bytes)) });
 
         // M33: OneDrive com tudo baixado
         if (OneDriveRule.Evaluate(h.OneDrive, now.DiskFreePct) is { } od) f.Add(od);

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.22000.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
     <!-- O alvo 22000 vem do projeto do motor COM do WinGet; o app continua abrindo no Windows 10 (sem ele, a reserva em linha de comando cuida do catálogo) -->
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
@@ -20,6 +20,8 @@
     <Copyright>© 2026 Klivfy Tecnologia e Consultoria em TI LTDA. Todos os direitos reservados.</Copyright>
     <Description>Monitor de desempenho, limpeza segura e diagnóstico para Windows</Description>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Sem isto, uma variável de ambiente da pessoa (DOTNET_STARTUP_HOOKS) carregaria código de outro programa no app elevado -->
+    <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
 
   <ItemGroup>

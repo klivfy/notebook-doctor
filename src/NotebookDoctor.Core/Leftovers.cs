@@ -118,6 +118,13 @@ public sealed record LeftoverContext(KnownPlaces Places, IReadOnlyList<Installed
 /// <summary>Proteções da varredura de sobras: o que nunca é apagado, em nenhum nível.</summary>
 public static class LeftoverRules
 {
+    /// <summary>
+    /// Um arquivo em uso só pode ficar marcado para sair no reinício se estiver onde só um administrador escreve. O Windows apaga pelo caminho,
+    /// e numa pasta da pessoa outro programa poderia trocar o que há nele até lá.
+    /// </summary>
+    public static bool CanDeleteAtBoot(string path, KnownPlaces p) =>
+        Paths.IsCanonicalLocal(path) && new[] { p.ProgramFiles, p.ProgramFilesX86, p.Windows }.Any(root => root.Length > 0 && Paths.IsUnder(path, root) && !Paths.Same(path, root));
+
     private static readonly string[] ReservedKeyNames = ["Microsoft", "Classes", "Policies", "Clients", "RegisteredApplications", "WOW6432Node", "ODBC", "Windows"];
 
     private static readonly string[] UserDataExtensions =
@@ -137,7 +144,7 @@ public static class LeftoverRules
     public static bool IsProtectedPath(string path, KnownPlaces places, bool shortcutFile = false)
     {
         string p = Paths.Clean(path);
-        if (p.Length <= 3) return true;
+        if (p.Length <= 3 || !Paths.IsCanonicalLocal(p)) return true;
         if (Paths.IsUnder(p, places.Windows)) return true;
         foreach (var root in places.Roots)
             if (Paths.Same(p, root) || Paths.IsUnder(root, p)) return true;

@@ -30,9 +30,10 @@ public static class RestorePoints
     {
         try
         {
-            string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-            using var p = Process.Start(new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {enc}")
-            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 });
+            var psi = SystemExe.PowerShellScript(script);
+            psi.RedirectStandardOutput = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            using var p = Process.Start(psi);
             if (p is null) return "";
             var output = p.StandardOutput.ReadToEndAsync();
             if (!p.WaitForExit(60000))

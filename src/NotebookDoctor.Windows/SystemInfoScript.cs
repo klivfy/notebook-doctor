@@ -84,9 +84,10 @@ $o | ConvertTo-Json -Compress -Depth 6
     {
         try
         {
-            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(Text));
-            using var p = Process.Start(new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}")
-            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 });
+            var psi = SystemExe.PowerShellScript(Text);
+            psi.RedirectStandardOutput = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            using var p = Process.Start(psi);
             if (p is null) return new RawSystem();
             var output = p.StandardOutput.ReadToEndAsync();
             if (!p.WaitForExit(120_000)) { try { p.Kill(entireProcessTree: true); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { } return new RawSystem(); }

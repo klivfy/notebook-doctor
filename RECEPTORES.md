@@ -1,6 +1,6 @@
 # Receptores da Klivfy para o Notebook Doctor
 
-Especificação dos dois endereços que o app já chama e que ainda precisam existir em `klivfy.com`. Enquanto não existirem, o app
+Especificação dos dois endereços que o app chama em `klivfy.com`. Se um deles não responder, o app
 trata a resposta como "não aceitou" e a pessoa não vê erro nenhum além de uma mensagem simples (avaliação) ou silêncio
 (estatísticas). Os esquemas são a fonte de verdade do formato: `specs/receptores/*.schema.json`. O teste
 `ReceptoresContractTests` garante que o que o app envia valida contra eles e que a lista de ferramentas é a mesma.
@@ -98,7 +98,8 @@ Estas regras fazem parte da promessa feita à pessoa em `Textos/Privacidade.txt`
 - **Sem identificador:** nada de ID de instalação, de computador ou de pessoa, nem como cookie, nem derivado de IP.
 - **IP:** pode ser lido pela infraestrutura só para o limite de uso (tabela em memória ou do provedor de borda, com expiração de até 1 hora),
   **nunca** gravado em banco, log de aplicação ou arquivo de análise. Desligar o registro de acesso do servidor para essas duas rotas ou
-  mascarar o IP antes de gravar.
+  mascarar o IP antes de gravar. O painel de firewall da Vercel, que hospeda o `klivfy.com`, mostra o IP dos acessos recentes, e a
+  política publicada precisa dizer isso.
 - **Limite de uso sugerido:** 10 requisições por hora por IP em cada rota (a resposta é `429`). O uso normal é de 1 por semana.
 - **Retenção:** estatísticas agregadas podem ficar sem prazo (não identificam ninguém); avaliações com comentário, até 24 meses ou até a
   Klivfy apagar; avaliações sem comentário podem ficar agregadas.
@@ -143,19 +144,18 @@ Configurações › Privacidade › "Ver o que seria enviado" mostra o mesmo for
 
 ## 6. Implementação no repositório (2026-11-30)
 
-Código e testes: `hosting/receptores/` (Worker + KV, `npm test` com 12 casos de contrato, rate-limit com hash horário SHA-256 sem IP no KV, observabilidade/traces desligados e retenção automática de 24 meses para comentários).
+Código e testes: `hosting/receptores/` (Worker + KV, `npm test` com os casos de contrato, limite de envios em Durable Object, com hash horário SHA-256 e sem gravar o IP, observabilidade/traces desligados e retenção automática de 24 meses para comentários).
 
 **Ambiente publicado (Workers.dev):** `https://notebookdoctor-receptores.flaviosousa-11.workers.dev`  
 Rotas: `/notebookdoctor/avaliacao` e `/notebookdoctor/estatisticas` (conferidas com 204/400).  
 KV: `NOTEBOOKDOCTOR_RECEPTORES` (`e77a04c04aad4cbb816dc85a4042542a`, com `preview_id` isolado).
 
-**Ainda falta para produção:** a zona DNS de `klivfy.com` não está nesta conta Cloudflare. Quando existir, rodar `pwsh scripts/release/publicar-web.ps1` e criar Worker Routes / Custom Domains apontando `klivfy.com/notebookdoctor/*` para `notebookdoctor-receptores` (sem mudar o app). Até lá o app continua falhando em silêncio nesses POSTs, como previsto.
+**Produção:** o `klivfy.com` fica na Vercel, e uma regra de encaminhamento de lá leva as duas rotas ao Worker, sem mudar o app nem o DNS. A regra manda um segredo (`VERCEL_SECRET`), e só com ele o Worker usa o IP informado pela Vercel no limite de envios. Passo a passo em `hosting/receptores/LEIA-ME.md`. No ar desde 2026-12-23.
 
 Páginas de privacidade, termos e suporte: `hosting/site/` (`npm test` com 15 casos verificando rotas e idiomas `pt-BR`, `en-US` e `es-ES`), com pré-produção em `https://notebookdoctor-site.flaviosousa-11.workers.dev` (`/privacidade`, `/termos-de-uso`, `/suporte`, `/pt-BR/…`, `/en-US/…`, `/es-ES/…`). Apontar `klivfy.com/pt-BR/privacidade` etc. para este Worker (ou Pages) quando o DNS estiver na conta.
 
 ## 7. O que ainda decide a Klivfy
 
-1. Apontar `klivfy.com` (DNS) para a conta que hospeda o Worker/Pages e mascarar IP nos logs de acesso.
-2. O prazo de retenção definitivo das avaliações com comentário (a sugestão acima é 24 meses).
-3. Quem lê as avaliações e como são tratadas (spam, ofensas, pedidos de apagar).
-4. Publicar `klivfy.com/privacidade` (e locais da Loja) com as duas coletas **antes** de anunciar uma versão que dependa dos receptores em produção.
+1. O prazo de retenção definitivo das avaliações com comentário (a sugestão acima é 24 meses).
+2. Quem lê as avaliações e como são tratadas (spam, ofensas, pedidos de apagar).
+3. Publicar `klivfy.com/privacidade` (e locais da Loja) com as duas coletas **antes** de anunciar uma versão que dependa dos receptores em produção.

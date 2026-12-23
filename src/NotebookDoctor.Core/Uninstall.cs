@@ -272,6 +272,25 @@ public static class Paths
         return top.OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>
+    /// Caminho local escrito como o Windows o devolve: "C:\pasta\sub". Rede, "\\?\", barras normais ou dobradas, "..", ponto ou
+    /// espaço no fim e nomes curtos (DOCUME~1) levam à mesma pasta com outro texto, e uma comparação de texto não os reconhece:
+    /// quem protege pastas recusa o que não passar aqui.
+    /// </summary>
+    public static bool IsCanonicalLocal(string path, bool shortNames = false)
+    {
+        string p = Clean(path);
+        if (p.Length < 4 || !char.IsAsciiLetter(p[0]) || p[1] != ':' || p[2] != '\\') return false;
+        return p[3..].Split('\\').All(s => s.Length > 0 && s[^1] is not ('.' or ' ') && s.IndexOfAny(['/', ':']) < 0
+                                           && (shortNames || !HasShortName(s)));
+    }
+
+    private static bool HasShortName(string segment)
+    {
+        int tilde = segment.LastIndexOf('~');
+        return tilde > 0 && tilde + 1 < segment.Length && char.IsAsciiDigit(segment[tilde + 1]);
+    }
+
     /// <summary>O próprio diretório ou algo dentro dele ("C:\App" contém "C:\App\x", mas não "C:\Apple").</summary>
     public static bool IsUnder(string path, string dir)
     {

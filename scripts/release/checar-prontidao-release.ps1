@@ -103,7 +103,7 @@ if (-not $Offline) {
             $code = 0
             if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
             if ($code -eq 204 -or ($code -ge 200 -and $code -lt 300)) { Write-Host "OK  receptor $u ($code)" }
-            else { $bloqueios.Add("Receptor indisponivel ($code): $u -- publique hosting/receptores em klivfy.com") }
+            else { $bloqueios.Add("Receptor indisponivel ($code): $u -- confira a regra da Vercel (hosting/receptores/LEIA-ME.md)") }
         }
     }
 }

@@ -36,13 +36,20 @@ public static class BrowserExtensionRules
     /// </summary>
     public static BrowserExtension? FromChromiumManifest(string json, string browser, string profile, string id, Func<string, string?> message, long bytes = 0)
     {
+        // Tipos trocados no manifesto (um número onde vai um objeto) fazem só esta extensão ficar de fora
+        try { return ReadChromiumManifest(json, browser, profile, id, message, bytes); }
+        catch (InvalidOperationException) { return null; }
+    }
+
+    private static BrowserExtension? ReadChromiumManifest(string json, string browser, string profile, string id, Func<string, string?> message, long bytes)
+    {
         JsonElement root;
-        try { root = JsonDocument.Parse(json, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }).RootElement; }
-        catch (JsonException) { return null; }
+        try { root = JsonElement.Parse(json, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return null; }
         if (root.ValueKind != JsonValueKind.Object || root.TryGetProperty("theme", out _)) return null; // tema não roda código
 
         string name = Str(root, "name") ?? id;
-        if (name.StartsWith("__MSG_", StringComparison.Ordinal) && name.EndsWith("__", StringComparison.Ordinal))
+        if (name.Length > 8 && name.StartsWith("__MSG_", StringComparison.Ordinal) && name.EndsWith("__", StringComparison.Ordinal))
             name = message(name[6..^2]) ?? id;
         string version = Str(root, "version") ?? "";
 
@@ -73,7 +80,7 @@ public static class BrowserExtensionRules
                 if (p.Name.Equals(key, StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind == JsonValueKind.Object)
                     return Str(p.Value, "message");
         }
-        catch (JsonException) { }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { }
         return null;
     }
 
@@ -83,8 +90,8 @@ public static class BrowserExtensionRules
 
     public static string? DefaultLocale(string manifestJson)
     {
-        try { return Str(JsonDocument.Parse(manifestJson).RootElement, "default_locale"); }
-        catch (JsonException) { return null; }
+        try { return Str(JsonElement.Parse(manifestJson), "default_locale"); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return null; }
     }
 
     /// <summary>
@@ -107,7 +114,7 @@ public static class BrowserExtensionRules
                 list.Add(new BrowserExtension("Firefox", profile, id, name, Str(a, "version") ?? "", false, false));
             }
         }
-        catch (JsonException) { }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { }
         return list;
     }
 

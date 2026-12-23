@@ -29,6 +29,7 @@ public class AcerDriverProvider : IDriverProvider
 
     public string Manufacturer => "Acer";
     public int Priority => 2;
+    public IReadOnlyList<string> DownloadDomains => ["acer.com"];
 
     public AcerDriverProvider()
     {

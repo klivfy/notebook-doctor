@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Acompanha a versão do .NET do app: a linha principal só muda junto com o TargetFramework.
+      - dependency-name: System.Management
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directories:
+      - /hosting/receptores
+      - /hosting/site
+      - /hosting/landing
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

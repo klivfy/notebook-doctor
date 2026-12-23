@@ -50,7 +50,7 @@ public static class FileLockRules
     /// <summary>Nome sem ".exe", como a tabela de Processos e a lista de protegidos usam.</summary>
     public static string ProcessName(string imageName)
     {
-        // Separadores do Windows à mão: o Core também roda (e é testado) no Linux
+        // Separadores do Windows à mão: o resultado não depende do separador da plataforma
         string n = imageName.Trim();
         n = n[(n.LastIndexOfAny(['\\', '/']) + 1)..];
         return n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? n[..^4] : n;

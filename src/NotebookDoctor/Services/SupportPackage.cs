@@ -32,6 +32,8 @@ public static class SupportPackage
         Add("historico-7-dias.csv", HistoryCsv.Build(week));
         var cleanSettings = Services.AppSettings.Load();
         cleanSettings.SettingsLock = null; // Nunca exporta o hash da senha de configurações no pacote de suporte
+        cleanSettings.BrowserKeepSites = []; // nem os sites que a pessoa escolheu manter, nem o texto da avaliação
+        cleanSettings.RatingComment = "";
         Add("configuracoes.json", JsonSerializer.Serialize(cleanSettings, new JsonSerializerOptions { WriteIndented = true }));
         Add("acoes.json", JsonSerializer.Serialize(ActionLog.Load(), new JsonSerializerOptions { WriteIndented = true }));
         Add("alertas.txt", string.Join("\r\n", AlertLog.Load(TimeSpan.FromDays(30)).Select(a => $"{a.TimeText}  {a.Title}: {a.Text}")));

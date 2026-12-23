@@ -1,5 +1,7 @@
 Notebook Doctor
 © 2026 Klivfy Tecnologia e Consultoria em TI LTDA. Todos los derechos reservados.
+CNPJ: 68.027.889/0001-34
+Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150
 
 Créditos
 Desarrollado por Klivfy Tecnologia e Consultoria em TI LTDA, con sugerencias de quienes usan la app a través del soporte (klivfy.com/suporte).
@@ -16,5 +18,5 @@ Iconos y fuente del propio Windows, usados por la app sin distribuirse con ella.
 Formato winapp2.ini
 La app lee el formato de reglas de limpieza winapp2.ini (https://github.com/MoscaDotTo/Winapp2). Ninguna regla de ese proyecto viene con la app. Si importas un archivo, las reglas son de la comunidad que lo escribió, bajo la licencia CC BY-SA 4.0.
 
-.NET 8, Windows Presentation Foundation (WPF) y Windows Forms
+.NET 10, Windows Presentation Foundation (WPF) y Windows Forms
 © .NET Foundation y colaboradores. Licencia MIT (github.com/dotnet/runtime, github.com/dotnet/wpf y github.com/dotnet/winforms).

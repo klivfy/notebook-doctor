@@ -1,5 +1,13 @@
 # Notebook Doctor — 150 melhorias priorizadas
 
+Segurança (22/12/2026): .NET 10, confirmação detalhada ao restaurar como administrador, preferências importadas sem itens de login, versão do instalador conferida e texto entre aspas do PowerShell. Pendente: fixar a chave de assinatura e assinar o `versao.json` (dependem do certificado); instalação por máquina em Program Files.
+
+Segurança (23/12/2026): conferência completa e travada antes de restaurar como administrador, valores reais ao desfazer e desinstalar como administrador, PowerShell só com os módulos do sistema, proteção de pastas para caminhos escritos de outro jeito, importação de preferências mais rígida, limites no download da atualização e nos receptores.
+
+Segurança, segunda leva (23/12/2026): selos em HKLM (`AdminSeal`, `SealRules`) para backups, ações, Soneca e cópias de driver feitos como administrador; `UserShell` abre o que é da pessoa com o acesso do Explorador; atalhos da Store do winget e do winfr conferidos (`AppExecLink`); arquivo em uso só fica para o reinício dentro de Arquivos de Programas ou Windows; o release recusa certificado que o app não aceitaria; `npm ci` e Actions fixadas por commit. Pendente: conferir como administrador a volta de um driver e a verificação do Defender.
+
+Receptores no klivfy.com (23/12/2026): o site fica na Vercel, então uma regra de lá encaminha `/notebookdoctor/avaliacao` e `/estatisticas` para o Worker, com um segredo (`VERCEL_SECRET`) que garante o limite de envios por pessoa; o firewall da Vercel deixa o app passar em `/notebookdoctor/`; a política de privacidade diz que a Vercel hospeda o site. As levas de segurança foram conferidas num Windows de verdade. O limite de envios usa um Durable Object por pessoa e rota, que conta certo mesmo com pedidos juntos. O Worker e a regra estão no ar desde 23/12/2026. Pendente: publicar de novo o Worker com o limite novo e pôr a política nova no klivfy.com.
+
 Legenda de status: ✅ feito · 🟡 parcial · ⬜ pendente.
 Dentro de cada faixa, a ordem é a de urgência (valor para quem tem um notebook lento ÷ esforço/risco).
 
@@ -120,8 +128,8 @@ Critérios de impacto
 | M37 | Limpar pontos de restauração antigos (manter o último) | 🟡 aba Ajustes, como administrador: mostra quantos pontos e o espaço das cópias de sombra; apaga todos menos o mais recente (SRRemoveRestorePoint), com confirmação e simulação |
 | M38 | Caches de desenvolvimento (npm, NuGet, pip, Gradle) | ✅ npm, NuGet, Gradle, pip, Yarn e pnpm na Limpeza, desmarcados por padrão |
 | M39 | Caches de apps (Spotify, Teams, Discord, Slack) | 🟡 caches de Discord, Slack, Teams (clássico e novo) e VS Code, desmarcados; Spotify fica de fora porque o cache dele guarda as músicas offline; não testado no Windows |
-| M40 | Compactar disco virtual do WSL / detectar `vmmem` | 🟡 diagnóstico avisa disco virtual do WSL/Docker com 20 GB+ e explica como compactar (não compacta sozinho); não testado no Windows |
-| M41 | Avisar RAM alta do WSL/Docker e sugerir `.wslconfig` | 🟡 alerta quando vmmem passa de 2 GB, com dica de .wslconfig e botão "Encerrar WSL"; WSL não estava rodando no teste |
+| M40 | Compactar disco virtual do WSL / detectar `vmmem` | ❌ removido em 10/12/2026 (foco só em Windows): o aviso de disco virtual do WSL/Docker saiu do diagnóstico |
+| M41 | Avisar RAM alta do WSL/Docker e sugerir `.wslconfig` | ❌ removido em 10/12/2026 (foco só em Windows): o alerta de vmmem e o botão "Encerrar WSL" saíram |
 | M42 | Reduzir a frequência de amostragem na bateria | 🟡 em segundo plano: 15 s na tomada, 30 s na bateria, 60 s com economia de bateria ou carga ≤ 20%; à vista continua 3 s. A nota usa no máximo os últimos 15 min |
 | M43 | Silenciar alertas em tela cheia/apresentação | 🟡 com app em tela cheia, jogo ou apresentação, o aviso vai só para o histórico (opção ligada por padrão); não testado no Windows |
 | M44 | Horário silencioso | 🟡 horário silencioso configurável (aceita faixa pela meia-noite, ex.: 22:00–07:00); avisos continuam no histórico; não testado no Windows |
@@ -205,7 +213,7 @@ Critérios de impacto
 ## Verificação do lote 5
 
 - **Visto funcionando:** tela de boas-vindas; link `notebookdoctor:tab/1` com o app aberto (a 2ª instância repassou ao app aberto, que trocou de aba, e saiu); notificação nativa entregue na central do Windows; colunas Conexões e E/S; tráfego de rede no cabeçalho; busca; teste de conexão.
-- **Não exercitado:** clique duplo em Processos, dicas dos gráficos (precisam do mouse), resumo semanal (só daqui a 7 dias), superaquecimento e WSL (sem caso real).
+- **Não exercitado:** clique duplo em Processos, dicas dos gráficos (precisam do mouse), resumo semanal (só daqui a 7 dias), superaquecimento (sem caso real).
 - **Registro do Windows:** na abertura, o app cria em HKCU o ID de notificação `Klivfy.NotebookDoctor` e o link `notebookdoctor:` (apontando para o executável atual).
 
 ## Verificação do lote 6
@@ -231,7 +239,7 @@ Critérios de impacto
 
 ## Próximo lote sugerido
 
-Fases 5 e 6 completas (levas 5.1 a 6.3); Fases 5, 6 e 7 completas (levas 5.1 a 7.4); Fase 8, levas 8.1 (aba Sistema), 8.2 (apagar de vez), 8.3 (recuperar arquivos) e 8.4 (ferramentas do Windows, desfragmentação de HD e build Arm64) prontas, e também a 8.5 (opcional): motor próprio de recuperação NTFS, com prévia e chance de recuperação. O plano das Fases 5 a 8 está completo. O plano completo das Fases 5 a 8 está em `ESTUDO-VIABILIDADE-E-PLANO.md`.
+Fases 5 e 6 completas (levas 5.1 a 6.3); Fases 5, 6 e 7 completas (levas 5.1 a 7.4); Fase 8, levas 8.1 (aba Sistema), 8.2 (apagar de vez), 8.3 (recuperar arquivos) e 8.4 (ferramentas do Windows, desfragmentação de HD e build Arm64) prontas, e também a 8.5 (opcional): motor próprio de recuperação NTFS, com prévia e chance de recuperação. O plano das Fases 5 a 8 está completo. O plano completo das Fases 5 a 8 está em `docs/roadmap/ESTUDO-VIABILIDADE-E-PLANO.md`.
 
 Revisão de 25/10 (artefato "Revisão do Notebook Doctor"): as 9 de prioridade alta (S1, C1–C4, U1, U2, U4, R1) e as médias S2 (assinatura com nome exato e chave fixável em `PublisherSignature.PinnedKeys`, preencher quando o certificado da A50 existir), C5, C6, C7, U3, U5, U6, U7, U8 (Programas; juntar abas do trilho ficou para decisão), U9 (telas na grade de 4, com `SpacingTests`), U10 (estilos `PageTitle`/`CardTitle`, tamanhos órfãos removidos; renomear as cores fica com a R4), R2 e R3 (`scripts/traducoes.py`, `scripts/telas.py` e as skills `traducoes` e `telas`) estão feitas. Baixas: S3 (Desfazer como administrador com argumentos separados e arquivos presos à pasta do backup), C8, C9, C10, U11 (ícones e rótulos do gráfico com tokens), U12 (direitos autorais no Sobre), U13 (chip de simulação e "Mirar numa janela"), U14 e R5 feitas; a R4 (app em `src/NotebookDoctor`, `NotebookDoctor.sln` na raiz) e as cores com os nomes do Fluent foram feitas depois do merge do PR #4, e as decisões V-D1 a V-D6 estão fechadas em `DESIGN.md` (a primeira aba virou "Início"). Falta conferir o status com o Narrador num Windows real.
 
@@ -262,3 +270,5 @@ Roteiro de teste no Windows real (28/10): o `QA-WINDOWS.md` ganhou as seções 6
 Prontidão de lançamento e Fase 1/2 web (30/11/2026): corrigido `xunit.runner.visualstudio` (2.8.2 com xunit 2.9); CI passa a compilar e testar `-p:StoreBuild=true` e a rodar os testes da camada web (`hosting/receptores` com 14 testes, esquema SQL atômico Cloudflare D1 `schema.sql` com fallback KV, chave de rate-limit por hash horário SHA-256 sem IP no KV, observabilidade desligada e retenção automática de 24 meses; `hosting/site` com 15 testes cobrindo privacidade, termos e suporte em `pt-BR`, `en-US` e `es-ES`); verificação visual `--demo --smoke` homologada também na edição da Microsoft Store (22 cartões-linha acessíveis, 0 avisos); scripts `publicar-web.ps1`, `checar-prontidao-release.ps1`, `empacotar-msix.ps1` (com opção `-ExecutarWack`) e `criar-certificado-dev.ps1`; `PinnedKeys` continua vazio de propósito até existir certificado Authenticode de produção da Klivfy.
 
 Fase 5, transparência universal e evidência de valor (01/12/2026): `Explainability` e `ImpactComparison` (`NotebookDoctor.Core`) estendem o contrato de recomendação explicável (`explainability-contract.md`: evidência, mudança proposta, risco, confiança e reversão) para os cartões de Ajustes (`WindowsTweaks` / `MainWindow.xaml`), Modo soneca (`SnoozeWindow`) e Verificar registro (`RegistryCheckWindow`), e levam o comparativo honesto antes × depois para Limpeza (`Clean_Click`), Modo Foco (`Focus_Click`) e `ActionLog`, com 24 novas chaves traduzidas em inglês e espanhol e suíte `ExplainabilityTests`.
+
+Dados da empresa (22/12/2026): CNPJ e endereço da Klivfy no Sobre (Licenças), na Privacidade, na LICENSE, no README, nas páginas de `hosting/site/`, na página de divulgação e nos textos da Loja. Os metadados dos executáveis e o instalador já traziam a razão social.

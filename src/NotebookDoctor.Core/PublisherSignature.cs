@@ -8,7 +8,11 @@ namespace NotebookDoctor.Services;
 /// </summary>
 public static class PublisherSignature
 {
-    public const string Organization = "Klivfy";
+    /// <summary>
+    /// Nomes aceitos, exatos: a marca e a razão social, também em maiúsculas. As autoridades certificadoras emitem o certificado no nome
+    /// registrado da empresa, que muitas vezes vem em maiúsculas.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Organizations = ["Klivfy", "Klivfy Tecnologia e Consultoria em TI LTDA", "KLIVFY TECNOLOGIA E CONSULTORIA EM TI LTDA"];
 
     /// <summary>OID X.509 Enhanced Key Usage para Code Signing (id-kp-codeSigning).</summary>
     public const string CodeSigningOid = "1.3.6.1.5.5.7.3.3";
@@ -47,7 +51,7 @@ public static class PublisherSignature
         var orgs = parts.Where(p => p.Type == "O").ToList();
         var names = parts.Where(p => p.Type == "CN").ToList();
         if (orgs.Count != 1 || names.Count != 1) return false;
-        if (!orgs[0].Value.Equals(Organization, StringComparison.Ordinal) || !names[0].Value.Equals(Organization, StringComparison.Ordinal)) return false;
+        if (!Organizations.Contains(orgs[0].Value, StringComparer.Ordinal) || !Organizations.Contains(names[0].Value, StringComparer.Ordinal)) return false;
         return pinned.Count == 0 || pinned.Any(k => k.Equals(publicKeySha256, StringComparison.OrdinalIgnoreCase));
     }
 

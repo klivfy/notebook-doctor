@@ -14,7 +14,7 @@ public class SmokeTests
     /// <summary>
     /// T7.1: App inicializa sem crashes.
     /// </summary>
-    [Fact(DisplayName = "App namespace exists")]
+    [WindowsFact(DisplayName = "App namespace exists")]
     public void AppNamespace()
     {
         try
@@ -65,7 +65,7 @@ public class SmokeTests
     /// <summary>
     /// T7.5: Ajustes Windows (settings) carregam.
     /// </summary>
-    [Fact(DisplayName = "Settings load without error")]
+    [WindowsFact(DisplayName = "Settings load without error")]
     public void SettingsLoad()
     {
         try
@@ -148,7 +148,7 @@ public class SmokeTests
     /// <summary>
     /// T7.9: Temas carregam.
     /// </summary>
-    [Fact(DisplayName = "Theme manager works")]
+    [WindowsFact(DisplayName = "Theme manager works")]
     public void ThemeManager()
     {
         try
@@ -166,7 +166,7 @@ public class SmokeTests
     /// <summary>
     /// T7.10: Alto Contraste suportado.
     /// </summary>
-    [Fact(DisplayName = "Accessibility high contrast")]
+    [WindowsFact(DisplayName = "Accessibility high contrast")]
     public void AccessibilityHighContrast()
     {
         try
@@ -184,7 +184,7 @@ public class SmokeTests
     /// <summary>
     /// T7.11: Leitores de Tela suportados.
     /// </summary>
-    [Fact(DisplayName = "Accessibility types exist")]
+    [WindowsFact(DisplayName = "Accessibility types exist")]
     public void AccessibilityScreenReader()
     {
         try

@@ -194,10 +194,11 @@ public sealed class VolumeBitmap(byte[] bits, long totalClusters)
     /// </summary>
     public static (long StartingLcn, long BitmapSize, byte[] Bytes) ParseChunk(byte[] buffer, int length)
     {
+        length = Math.Min(length, buffer.Length);
         if (length < 16) return (0, 0, []);
         long start = BitConverter.ToInt64(buffer, 0), size = BitConverter.ToInt64(buffer, 8);
         int available = length - 16;
-        int bytes = (int)Math.Min(available, (size + 7) / 8);
+        int bytes = (int)Math.Clamp(size / 8 + (size % 8 > 0 ? 1 : 0), 0, available);
         var data = new byte[Math.Max(0, bytes)];
         Array.Copy(buffer, 16, data, 0, data.Length);
         return (start, size, data);

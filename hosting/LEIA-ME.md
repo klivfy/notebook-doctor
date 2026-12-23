@@ -17,4 +17,4 @@ Estrutura versionada e testável para os três serviços web do Notebook Doctor:
 
 Use `pwsh scripts/release/publicar-web.ps1` (valida os testes antes de qualquer `wrangler deploy`, ou rode `-ApenasTestar` para validar localmente).
 
-Quando a zona DNS de `klivfy.com` estiver ativa na conta Cloudflare, associe as rotas/Custom Domains aos Workers acima. **Nunca** altere `KlivfyUrls` no código do aplicativo para `workers.dev` em builds de produção.
+O `klivfy.com` fica na Vercel. Os receptores são alcançados por uma regra de encaminhamento de lá (`hosting/receptores/LEIA-ME.md`), sem mexer no DNS. **Nunca** altere `KlivfyUrls` no código do aplicativo para `workers.dev` em builds de produção.

@@ -7,10 +7,19 @@ workers_dev = true
 
 [[kv_namespaces]]
 binding = "STORE"
-# Namespace usado para o rate-limit horário com hash SHA-256 (e como reserva caso D1 não esteja ligado).
+# Guarda as contagens e os comentários enquanto o D1 não estiver ligado.
 # preview_id separado para que wrangler dev / preview nunca grave na base real.
 id = "e77a04c04aad4cbb816dc85a4042542a"
 preview_id = "00000000000000000000000000000000"
+
+# Limite de envios por hora: precisa de uma conta exata, que o KV não dá (leituras com até 60 s de atraso).
+[[durable_objects.bindings]]
+name = "LIMITE"
+class_name = "LimiteDeEnvios"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LimiteDeEnvios"]
 
 # Banco D1 opcional/recomendado em escala para agregação SQL atômica (sem corrida de escrita):
 # 1. npx wrangler d1 create notebookdoctor-receptores

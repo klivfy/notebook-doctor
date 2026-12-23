@@ -53,8 +53,7 @@ public partial class WindowsToolsWindow : Window
         if (sender is not Button { Tag: WindowsTool tool } || !WindowsTools.IsSafe(tool)) return;
         try
         {
-            var psi = new ProcessStartInfo(SystemExe.ResolveWindowsTool(tool.File), tool.Arguments) { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory };
-            using var _ = Process.Start(psi);
+            using var _ = UserShell.Tool(SystemExe.ResolveWindowsTool(tool.File), tool.Arguments);
             Msg.Text = Loc.F("Abrindo: {0}", Loc.T(tool.Name));
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
