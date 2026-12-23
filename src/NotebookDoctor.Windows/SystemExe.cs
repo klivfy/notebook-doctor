@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace NotebookDoctor.Services;
 
@@ -38,10 +39,12 @@ public static class SystemExe
     /// <summary>
     /// Resolve um utilitário de linha de comando aceitando caminho absoluto explícito, binário em System32
     /// ou alias de execução oficial da Microsoft Store em <c>%LOCALAPPDATA%\Microsoft\WindowsApps</c>,
-    /// sem recorrer ao diretório atual nem ao PATH arbitrário.
+    /// sem recorrer ao diretório atual nem ao PATH arbitrário. Com o app elevado, o alias só vale se levar a um pacote da Microsoft.
     /// </summary>
-    public static string ResolveAppAliasOrSystem(string exe)
+    /// <param name="hold">Segura o alias conferido até o processo abrir, para ninguém trocá-lo no meio. Quem chama solta logo depois.</param>
+    public static string ResolveAppAliasOrSystem(string exe, out IDisposable? hold)
     {
+        hold = null;
         if (string.IsNullOrWhiteSpace(exe))
             throw new ArgumentException("Informe o nome do executável.", nameof(exe));
         if (Path.IsPathRooted(exe)) return exe;
@@ -59,8 +62,10 @@ public static class SystemExe
         {
             try
             {
-                string? alias = Directory.EnumerateFileSystemEntries(windowsApps, fileName).FirstOrDefault();
-                if (alias is not null) return alias;
+                // O alias da Store é sempre um ponto de nova análise; um executável comum ali não veio dela
+                var alias = new DirectoryInfo(windowsApps).EnumerateFileSystemInfos(fileName)
+                    .FirstOrDefault(f => f.Attributes.HasFlag(FileAttributes.ReparsePoint));
+                if (alias is not null && (!Environment.IsPrivilegedProcess || (hold = AppAlias.HoldIfMicrosoft(alias.FullName)) is not null)) return alias.FullName;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
@@ -79,6 +84,23 @@ public static class SystemExe
             string v1 = System32(@"WindowsPowerShell\v1.0\powershell.exe");
             return File.Exists(v1) ? v1 : System32("powershell.exe");
         }
+    }
+
+    /// <summary>
+    /// O Windows PowerShell pronto para rodar um script, sem janela. Os módulos vêm só da pasta do sistema: a variável
+    /// PSModulePath comum inclui a pasta Documentos da pessoa, e o app pode estar como administrador. Ela é definida
+    /// também na primeira linha do script, porque o PowerShell pode refazer a lista ao abrir.
+    /// </summary>
+    public static ProcessStartInfo PowerShellScript(string script)
+    {
+        string modules = System32(@"WindowsPowerShell\v1.0\Modules");
+        string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes($"$env:PSModulePath={DefenderRules.Quote(modules)}\n{script}"));
+        var psi = new ProcessStartInfo(PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}")
+        {
+            CreateNoWindow = true, UseShellExecute = false,
+        };
+        psi.Environment["PSModulePath"] = modules;
+        return psi;
     }
 
     /// <summary>Abre o Explorador de Arquivos selecionando o caminho informado, sem passar por shell nem pelo PATH.</summary>

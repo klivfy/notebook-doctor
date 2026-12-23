@@ -243,7 +243,7 @@ public partial class App : Application
             case "heavy": win.SelectTab(AppTabs.Panel); break;
             case "report": win.ExportReport(); break;
             case "update": win.SelectTab(AppTabs.Settings); win.OfferUpdate(); break;
-            case "protection": AppInfo.OpenShell(SystemExe.System32("SystemPropertiesProtection.exe")); break; // só abre a tela do Windows
+            case "protection": AppInfo.OpenTool("SystemPropertiesProtection.exe"); break; // só abre a tela do Windows
             case var t when t.StartsWith("tab/") && AppTabs.Parse(t[4..]) is int i: win.SelectTab(i); break;
         }
     }

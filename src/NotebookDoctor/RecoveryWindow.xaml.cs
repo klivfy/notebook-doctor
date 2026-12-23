@@ -125,7 +125,7 @@ public partial class RecoveryWindow : Window
             if (Dialogs.Confirm(this, Loc.T("Windows File Recovery não encontrado"),
                     Loc.T("A recuperação usa o Windows File Recovery (winfr), gratuito e da Microsoft. Ele não está instalado neste computador. Abrir a página dele na Microsoft Store?"), Loc.T("Abrir a Store")))
             {
-                try { Process.Start(new ProcessStartInfo(FileRecoveryRunner.StoreUri) { UseShellExecute = true }); }
+                try { UserShell.Open(FileRecoveryRunner.StoreUri); }
                 catch (Win32Exception) { Msg.Text = Loc.T("Não consegui abrir a Microsoft Store."); }
             }
             return;

@@ -1,4 +1,6 @@
 Preparación para Microsoft Store, transparencia y soporte (nuevo)
+• Seguridad: como administrador, la aplicación avisa cuando una copia de seguridad, una siesta o una copia de controlador cambió después de guardarse; los enlaces, navegadores y desinstaladores que son solo de su cuenta se abren sin permisos de administrador; la limpieza no entra en la carpeta de otra cuenta; e importar preferencias enumera lo que empezará a actuar por su cuenta.
+• Seguridad: como administrador, restaurar una copia, deshacer una acción o desinstalar un programa muestra antes los valores y comandos reales; el análisis de Microsoft Defender vuelve a abrirse; importar preferencias rechaza archivos mal formados; y el paquete de soporte también oculta nombres con acentos.
 • Acerca de, privacidad y términos muestran el CNPJ y la dirección de Klivfy.
 • Seguridad: la aplicación pasa a usar .NET 10; restaurar una copia como administrador muestra antes todo lo que se escribirá; importar preferencias ya no trae programas para abrir al iniciar sesión; y la actualización comprueba la versión del instalador.
 • Enfoque solo en Windows: los avisos de WSL (disco virtual grande y memoria de la máquina virtual) y el botón Apagar WSL salieron del diagnóstico.

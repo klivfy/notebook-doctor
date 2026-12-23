@@ -57,9 +57,10 @@ $o | ConvertTo-Json -Compress -Depth 5
     {
         try
         {
-            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(Script));
-            using var p = Process.Start(new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}")
-            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 });
+            var psi = SystemExe.PowerShellScript(Script);
+            psi.RedirectStandardOutput = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            using var p = Process.Start(psi);
             if (p is null) return null;
             var output = p.StandardOutput.ReadToEndAsync(ct);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);

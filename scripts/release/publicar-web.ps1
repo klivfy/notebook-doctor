@@ -42,12 +42,21 @@ foreach ($srv in $Servicos) {
     Write-Host "`n-> Publicando hosting/$srv via Wrangler..." -ForegroundColor Yellow
     Push-Location $pasta
     try {
-        if (-not (Test-Path 'node_modules')) {
-            & npm install
-            if ($LASTEXITCODE -ne 0) { throw "npm install falhou em hosting/$srv." }
-        }
-        & npx wrangler deploy
+        # Sempre pelo package-lock.json: a versão e o hash de cada pacote são os que foram revisados
+        & npm ci --ignore-scripts
+        if ($LASTEXITCODE -ne 0) { throw "npm ci falhou em hosting/$srv." }
+        & npx --no-install wrangler deploy
         if ($LASTEXITCODE -ne 0) { throw "wrangler deploy falhou em hosting/$srv." }
+        if ($srv -eq 'receptores') {
+            # Depois do deploy, porque na primeira publicação o Worker ainda não existe. Sem um segredo próprio, o resumo dos IPs do limite de envios usaria o valor padrão, que está no código público
+            $segredos = & npx --no-install wrangler secret list
+            if ($LASTEXITCODE -ne 0) { throw 'Não consegui ler os segredos dos receptores. Faça "npx wrangler login" e confira a conta.' }
+            if (($segredos -join "`n") -notmatch '"RATE_LIMIT_SALT"') {
+                Write-Host '   RATE_LIMIT_SALT não existe: criando um valor aleatório.'
+                [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) | & npx --no-install wrangler secret put RATE_LIMIT_SALT
+                if ($LASTEXITCODE -ne 0) { throw 'Não consegui gravar o RATE_LIMIT_SALT.' }
+            }
+        }
     } finally {
         Pop-Location
     }

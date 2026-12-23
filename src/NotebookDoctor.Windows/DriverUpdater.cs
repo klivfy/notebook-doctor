@@ -92,7 +92,46 @@ try {
             Date = current.Date?.ToString("yyyy-MM-dd") ?? "", InfName = current.InfName, Folder = folder, Replaced = title,
         };
         await File.WriteAllTextAsync(Path.Combine(folder, DriverBackupIndex.FileName), DriverBackupIndex.Serialize(backup));
+        using (var files = new LockedCopy(folder)) AdminSeal.Put(AdminSeal.Folders, folder, SealRules.OfDriver(backup, files.Hashes()));
         return backup;
+    }
+
+    /// <summary>A cópia confere com o selo de quando o app a guardou?</summary>
+    public static SealState SealOf(DriverBackup b)
+    {
+        try
+        {
+            using var files = new LockedCopy(b.Folder);
+            return AdminSeal.Check(AdminSeal.Folders, b.Folder, SealRules.OfDriver(b, files.Hashes()));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return SealState.Broken; } // não deu para conferir: não usa
+    }
+
+    /// <summary>Os arquivos de uma cópia, travados contra escrita: o que foi conferido é o que o pnputil instala.</summary>
+    private sealed class LockedCopy : IDisposable
+    {
+        private readonly List<(string Name, FileStream File)> _files = [];
+
+        public LockedCopy(string folder)
+        {
+            try
+            {
+                foreach (var f in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+                    if (!Path.GetRelativePath(folder, f).Equals(DriverBackupIndex.FileName, StringComparison.OrdinalIgnoreCase))
+                        _files.Add((Path.GetRelativePath(folder, f), new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.Read)));
+            }
+            catch (Exception) { Dispose(); throw; }
+        }
+
+        public List<(string Name, string Sha256)> Hashes() => _files.Select(f => (f.Name, AdminSeal.Sha256(f.File))).ToList();
+
+        public List<string> Infs() => _files.Select(f => f.Name).Where(n => n.EndsWith(".inf", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(n) == n).ToList();
+
+        public void Dispose()
+        {
+            foreach (var (_, file) in _files) file.Dispose();
+            _files.Clear();
+        }
     }
 
     public static List<DriverBackup> ListBackups(string appDir)
@@ -124,7 +163,7 @@ try {
         string root = Path.GetFullPath(BackupsRoot(appDir)) + Path.DirectorySeparatorChar;
         string full = Path.GetFullPath(b.Folder);
         if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return; // nunca apaga fora da pasta das cópias
-        try { Directory.Delete(full, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        try { Directory.Delete(full, recursive: true); AdminSeal.Remove(AdminSeal.Folders, b.Folder); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
     /// <summary>
@@ -137,8 +176,15 @@ try {
         string root = Path.GetFullPath(BackupsRoot(appDir)) + Path.DirectorySeparatorChar;
         if (!Path.GetFullPath(b.Folder).StartsWith(root, StringComparison.OrdinalIgnoreCase)) return RestoreOutcome.CopyMissing;
 
-        int add = await PnpUtilAsync(DriverUpdateRules.AddArgs(b.Folder));
-        if (add != 0 && add != 3010) return RestoreOutcome.AddFailed; // 3010 = precisa reiniciar, mas instalou
+        using (var files = new LockedCopy(b.Folder))
+        {
+            if (AdminSeal.Check(AdminSeal.Folders, b.Folder, SealRules.OfDriver(b, files.Hashes())) == SealState.Broken) return RestoreOutcome.Changed;
+            foreach (var inf in files.Infs())
+            {
+                int add = await PnpUtilAsync(DriverUpdateRules.AddArgs(b.Folder, inf));
+                if (add != 0 && add != 3010) return RestoreOutcome.AddFailed; // 3010 = precisa reiniciar, mas instalou
+            }
+        }
 
         var now = Current(await ScanInstalledAsync(), b.DeviceId);
         if (now is not null && now.Version == b.Version) return RestoreOutcome.Restored;
@@ -177,9 +223,9 @@ try {
 
     private static async Task<(string Output, bool TimedOut)> PowerShellAsync(string script, TimeSpan limit, CancellationToken ct, bool killOnTimeout = true)
     {
-        string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-        var psi = new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}")
-        { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
+        var psi = SystemExe.PowerShellScript(script);
+        psi.RedirectStandardOutput = true;
+        psi.StandardOutputEncoding = Encoding.UTF8;
         using var p = Process.Start(psi) ?? throw new Win32Exception("powershell não iniciou.");
         var output = p.StandardOutput.ReadToEndAsync();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);

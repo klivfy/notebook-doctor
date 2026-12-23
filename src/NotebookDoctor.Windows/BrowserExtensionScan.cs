@@ -114,7 +114,7 @@ public static class BrowserExtensionScan
 
     private static void Start(string exe, string arg)
     {
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, arg) { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory }); }
+        try { UserShell.OpenBrowser(exe, arg); }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { /* navegador não instalado para este usuário */ }
     }
 }

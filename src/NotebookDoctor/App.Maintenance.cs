@@ -74,9 +74,10 @@ public partial class App
             if (exe is null || !File.Exists(exe)) continue;
             try
             {
-                // Atalho da pasta Inicializar abre pelo Windows; .exe direto, sem passar por um shell
-                bool shortcut = exe.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase);
-                using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, args) { UseShellExecute = shortcut, WorkingDirectory = Path.GetDirectoryName(exe) ?? "" });
+                // Atalho da pasta Inicializar abre pelo Windows; .exe direto, sem passar por um shell. Com o app elevado, os dois abrem com
+                // o acesso comum da pessoa: a lista fica nas preferências, que qualquer programa dela altera
+                if (exe.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) UserShell.Open(exe);
+                else using (UserShell.Start(exe, args, Path.GetDirectoryName(exe) ?? "")) { }
             }
             catch (System.ComponentModel.Win32Exception ex) { LogError(ex, "LaunchDelayed"); }
         }
@@ -190,15 +191,19 @@ public partial class App
         {
             var rec = list.FirstOrDefault(a => a.Key == key);
             if (rec is null) return false;
+            // A lista é um arquivo da pessoa: sem o selo do app, o vigia elevado não mexe em serviços nem em tarefas por conta própria
+            bool partial = Snooze.NeedsReview(rec);
+            ISnoozeSystem system = partial ? new StartupOnlySnooze(_snoozeSystem) : _snoozeSystem;
             if (action == WatchAction.Wake)
             {
-                SnoozeEngine.Wake(rec, _snoozeSystem);
+                SnoozeEngine.Wake(rec, system);
                 rec.Awake = true;
-                log = Loc.F("Soneca: {0} acordou porque você abriu", rec.Name);
+                log = partial ? Loc.F("Soneca: {0} acordou em parte. Para devolver serviços e tarefas, abra a Soneca e clique em Acordar", rec.Name)
+                    : Loc.F("Soneca: {0} acordou porque você abriu", rec.Name);
             }
             else
             {
-                SnoozeEngine.Apply(rec, _snoozeSystem); // idempotente; deixa Awake = false
+                SnoozeEngine.Apply(rec, system); // idempotente; deixa Awake = false
                 _snoozeAbsent.Remove(key);
                 log = Loc.F("Soneca: {0} voltou a dormir", rec.Name);
             }

@@ -166,7 +166,7 @@ public partial class NetworkWindow : Window
         DevicesBtn.Visibility = orphans.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void Devices_Click(object sender, RoutedEventArgs e) => AppInfo.OpenShell("devmgmt.msc");
+    private void Devices_Click(object sender, RoutedEventArgs e) => AppInfo.OpenTool("devmgmt.msc");
 
     // ---------- Leva 12.3: redes Wi-Fi salvas ----------
 

@@ -27,15 +27,21 @@ public static class FileRecoveryRunner
     }
 
     /// <exception cref="Win32Exception">O executável não foi encontrado.</exception>
-    public static async Task<RecoveryRun> RunAsync(string exe, string[] args, IProgress<int>? percent, IProgress<string>? lines, CancellationToken ct,
-                                                   string? answer = "y", TimeSpan? limit = null)
+    public static Task<RecoveryRun> RunAsync(string exe, string[] args, IProgress<int>? percent, IProgress<string>? lines, CancellationToken ct,
+                                             string? answer = "y", TimeSpan? limit = null)
     {
-        var psi = new ProcessStartInfo(SystemExe.ResolveAppAliasOrSystem(exe))
-        {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
-        };
+        var psi = new ProcessStartInfo(SystemExe.ResolveAppAliasOrSystem(exe, out var alias));
         foreach (var a in args) psi.ArgumentList.Add(a);
+        return RunAsync(psi, percent, lines, ct, answer, limit, alias);
+    }
+
+    /// <summary>O mesmo acompanhamento para um programa já resolvido.</summary>
+    public static async Task<RecoveryRun> RunAsync(ProcessStartInfo psi, IProgress<int>? percent, IProgress<string>? lines, CancellationToken ct,
+                                                   string? answer, TimeSpan? limit, IDisposable? alias = null)
+    {
+        psi.UseShellExecute = false;
+        psi.CreateNoWindow = psi.RedirectStandardInput = psi.RedirectStandardOutput = psi.RedirectStandardError = true;
+        psi.StandardOutputEncoding = psi.StandardErrorEncoding = Encoding.UTF8;
 
         using var p = new Process { StartInfo = psi };
         var tail = new Queue<string>();
@@ -48,7 +54,7 @@ public static class FileRecoveryRunner
         }
         p.OutputDataReceived += (_, e) => Handle(e.Data);
         p.ErrorDataReceived += (_, e) => Handle(e.Data);
-        p.Start();
+        using (alias) p.Start();
         p.BeginOutputReadLine();
         p.BeginErrorReadLine();
         try

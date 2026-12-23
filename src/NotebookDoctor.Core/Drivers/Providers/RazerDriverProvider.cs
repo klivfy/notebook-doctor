@@ -27,6 +27,7 @@ public class RazerDriverProvider : IDriverProvider
 
     public string Manufacturer => "Razer";
     public int Priority => 4;
+    public IReadOnlyList<string> DownloadDomains => ["razer.com"];
 
     public RazerDriverProvider()
     {

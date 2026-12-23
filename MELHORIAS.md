@@ -2,6 +2,10 @@
 
 Segurança (22/12/2026): .NET 10, confirmação detalhada ao restaurar como administrador, preferências importadas sem itens de login, versão do instalador conferida e texto entre aspas do PowerShell. Pendente: fixar a chave de assinatura e assinar o `versao.json` (dependem do certificado); instalação por máquina em Program Files.
 
+Segurança (23/12/2026): conferência completa e travada antes de restaurar como administrador, valores reais ao desfazer e desinstalar como administrador, PowerShell só com os módulos do sistema, proteção de pastas para caminhos escritos de outro jeito, importação de preferências mais rígida, limites no download da atualização e nos receptores. Pendente: conferir num Windows de verdade e publicar os receptores.
+
+Segurança, segunda leva (23/12/2026): selos em HKLM (`AdminSeal`, `SealRules`) para backups, ações, Soneca e cópias de driver feitos como administrador; `UserShell` abre o que é da pessoa com o acesso do Explorador; atalhos da Store do winget e do winfr conferidos (`AppExecLink`); arquivo em uso só fica para o reinício dentro de Arquivos de Programas ou Windows; o release recusa certificado que o app não aceitaria; `npm ci` e Actions fixadas por commit. Pendente: conferir num Windows de verdade, como administrador (restaurar backup, acordar soneca, voltar driver, abrir links, desinstalar, winget).
+
 Legenda de status: ✅ feito · 🟡 parcial · ⬜ pendente.
 Dentro de cada faixa, a ordem é a de urgência (valor para quem tem um notebook lento ÷ esforço/risco).
 

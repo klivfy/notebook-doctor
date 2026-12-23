@@ -88,7 +88,7 @@ public partial class MainWindow
         await LoadSystemCleanupAsync(force: true);
     }
 
-    private void EventViewer_Click(object sender, RoutedEventArgs e) => AppInfo.OpenShell(SystemExe.System32("eventvwr.msc"));
+    private void EventViewer_Click(object sender, RoutedEventArgs e) => AppInfo.OpenTool("eventvwr.msc");
 
     // ---------- M29: tarefas agendadas de terceiros ----------
     public sealed record TaskRow(string Path, string Name, string When, string Advice, string Reason, string Command, bool CanChange);

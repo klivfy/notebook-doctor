@@ -37,13 +37,15 @@ public static class ActionLog
         {
             var list = Load();
             // M13: textos fixos chegam em português e saem no idioma do app; os montados (Loc.F) já chegam prontos
-            list.Add(new ActionEntry { Title = Loc.T(title), Detail = Loc.T(detail), UndoKind = undoKind, UndoArg1 = arg1, UndoArg2 = arg2 });
+            var entry = new ActionEntry { Title = Loc.T(title), Detail = Loc.T(detail), UndoKind = undoKind, UndoArg1 = arg1, UndoArg2 = arg2 };
+            if (undoKind.Length > 0) AdminSeal.PutAction(entry);
+            list.Add(entry);
             Save(list);
         }
     }
 
     /// <summary>Desfaz a ação. Retorna uma mensagem para o usuário.</summary>
-    public static string Undo(ActionEntry entry)
+    public static string Undo(ActionEntry entry, RestoreReview? review = null)
     {
         string msg;
         switch (entry.UndoKind)
@@ -97,11 +99,11 @@ public static class ActionLog
                 break;
             case "leftovers":
                 // UndoArg1 = id da sessão de backup; o que precisar de administrador avisa na mensagem
-                msg = new BackupStore(AppPaths.Backups).Restore(entry.UndoArg1);
+                msg = new BackupStore(AppPaths.Backups).Restore(entry.UndoArg1, review);
                 break;
             case "ctxmenu":
                 // UndoArg1 = id do backup do manipulador desativado (pasta context-backups)
-                var back = ContextMenuEditor.EnableBySession(entry.UndoArg1, AppPaths.Dir, out bool back1);
+                var back = ContextMenuEditor.EnableBySession(entry.UndoArg1, AppPaths.Dir, out bool back1, review);
                 if (back is null) return Loc.T("Este item do menu de contexto já foi reativado.");
                 if (!back1) return Loc.T("Não consegui devolver a chave. Tente como administrador.") + " " + back;
                 msg = Loc.T("Item do menu de contexto de volta.");

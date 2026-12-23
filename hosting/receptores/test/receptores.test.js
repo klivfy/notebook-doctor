@@ -7,6 +7,7 @@ import worker, {
   TOOLS,
   RETENTION_AVALIACAO_TTL_SECONDS,
   RATE_LIMIT_TTL_SECONDS,
+  ipBucket,
 } from "../src/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -275,5 +276,28 @@ describe("receptores", () => {
     assert.match(ddl, /CREATE TABLE IF NOT EXISTS avaliacoes_agregadas/);
     assert.match(ddl, /CREATE TABLE IF NOT EXISTS estatisticas_agregadas/);
     assert.doesNotMatch(ddl, /\bip\b/i);
+  });
+
+  it("só aceita o tipo JSON exato e recusa envio de página da web", async () => {
+    const body = { app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 4 };
+    const status = async (h) => (await worker.fetch(req("/notebookdoctor/avaliacao", body, h), statelessEnv, { waitUntil() {} })).status;
+    assert.equal(await status({ "content-type": "text/plain;x=application/json" }), 415);
+    assert.equal(await status({ "content-type": "application/json; charset=utf-8" }), 204);
+    assert.equal(await status({ origin: "https://exemplo.test" }), 403);
+  });
+
+  it("limite de uso vale para o bloco /64 do IPv6", async () => {
+    assert.equal(ipBucket("2001:db8:1:2::1"), ipBucket("2001:0db8:0001:0002:ffff:ffff:ffff:ffff"));
+    assert.notEqual(ipBucket("2001:db8:1:2::1"), ipBucket("2001:db8:1:3::1"));
+    assert.equal(ipBucket("2001:db8::1"), "2001:db8:0:0::/64");
+    assert.equal(ipBucket("203.0.113.7"), "203.0.113.7");
+    const env = { STORE: createMemoryKv() };
+    const ctx = createCtx();
+    let last;
+    for (let i = 1; i <= 11; i++) {
+      last = await worker.fetch(req("/notebookdoctor/avaliacao", { app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 4 },
+        { "cf-connecting-ip": `2001:db8:1:2::${i}` }), env, ctx);
+    }
+    assert.equal(last.status, 429);
   });
 });

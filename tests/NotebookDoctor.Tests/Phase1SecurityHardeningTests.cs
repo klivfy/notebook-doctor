@@ -298,12 +298,12 @@ public sealed class Phase1SecurityHardeningTests : IDisposable
         Assert.True(File.Exists(SystemExe.Explorer));
         Assert.True(File.Exists(SystemExe.RegEdit));
         Assert.True(File.Exists(SystemExe.PowerShell));
-        Assert.Equal(SystemExe.System32("cmd.exe"), SystemExe.ResolveAppAliasOrSystem("cmd.exe"), ignoreCase: true);
+        Assert.Equal(SystemExe.System32("cmd.exe"), SystemExe.ResolveAppAliasOrSystem("cmd.exe", out _), ignoreCase: true);
 
         Assert.Throws<ArgumentException>(() => SystemExe.System32(@"..\cmd.exe"));
         Assert.Throws<ArgumentException>(() => SystemExe.System32(@"C:\Windows\System32\cmd.exe"));
         Assert.Throws<ArgumentException>(() => SystemExe.WindowsRoot(@"sub\explorer.exe"));
-        Assert.Throws<ArgumentException>(() => SystemExe.ResolveAppAliasOrSystem(@"..\winget.exe"));
+        Assert.Throws<ArgumentException>(() => SystemExe.ResolveAppAliasOrSystem(@"..\winget.exe", out _));
     }
 
     [Fact]

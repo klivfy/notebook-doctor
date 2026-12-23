@@ -149,7 +149,7 @@ public static class FileUnlocker
         try
         {
             string exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-            using var started = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
+            using var started = UserShell.Tool(exe);
             return started is not null;
         }
         catch (System.ComponentModel.Win32Exception) { return false; }

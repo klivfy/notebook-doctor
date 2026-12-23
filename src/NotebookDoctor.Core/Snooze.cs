@@ -258,6 +258,18 @@ public interface ISnoozeSystem
 
 public sealed record SnoozeResult(int Done, int Failed, bool NeedsAdmin, int Killed);
 
+/// <summary>
+/// Só a inicialização: serviços e tarefas ficam para a pessoa confirmar. É o que o vigia usa com o app elevado quando a lista de soneca,
+/// que é um arquivo da pessoa, não tem o selo do app.
+/// </summary>
+public sealed class StartupOnlySnooze(ISnoozeSystem inner) : ISnoozeSystem
+{
+    public void SetStartup(string approvalSubKey, string name, bool enabled) => inner.SetStartup(approvalSubKey, name, enabled);
+    public void SetServiceStart(string name, int start) => throw new UnauthorizedAccessException();
+    public void SetTask(string path, bool enabled) => throw new UnauthorizedAccessException();
+    public int Kill(string processName) => 0;
+}
+
 /// <summary>Aplica e desfaz o soneca sobre um <see cref="ISnoozeSystem"/>. Peça que falha fica registrada como não aplicada: nada se perde.</summary>
 public static class SnoozeEngine
 {
@@ -326,7 +338,8 @@ public static class SnoozeEngine
                 switch (item.Kind)
                 {
                     case "startup": sys.SetStartup(item.Sub, item.Id, true); break;
-                    case "service": sys.SetServiceStart(item.Id, item.Prev); break;
+                    // A soneca só adormece serviço automático: qualquer outro valor não veio dela
+                    case "service" when item.Prev == 2: sys.SetServiceStart(item.Id, item.Prev); break;
                     case "task": sys.SetTask(item.Id, true); break;
                     default: continue;
                 }
@@ -338,6 +351,10 @@ public static class SnoozeEngine
         }
         return new SnoozeResult(done, failed, admin, 0);
     }
+
+    /// <summary>Peças que mudam o Windows com o poder de administrador (serviços e tarefas), para mostrar à pessoa quando a origem não confere.</summary>
+    public static List<string> SystemParts(SnoozedApp record) =>
+        record.Items.Where(i => i.Kind is "service" or "task").Select(i => BackupRules.OneLine(i.Id)).ToList();
 
     /// <summary>Todas as peças estão de volta: o registro pode sair da lista.</summary>
     public static bool FullyAwake(SnoozedApp record) => record.Items.All(i => !i.Applied);

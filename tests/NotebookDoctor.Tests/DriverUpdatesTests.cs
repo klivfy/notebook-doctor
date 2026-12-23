@@ -149,15 +149,17 @@ public class DriverUpdatesTests
     public void Argumentos_do_pnputil_so_aceitam_pacote_e_pasta_validos()
     {
         Assert.Equal(["/export-driver", "oem12.inf", @"C:\dados\copia"], DriverUpdateRules.ExportArgs("oem12.inf", @"C:\dados\copia"));
-        Assert.Equal(["/add-driver", @"C:\dados\copia\*.inf", "/install"], DriverUpdateRules.AddArgs(@"C:\dados\copia"));
+        Assert.Equal(["/add-driver", @"C:\dados\copia\video.inf", "/install"], DriverUpdateRules.AddArgs(@"C:\dados\copia", "video.inf"));
         Assert.Equal(["/delete-driver", "oem12.inf", "/uninstall"], DriverUpdateRules.DeleteArgs("oem12.inf"));
         Assert.DoesNotContain("/force", DriverUpdateRules.DeleteArgs("oem12.inf"));
         Assert.Throws<ArgumentException>(() => DriverUpdateRules.ExportArgs("display.inf", @"C:\x"));           // driver do Windows
         Assert.Throws<ArgumentException>(() => DriverUpdateRules.ExportArgs("oem1.inf; calc", @"C:\x"));
         Assert.Throws<ArgumentException>(() => DriverUpdateRules.ExportArgs("oem1.inf", @"relativa\pasta"));
         Assert.Throws<ArgumentException>(() => DriverUpdateRules.ExportArgs("oem1.inf", @"C:\x\..\y"));
-        Assert.Throws<ArgumentException>(() => DriverUpdateRules.AddArgs(@"C:\x" + "\"" + @" /y"));
-        Assert.Throws<ArgumentException>(() => DriverUpdateRules.AddArgs(@"C:\x\*"));
+        Assert.Throws<ArgumentException>(() => DriverUpdateRules.AddArgs(@"C:\x" + "\"" + @" /y", "video.inf"));
+        Assert.Throws<ArgumentException>(() => DriverUpdateRules.AddArgs(@"C:\x\*", "video.inf"));
+        foreach (var inf in new[] { "*.inf", @"..\outro.inf", "video.sys", "" })
+            Assert.Throws<ArgumentException>(() => DriverUpdateRules.AddArgs(@"C:\dados\copia", inf));
         Assert.Throws<ArgumentException>(() => DriverUpdateRules.DeleteArgs("../oem1.inf"));
         Assert.Throws<ArgumentException>(() => DriverUpdateRules.DeleteArgs("display.inf"));
     }

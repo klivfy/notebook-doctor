@@ -197,13 +197,13 @@ public static partial class ProgramRules
 
     /// <summary>
     /// O mesmo programa pode estar em mais de uma chave (visões de 32 e 64 bits, HKLM e HKCU). Fica uma linha por
-    /// nome e versão, a que tem mais informação.
+    /// nome e versão: a de todos os usuários antes (qualquer programa escreve em HKCU), depois a que tem mais informação.
     /// </summary>
     public static List<InstalledProgram> Dedupe(IEnumerable<InstalledProgram> items) =>
         items.GroupBy(p => p.Kind == ProgramKind.Store ? p.Id : p.Name + "\u0001" + p.Version, StringComparer.OrdinalIgnoreCase)
-             .Select(g => g.OrderByDescending(p => p.SizeSource != SizeSource.None)
+             .Select(g => g.OrderByDescending(p => p.MachineWide == true)
+                           .ThenByDescending(p => p.SizeSource != SizeSource.None)
                            .ThenByDescending(p => p.InstallLocation.Length > 0)
-                           .ThenByDescending(p => p.MachineWide == true)
                            .First())
              .ToList();
 

@@ -171,7 +171,7 @@ public partial class DriversWindow : Window
 
     private void Optional_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo("ms-settings:windowsupdate-optionalupdates") { UseShellExecute = true }); }
+        try { UserShell.Open("ms-settings:windowsupdate-optionalupdates"); }
         catch (Win32Exception) { Msg.Text = Loc.T("Não consegui abrir o Windows Update."); }
     }
 
@@ -332,6 +332,7 @@ public partial class DriversWindow : Window
         if (!Dialogs.Confirm(this, Loc.T("Voltar ao driver anterior?"),
                 Loc.F("O driver {0} de “{1}” volta a ser o instalado, no lugar do atual. O dispositivo pode ficar indisponível por instantes.", row.VersionText, row.DeviceName),
                 Loc.T("Voltar"))) return;
+        if (!Dialogs.ConfirmDriverCopy(this, row.Backup)) return;
         SetBusy(true);
         Msg.Text = Loc.T("Voltando ao driver anterior…");
         try
@@ -514,7 +515,7 @@ public partial class DriversWindow : Window
             // O Dell Command | Update tem a linha de comando e, ao lado, a janela; a pessoa quer a janela
             string exe = found.Path;
             if (tool.Key == "dcu" && Path.GetDirectoryName(exe) is { } dir && File.Exists(Path.Combine(dir, "DellCommandUpdate.exe"))) exe = Path.Combine(dir, "DellCommandUpdate.exe");
-            try { Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true }); }
+            try { using var _ = UserShell.Tool(exe); }
             catch (Win32Exception) { Msg.Text = Loc.F("Não consegui abrir o {0}.", tool.Name); }
             return;
         }
@@ -570,7 +571,7 @@ public partial class DriversWindow : Window
         if (_busy) return;
         if (Readiness == RestoreReadiness.ProtectionOff)
         {
-            try { Process.Start(new ProcessStartInfo(SystemExe.System32("SystemPropertiesProtection.exe")) { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory }); }
+            try { using var _ = UserShell.Tool(SystemExe.System32("SystemPropertiesProtection.exe")); }
             catch (Win32Exception) { Msg.Text = Loc.T("Não consegui abrir a Proteção do Sistema."); }
             return;
         }

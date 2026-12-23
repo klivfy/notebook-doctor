@@ -34,7 +34,7 @@ public sealed record DriverOffer(OfferedDriver Offered, InstalledDriver? Current
 public sealed record DriverScan(IReadOnlyList<OfferedDriver> Offered, IReadOnlyList<InstalledDriver> Installed, string Error);
 
 /// <summary>Como terminou a volta ao driver anterior.</summary>
-public enum RestoreOutcome { Restored, CopyMissing, AddFailed, StillNewer }
+public enum RestoreOutcome { Restored, CopyMissing, AddFailed, StillNewer, Changed }
 
 /// <summary>Resultado do <c>IUpdateInstaller.Install</c>.</summary>
 public sealed record DriverInstallResult(bool Ok, string Stage, int Code, int HResult, bool RebootRequired);
@@ -116,9 +116,12 @@ public static class DriverUpdateRules
     public static string[] ExportArgs(string infName, string folder) =>
         IsExportable(infName) && SafeFolder(folder) ? ["/export-driver", infName.Trim(), folder] : throw new ArgumentException("Driver ou pasta inválidos.");
 
-    /// <summary>Instala os .inf da cópia (a pasta que o export-driver gerou).</summary>
-    public static string[] AddArgs(string folder) =>
-        SafeFolder(folder) ? ["/add-driver", folder.TrimEnd('\\', '/') + "\\*.inf", "/install"] : throw new ArgumentException("Pasta inválida.");
+    /// <summary>Instala um .inf da cópia (a pasta que o export-driver gerou). Pelo nome, e não por "*.inf": só entra o que foi conferido.</summary>
+    public static string[] AddArgs(string folder, string infFile) =>
+        SafeFolder(folder) && IsPlainInf(infFile) ? ["/add-driver", folder.TrimEnd('\\', '/') + "\\" + infFile, "/install"] : throw new ArgumentException("Pasta ou driver inválidos.");
+
+    private static bool IsPlainInf(string name) =>
+        name.EndsWith(".inf", StringComparison.OrdinalIgnoreCase) && name.IndexOfAny(['\\', '/', ':', '"', '*', '?', '<', '>', '|']) < 0 && !name.Any(char.IsControl);
 
     /// <summary>Tira o pacote do repositório e do dispositivo, sem forçar: se estiver em uso, o pnputil recusa.</summary>
     public static string[] DeleteArgs(string infName) =>
@@ -156,6 +159,7 @@ public static class DriverUpdateRules
         var installed = new List<InstalledDriver>();
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object) throw new JsonException("Resposta inesperada.");
         if (root.TryGetProperty("offered", out var o))
             foreach (var x in Items(o))
             {

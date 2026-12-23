@@ -33,7 +33,7 @@ pwsh scripts/release/chave-publica.ps1 -Arquivo artifacts/certs/klivfy-dev-codes
 ## Passos
 
 1. Com o certificado público (`.cer`, sem a chave privada): `pwsh scripts/release/chave-publica.ps1 -Arquivo certificado.cer`. Copie a linha `PinnedKeys` para `PublisherSignature.PinnedKeys` e faça o commit (liste mais de uma chave quando houver um certificado de reserva, para trocar de certificado sem quebrar a atualização).
-2. `pwsh scripts/release/gerar-release.ps1 -Versao 1.2.0 -Impressao <SHA-1 do certificado>`: publica x64 e arm64, assina os executáveis, constrói o instalador com eles (`construir-instalador.ps1`), assina o instalador (SHA-256 e carimbo de tempo RFC 3161), confere, calcula o hash **depois** de assinar e escreve o `versao.json`. Com `-Instalador <caminho>` usa um instalador já pronto em vez de construir.
+2. `pwsh scripts/release/gerar-release.ps1 -Versao 1.2.0 -Impressao <SHA-1 do certificado>`: publica x64 e arm64, assina os executáveis, constrói o instalador com eles (`construir-instalador.ps1`), assina o instalador (SHA-256 e carimbo de tempo RFC 3161), confere, calcula o hash **depois** de assinar e escreve o `versao.json`. O script para se o app não aceitaria o certificado (nome, finalidade ou chave) ou se o instalador for de outra versão.
 3. Publique o instalador e o `versao.json`. Só publique o `versao.json` depois do instalador.
 4. Numa máquina de teste com a versão anterior: Configurações › Procurar atualização › Instalar.
 

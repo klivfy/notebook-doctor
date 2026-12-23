@@ -29,6 +29,7 @@ public class GatewayDriverProvider : IDriverProvider
 
     public string Manufacturer => "Gateway";
     public int Priority => 5;
+    public IReadOnlyList<string> DownloadDomains => ["gatewaynotebooks.com"];
 
     public GatewayDriverProvider()
     {

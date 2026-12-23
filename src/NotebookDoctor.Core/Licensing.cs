@@ -92,14 +92,15 @@ public static class LicenseEngine
 
         LicenseSnapshot local = snapshot ?? new LicenseSnapshot(null, null, null);
 
-        if (local.LastSeenAtUtc is DateTime lastSeen && nowUtc + ClockRollbackTolerance < lastSeen)
-            return LicenseState.Free(nowUtc, local, rollback: true);
-
         DateTime seen = LatestSeen(local.LastSeenAtUtc, nowUtc);
-        CachedLicense? effectiveCache = local.Cached;
+        CachedLicense? effectiveCache = provider is not null
+            ? new CachedLicense(provider.Source, provider.IsPro, provider.IsPerpetual, provider.SubscriptionEndsAtUtc, provider.ValidatedAtUtc)
+            : local.Cached;
 
-        if (provider is not null)
-            effectiveCache = new CachedLicense(provider.Source, provider.IsPro, provider.IsPerpetual, provider.SubscriptionEndsAtUtc, provider.ValidatedAtUtc);
+        // Relógio atrasado só importa para o que vence: uma licença vitalícia não perde nada quando a bateria da placa-mãe zera a hora
+        bool rollback = local.LastSeenAtUtc is DateTime lastSeen && nowUtc + ClockRollbackTolerance < lastSeen;
+        if (rollback && effectiveCache is not { IsPro: true, IsPerpetual: true })
+            return LicenseState.Free(nowUtc, local, rollback: true);
 
         if (effectiveCache is { IsPro: true })
         {
@@ -113,7 +114,7 @@ public static class LicenseEngine
                     TrialEndsAtUtc: null,
                     TrialDaysLeft: 0,
                     SubscriptionEndsAtUtc: null,
-                    IsClockRollbackDetected: false,
+                    IsClockRollbackDetected: rollback,
                     IsOfflineGrace: false,
                     Source: effectiveCache.Source,
                     LastSeenAtUtc: seen,

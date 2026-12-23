@@ -104,7 +104,7 @@ public static class LeftoverRemover
                 ? Ok(l)
                 : new RemovalResult(l, false, false, "link");
         }
-        catch (IOException) when (isAdmin && SafeDelete.Root(Path.GetDirectoryName(l.Path) ?? "") is not null && MoveFileEx(l.Path, null, DelayUntilReboot))
+        catch (IOException) when (isAdmin && SafeDelete.Root(Path.GetDirectoryName(l.Path) ?? "") is not null && DeleteAtBoot(l.Path))
         {
             return new RemovalResult(l, true, true, "");
         }
@@ -121,7 +121,7 @@ public static class LeftoverRemover
 
         void Fail(string path, string parentDir)
         {
-            if (isAdmin && SafeDelete.Root(parentDir) is { } pf && Paths.IsUnder(pf, root) && MoveFileEx(path, null, DelayUntilReboot)) pending = true;
+            if (isAdmin && SafeDelete.Root(parentDir) is { } pf && Paths.IsUnder(pf, root) && DeleteAtBoot(path)) pending = true;
             else busy++;
         }
 
@@ -147,7 +147,7 @@ public static class LeftoverRemover
             try { if (!SafeDelete.Directory(dir, root)) busy++; }
             catch (IOException)
             {
-                if (isAdmin && SafeDelete.Root(dir) is { } df && Paths.IsUnder(df, root) && MoveFileEx(dir, null, DelayUntilReboot)) pending = true; // um arquivo pendente segura a pasta até o reinício
+                if (isAdmin && SafeDelete.Root(dir) is { } df && Paths.IsUnder(df, root) && DeleteAtBoot(dir)) pending = true; // um arquivo pendente segura a pasta até o reinício
                 else busy++;
             }
         }
@@ -172,6 +172,9 @@ public static class LeftoverRemover
         };
         return SHFileOperation(ref op) == 0 && !op.fAnyOperationsAborted;
     }
+
+    /// <summary>Marca para sair no reinício. Fora das pastas que só um administrador altera, o item fica e a pessoa é avisada de que está em uso.</summary>
+    private static bool DeleteAtBoot(string path) => LeftoverRules.CanDeleteAtBoot(path, WindowsPlaces.Current()) && MoveFileEx(path, null, DelayUntilReboot);
 
     private const int DelayUntilReboot = 0x4;
     private const uint FoDelete = 3;

@@ -206,8 +206,14 @@ public sealed class BatteryHistory
     public static BatteryHistory Parse(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) return new();
-        try { return System.Text.Json.JsonSerializer.Deserialize<BatteryHistory>(json) ?? new(); }
+        BatteryHistory h;
+        try { h = System.Text.Json.JsonSerializer.Deserialize<BatteryHistory>(json) ?? new(); }
         catch (System.Text.Json.JsonException) { return new(); }
+        // Um arquivo malformado pode trazer null no lugar de uma lista ou de uma leitura
+        h.Discharge = [.. (h.Discharge ?? []).Where(d => d is not null)];
+        h.Capacity = [.. (h.Capacity ?? []).Where(c => c is not null)];
+        h.Usage = [.. (h.Usage ?? []).Where(u => u is not null)];
+        return h;
     }
 }
 

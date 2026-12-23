@@ -65,9 +65,8 @@ $d = New-Object Windows.Data.Xml.Dom.XmlDocument
 $d.LoadXml([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{{xml64}}')))
 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{{Aumid}}').Show((New-Object Windows.UI.Notifications.ToastNotification $d))
 """;
-            string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-            using var p = Process.Start(new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {enc}")
-            { CreateNoWindow = true, UseShellExecute = false });
+            var psi = SystemExe.PowerShellScript(script);
+            using var p = Process.Start(psi);
             return p is not null;
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return false; }

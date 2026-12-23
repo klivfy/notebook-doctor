@@ -101,6 +101,8 @@ public class DriverProvidersTests
 
         public int Priority => 1;
 
+        public IReadOnlyList<string> DownloadDomains => ["example.com"];
+
         public Task<IEnumerable<OemDriver>> GetDriversAsync(string modelName, CancellationToken cancellationToken = default)
         {
             var result = new List<OemDriver>

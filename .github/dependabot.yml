@@ -9,7 +9,10 @@ updates:
       - dependency-name: System.Management
         update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
-    directory: /hosting/receptores
+    directories:
+      - /hosting/receptores
+      - /hosting/site
+      - /hosting/landing
     schedule:
       interval: weekly
   - package-ecosystem: github-actions

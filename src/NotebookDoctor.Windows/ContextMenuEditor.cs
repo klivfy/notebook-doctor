@@ -68,11 +68,11 @@ public static class ContextMenuEditor
     }
 
     /// <summary>Restaura o backup do manipulador. Devolve a mensagem do restaurador; o registro só sai da lista se a chave voltou.</summary>
-    public static string EnableHandler(DisabledHandler record, string appDir, out bool restored)
+    public static string EnableHandler(DisabledHandler record, string appDir, out bool restored, RestoreReview? review = null)
     {
         restored = false;
         if (!ContextMenuRules.Valid(record.Hive, record.Location, record.Name)) return "";
-        string msg = new BackupStore(BackupRoot(appDir)).Restore(record.SessionId);
+        string msg = new BackupStore(BackupRoot(appDir)).Restore(record.SessionId, review);
         string key = ContextMenuRules.ItemKey(record.Hive, record.Location, MenuItemKind.Handler, record.Name);
         using (var k = RegistryPaths.Open(key)) restored = k is not null;
         if (restored)
@@ -85,11 +85,11 @@ public static class ContextMenuEditor
     }
 
     /// <summary>Restaura pelo id da sessão (o "Desfazer" de Ações). Devolve null se o id não é de um manipulador desativado.</summary>
-    public static string? EnableBySession(string sessionId, string appDir, out bool restored)
+    public static string? EnableBySession(string sessionId, string appDir, out bool restored, RestoreReview? review = null)
     {
         restored = false;
         var record = Disabled(appDir).FirstOrDefault(r => r.SessionId == sessionId);
-        return record is null ? null : EnableHandler(record, appDir, out restored);
+        return record is null ? null : EnableHandler(record, appDir, out restored, review);
     }
 
     public static List<DisabledHandler> Disabled(string appDir)

@@ -31,7 +31,7 @@ public static class WingetRunner
     /// <exception cref="Win32Exception">O winget não foi encontrado.</exception>
     public static async Task<WingetRun> RunAsync(string[] arguments, TimeSpan limit, CancellationToken ct = default, Action<string>? onLine = null, bool killOnTimeout = true)
     {
-        var psi = new ProcessStartInfo(SystemExe.ResolveAppAliasOrSystem("winget"))
+        var psi = new ProcessStartInfo(SystemExe.ResolveAppAliasOrSystem("winget", out var alias))
         {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
@@ -49,7 +49,7 @@ public static class WingetRunner
         }
         process.OutputDataReceived += (_, e) => Append(e.Data);
         process.ErrorDataReceived += (_, e) => Append(e.Data);
-        process.Start();
+        using (alias) process.Start(); // solto logo depois de abrir: o winget pode atualizar a si mesmo
         process.StandardInput.Close(); // nada pergunta nada: sem entrada, o winget não espera resposta
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
