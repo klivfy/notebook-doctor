@@ -7,8 +7,10 @@ import worker, {
   TOOLS,
   RETENTION_AVALIACAO_TTL_SECONDS,
   RATE_LIMIT_TTL_SECONDS,
+  VERCEL_HEADER,
   ipBucket,
-} from "../src/index.js";
+} from "../src/receptores.js";
+import * as entry from "../src/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../../..");
@@ -121,6 +123,11 @@ describe("receptores", () => {
     const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
     const expected = new Set(schema.$defs.contagens.propertyNames.enum);
     assert.deepEqual([...TOOLS].sort(), [...expected].sort());
+  });
+
+  it("a entrada do Worker só exporta o handler, porque o Cloudflare recusa constantes", () => {
+    assert.deepEqual(Object.keys(entry), ["default"]);
+    assert.equal(entry.default, worker);
   });
 
   it("wrangler.toml mantem observabilidade desligada e preview_id separado de producao", () => {
@@ -299,5 +306,60 @@ describe("receptores", () => {
         { "cf-connecting-ip": `2001:db8:1:2::${i}` }), env, ctx);
     }
     assert.equal(last.status, 429);
+  });
+
+  describe("envios encaminhados pela Vercel", () => {
+    const secret = "segredo-de-teste";
+    const vercelIp = "198.51.100.10";
+    const body = { app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", nota: 4 };
+    const send = async (env, headers) => {
+      const ctx = createCtx();
+      const r = await worker.fetch(req("/notebookdoctor/avaliacao", body, { "cf-connecting-ip": vercelIp, ...headers }), env, ctx);
+      await ctx.flush();
+      return r.status;
+    };
+    const limitKeys = (kv) => [...kv.map.keys()].filter((k) => k.startsWith("rl:"));
+
+    it("com o segredo, o limite vale para cada pessoa e não para o IP da Vercel", async () => {
+      const kv = createMemoryKv();
+      const env = { STORE: kv, VERCEL_SECRET: secret };
+      const from = (ip) => ({ [VERCEL_HEADER]: secret, "x-forwarded-for": `${ip}, ${vercelIp}` });
+      for (let i = 0; i < 10; i++) assert.equal(await send(env, from("203.0.113.1")), 204);
+      assert.equal(await send(env, from("203.0.113.1")), 429);
+      assert.equal(await send(env, from("203.0.113.2")), 204);
+      assert.equal(limitKeys(kv).length, 2);
+      for (const entry of kv.map.entries()) assert.doesNotMatch(entry.join(" "), /203\.0\.113|198\.51\.100/);
+    });
+
+    it("o mesmo IP cai no mesmo limite pelo klivfy.com e direto no workers.dev", async () => {
+      const kv = createMemoryKv();
+      const env = { STORE: kv, VERCEL_SECRET: secret };
+      await send(env, { [VERCEL_HEADER]: secret, "x-forwarded-for": "203.0.113.1" });
+      await send(env, { "cf-connecting-ip": "203.0.113.1" });
+      assert.equal(limitKeys(kv).length, 1);
+    });
+
+    for (const [name, env, header] of [
+      ["sem o cabeçalho", { VERCEL_SECRET: secret }, {}],
+      ["com o segredo errado", { VERCEL_SECRET: secret }, { [VERCEL_HEADER]: "outro" }],
+      ["sem segredo no Worker", {}, { [VERCEL_HEADER]: "" }],
+      ["com segredo vazio no Worker", { VERCEL_SECRET: " " }, { [VERCEL_HEADER]: " " }],
+    ]) {
+      it(`${name}, trocar o X-Forwarded-For não foge do limite`, async () => {
+        const kv = createMemoryKv();
+        let last;
+        for (let i = 1; i <= 11; i++) last = await send({ ...env, STORE: kv }, { ...header, "x-forwarded-for": `203.0.113.${i}` });
+        assert.equal(last, 429);
+        assert.equal(limitKeys(kv).length, 1);
+      });
+    }
+
+    it("com o segredo e sem X-Forwarded-For, usa o IP da conexão", async () => {
+      const kv = createMemoryKv();
+      const env = { STORE: kv, VERCEL_SECRET: secret };
+      let last;
+      for (let i = 1; i <= 11; i++) last = await send(env, { [VERCEL_HEADER]: secret });
+      assert.equal(last, 429);
+    });
   });
 });
