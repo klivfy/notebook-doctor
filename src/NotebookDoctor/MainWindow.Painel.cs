@@ -43,7 +43,7 @@ public partial class MainWindow
                 AppInfo.OpenShell("ms-settings:appsfeatures");
                 break;
             case "open-devices":
-                AppInfo.OpenShell(SystemExe.System32("devmgmt.msc"));
+                AppInfo.OpenTool("devmgmt.msc");
                 break;
             // A22, A23 e A39
             case "open-update":
@@ -53,10 +53,10 @@ public partial class MainWindow
                 AppInfo.OpenShell("ms-settings:windowsupdate-optionalupdates");
                 break;
             case "open-defrag":
-                AppInfo.OpenShell(SystemExe.System32("dfrgui.exe"));
+                AppInfo.OpenTool("dfrgui.exe");
                 break;
             case "open-maintenance":
-                try { using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(SystemExe.System32("control.exe"), "/name Microsoft.ActionCenter") { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory }); } catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+                try { using var _ = UserShell.Tool(SystemExe.System32("control.exe"), "/name Microsoft.ActionCenter"); } catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
                 break;
             case "open-backup":
                 AppInfo.OpenShell("ms-settings:backup");

@@ -385,15 +385,23 @@ public static class Dialogs
     /// <returns>A conferência, com os arquivos do backup travados até o Dispose; null se a pessoa cancelou.</returns>
     public static Services.RestoreReview? ConfirmAdminRestore(Window owner, Services.BackupStore store, string id)
     {
-        var review = store.Review(id);
+        // Conferir o selo lê o backup inteiro, que pode ter até 2 GB
+        System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+        Services.RestoreReview review;
+        try { review = store.Review(id); }
+        finally { System.Windows.Input.Mouse.OverrideCursor = null; }
         string title = Services.Loc.T("Restaurar como administrador?");
         var dlg = NewWindow(owner, title, 720);
         var heading = Heading(title, "FsTitle", new Thickness(0, 0, 0, 8));
         var sub = new TextBlock
         {
-            Text = review.Complete
-                ? Services.Loc.T("Confira o que será gravado. Se aparecer algo que você não reconhece, cancele.")
-                : Services.Loc.T("Não deu para ler tudo o que este backup grava, então ele não pode ser restaurado como administrador."),
+            Text = !review.Complete ? Services.Loc.T("Não deu para ler tudo o que este backup grava, então ele não pode ser restaurado como administrador.")
+                : review.Seal switch
+                {
+                    Services.SealState.Broken => Services.Loc.T("Este backup foi alterado depois que o app o guardou, então ele não pode ser restaurado como administrador."),
+                    Services.SealState.None => Services.Loc.T("Este backup foi feito sem administrador ou por uma versão antiga, e o app não consegue saber se alguém mexeu nele. Confira o que será gravado. Se aparecer algo que você não reconhece, cancele."),
+                    _ => Services.Loc.T("Confira o que será gravado. Se aparecer algo que você não reconhece, cancele."),
+                },
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12),
         };
         sub.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
@@ -401,7 +409,7 @@ public static class Dialogs
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled); // nada fica escondido à direita
         System.Windows.Automation.AutomationProperties.SetName(list, title);
         bool confirmed = false;
-        var ok = new Button { Content = Services.Loc.T("Restaurar"), Margin = new Thickness(0, 0, 8, 0), IsEnabled = review.Complete };
+        var ok = new Button { Content = Services.Loc.T("Restaurar"), Margin = new Thickness(0, 0, 8, 0), IsEnabled = review.CanRestore };
         ok.Click += (_, _) => { confirmed = true; dlg.Close(); };
         var cancel = new Button { Content = Services.Loc.T("Cancelar"), IsCancel = true, IsDefault = true };
         cancel.SetResourceReference(FrameworkElement.StyleProperty, "TextButton");
@@ -412,6 +420,24 @@ public static class Dialogs
         review.Dispose();
         return null;
     }
+
+    /// <summary>Acordar como administrador um programa cuja lista não tem o selo do app: mostra os serviços e as tarefas que vão mudar.</summary>
+    public static bool ConfirmSnoozeParts(Window owner, Services.SnoozedApp record) =>
+        Confirm(owner, Services.Loc.T("Acordar como administrador?"),
+            Services.Loc.F("O app não consegue confirmar que foi ele que registrou esta soneca. Estes serviços e tarefas vão ser ligados. Se não reconhecer algum, cancele.\n\n{0}",
+                string.Join("\n", Services.SnoozeEngine.SystemParts(record))),
+            Services.Loc.T("Acordar"));
+
+    /// <summary>
+    /// Uma cópia de driver sem selo (de uma versão antiga do app, ou posta na pasta por outro programa) só volta se a pessoa quiser.
+    /// Com o selo certo ou quebrado não pergunta: a restauração segue ou recusa sozinha.
+    /// </summary>
+    public static bool ConfirmDriverCopy(Window owner, Services.DriverBackup copy) =>
+        !Services.AppInfo.IsAdmin || Services.DriverUpdater.SealOf(copy) != Services.SealState.None
+        || Confirm(owner, Services.Loc.T("Usar esta cópia de driver?"),
+            Services.Loc.F("Esta cópia foi guardada por uma versão antiga do app, e ele não consegue saber se alguém mexeu nela. O Windows ainda confere a assinatura do driver.\n\nDispositivo: {0}\nPasta: {1}",
+                Services.BackupRules.OneLine(copy.DeviceName), copy.Folder),
+            Services.Loc.T("Usar a cópia"));
 
     /// <summary>Linha de lista que quebra em vez de passar da largura.</summary>
     private static DataTemplate WrappedLine()

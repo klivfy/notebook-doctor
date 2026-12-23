@@ -27,6 +27,7 @@ public class AsusDriverProvider : IDriverProvider
 
     public string Manufacturer => "ASUS";
     public int Priority => 3;
+    public IReadOnlyList<string> DownloadDomains => ["asus.com"];
 
     public AsusDriverProvider()
     {

@@ -8,6 +8,8 @@ on:
 permissions:
   contents: read
 
+# As actions vão pelo commit, e não pela etiqueta, que o dono dela pode mover. O Dependabot atualiza o commit e o comentário.
+
 jobs:
   windows:
     # O app só existe para Windows: compilação, testes, edição da Loja e verificação visual rodam todos aqui.
@@ -17,9 +19,9 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       DOTNET_NOLOGO: 1
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 10.0.x
 
@@ -31,7 +33,7 @@ jobs:
 
       - name: Publicar resultados dos testes
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: resultados-testes
           path: tests/NotebookDoctor.Tests/TestResults/*.trx
@@ -68,7 +70,7 @@ jobs:
 
       - name: Publicar as imagens das telas
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: telas
           path: smoke-out
@@ -90,9 +92,9 @@ jobs:
       DOTNET_NOLOGO: 1
       NOTEBOOKDOCTOR_DEMO_LANG: pt
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 10.0.x
 
@@ -110,7 +112,7 @@ jobs:
 
       - name: Publicar as capturas
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: capturas-pt
           path: capturas-out
@@ -124,9 +126,9 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       DOTNET_NOLOGO: 1
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 10.0.x
 
@@ -170,7 +172,7 @@ jobs:
           "Desinstalado."
 
       - name: Publicar o instalador
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: instalador
           path: instalador-out/NotebookDoctor-Setup-*.exe

@@ -1,4 +1,5 @@
 Microsoft Store readiness, transparency and support (new)
+• Security: as administrator, the app warns when a backup, a snooze or a driver copy changed after it was saved; links, browsers and uninstallers that belong only to your account open without administrator rights; cleaning stays out of other accounts’ folders; and importing preferences lists what will start acting on its own.
 • Security: as administrator, restoring a backup, undoing an action or uninstalling a program first shows the real values and commands; the Microsoft Defender scan opens again; importing preferences rejects malformed files; and the support package also hides names with accents.
 • About, privacy and terms now show Klivfy’s CNPJ (company tax ID) and address.
 • Security: the app now runs on .NET 10; restoring a backup as administrator first shows everything that will be written; importing preferences no longer brings programs to open at sign-in; and the update checks the installer version.

@@ -133,7 +133,7 @@ public partial class UpdatesWindow : Window
                 Loc.T("O WinGet vem no “Instalador de Aplicativo”, da Microsoft. Ele não está instalado ou não responde neste computador. Abrir a página dele na Microsoft Store?"),
                 Loc.T("Abrir a Store")))
         {
-            try { Process.Start(new ProcessStartInfo(WingetRunner.AppInstallerStore) { UseShellExecute = true }); }
+            try { UserShell.Open(WingetRunner.AppInstallerStore); }
             catch (Win32Exception) { Msg.Text = Loc.T("Não consegui abrir a Microsoft Store."); }
         }
         return false;

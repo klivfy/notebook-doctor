@@ -123,7 +123,7 @@ public sealed class LicenseEngineTests
     public void Rollback_dentro_da_tolerancia_de_5_minutos_nao_bloqueia_mas_preserva_maior_hora()
     {
         DateTime lastSeen = new(2026, 11, 10, 10, 0, 0, DateTimeKind.Utc);
-        var cached = new CachedLicense(LicenseSource.Store, true, true, null, lastSeen);
+        var cached = new CachedLicense(LicenseSource.Store, true, false, lastSeen.AddDays(30), lastSeen);
         var snapshot = new LicenseSnapshot(lastSeen.AddDays(-3), lastSeen, cached);
 
         // 5 minutos exatos de diferença estão dentro da tolerância

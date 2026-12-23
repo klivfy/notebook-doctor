@@ -39,10 +39,12 @@ public static class SystemExe
     /// <summary>
     /// Resolve um utilitário de linha de comando aceitando caminho absoluto explícito, binário em System32
     /// ou alias de execução oficial da Microsoft Store em <c>%LOCALAPPDATA%\Microsoft\WindowsApps</c>,
-    /// sem recorrer ao diretório atual nem ao PATH arbitrário.
+    /// sem recorrer ao diretório atual nem ao PATH arbitrário. Com o app elevado, o alias só vale se levar a um pacote da Microsoft.
     /// </summary>
-    public static string ResolveAppAliasOrSystem(string exe)
+    /// <param name="hold">Segura o alias conferido até o processo abrir, para ninguém trocá-lo no meio. Quem chama solta logo depois.</param>
+    public static string ResolveAppAliasOrSystem(string exe, out IDisposable? hold)
     {
+        hold = null;
         if (string.IsNullOrWhiteSpace(exe))
             throw new ArgumentException("Informe o nome do executável.", nameof(exe));
         if (Path.IsPathRooted(exe)) return exe;
@@ -63,7 +65,7 @@ public static class SystemExe
                 // O alias da Store é sempre um ponto de nova análise; um executável comum ali não veio dela
                 var alias = new DirectoryInfo(windowsApps).EnumerateFileSystemInfos(fileName)
                     .FirstOrDefault(f => f.Attributes.HasFlag(FileAttributes.ReparsePoint));
-                if (alias is not null) return alias.FullName;
+                if (alias is not null && (!Environment.IsPrivilegedProcess || (hold = AppAlias.HoldIfMicrosoft(alias.FullName)) is not null)) return alias.FullName;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }

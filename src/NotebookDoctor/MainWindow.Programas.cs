@@ -183,7 +183,7 @@ public partial class MainWindow
         // As sobras de um programa de todos os usuários ficam em Arquivos de Programas e HKLM: sem administrador, não dá para apagar
         if (p.MachineWide == true && !AppInfo.IsAdmin)
             message += "\n\n" + Loc.T("Dica: abra o app como administrador antes (Ajustes › Reabrir como administrador) para apagar também as sobras em Arquivos de Programas e no registro do sistema.");
-        if (RunsUserCommandAsAdmin(p)) message += "\n\n" + Loc.F("O app está como administrador, então este comando também vai rodar como administrador:\n{0}", CommandText(cmd));
+        if (IsUserEntryWhileAdmin(p)) message += "\n\n" + Loc.F("O app está como administrador. Este desinstalador abre sem esse poder, a não ser que ele mesmo exija. O comando é:\n{0}", CommandText(cmd));
         if (!Dialogs.Confirm(this, Loc.T("Desinstalar programa?"), message, Loc.T("Abrir desinstalador"), danger: true)) return;
 
         _progBusy = true;
@@ -203,17 +203,17 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// A entrada de desinstalação é da pessoa (HKCU), onde qualquer programa escreve, e o app está elevado: o comando rodaria como
-    /// administrador sem o aviso do Windows, então ele aparece na confirmação.
+    /// A entrada de desinstalação é da pessoa (HKCU), onde qualquer programa escreve, e o app está elevado. O comando roda com o acesso
+    /// comum da pessoa e aparece na confirmação, porque um desinstalador que exige administrador ainda roda com o do app.
     /// </summary>
-    private static bool RunsUserCommandAsAdmin(InstalledProgram p) => AppInfo.IsAdmin && p.MachineWide != true && p.Kind != ProgramKind.Store;
+    private static bool IsUserEntryWhileAdmin(InstalledProgram p) => AppInfo.IsAdmin && p.MachineWide != true && p.Kind != ProgramKind.Store;
 
     private static string CommandText(UninstallCommand cmd) => BackupRules.OneLine($"{cmd.File} {cmd.Arguments}");
 
     /// <summary>O nome na confirmação da fila; com o app elevado, também os comandos (o de sempre e o silencioso) das entradas da pessoa.</summary>
     private static string QueueLabel(InstalledProgram p)
     {
-        if (!RunsUserCommandAsAdmin(p)) return p.Name;
+        if (!IsUserEntryWhileAdmin(p)) return p.Name;
         var commands = new[] { ProgramRules.CommandFor(p, File.Exists), UninstallQueue.Plan(p, File.Exists, UninstallerVersionText(p))?.Command }
             .OfType<UninstallCommand>().Select(CommandText).Distinct();
         return string.Join("\n", commands.Prepend(p.Name));
@@ -225,7 +225,7 @@ public partial class MainWindow
         UninstallRun run;
         _progDone = false;
         ProgDoneBtn.Visibility = Visibility.Visible;
-        try { run = await UninstallRunner.RunAsync(cmd, () => _progDone, CancellationToken.None); }
+        try { run = await UninstallRunner.RunAsync(cmd, IsUserEntryWhileAdmin(p), () => _progDone, CancellationToken.None); }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return (false, Loc.T("Cancelado no aviso de permissão do Windows.")); }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or ArgumentException)
         {
@@ -426,7 +426,7 @@ public partial class MainWindow
             _progDone = false;
             ProgDoneBtn.Visibility = Visibility.Visible;
             ProgMsg.Text = Loc.F("Instalador {0} aberto. Siga as etapas; o app espera ele terminar.", file);
-            try { await UninstallRunner.RunAsync(cmd, () => _progDone, CancellationToken.None); } // a espera serve para instaladores também
+            try { await UninstallRunner.RunAsync(cmd, asUser: false, () => _progDone, CancellationToken.None); } // a espera serve para instaladores também
             catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { ProgMsg.Text = Loc.T("Cancelado no aviso de permissão do Windows."); return; }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException)
             {
@@ -697,7 +697,7 @@ public partial class MainWindow
             // O Editor do Registro abre na última chave vista; "-m" abre outra janela mesmo com ele já aberto
             using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit"))
                 k.SetValue("LastKey", ProgramRules.RegeditLastKey(k.GetValue("LastKey") as string, p.RegistryPath));
-            using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(SystemExe.RegEdit, "-m") { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory });
+            using var _ = UserShell.Tool(SystemExe.RegEdit, "-m");
             ProgMsg.Text = Loc.T("O Editor do Registro abre na chave do programa. Só consulte: mudar valores ali pode quebrar a desinstalação.");
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { ProgMsg.Text = Loc.T("Cancelado no aviso de permissão do Windows."); }

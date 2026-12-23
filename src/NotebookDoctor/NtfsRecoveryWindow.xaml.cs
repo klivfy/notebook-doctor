@@ -369,9 +369,11 @@ public partial class NtfsRecoveryWindow : Window
         text += "\n\n" + Loc.T("O app só lê a unidade de origem; ele grava apenas na pasta de destino, numa subpasta nova com data e hora. Nada que já existe lá é sobrescrito.");
         if (!Dialogs.Confirm(this, Loc.T("Recuperar arquivos"), text, Loc.T("Começar"))) return;
 
-        string outRoot = Path.Combine(dest, "Recuperados_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+        // O fim aleatório impede que outro programa deixe pronta, com o mesmo nome, uma pasta que leva a outro lugar
+        string outRoot = Path.Combine(dest, $"Recuperados_{DateTime.Now:yyyyMMdd_HHmmss}_{Guid.NewGuid().ToString("N")[..6]}");
         try
         {
+            if (Path.Exists(outRoot)) throw new IOException(outRoot);
             Directory.CreateDirectory(outRoot);
             // De novo, agora com a pasta criada: se ela é uma junção para a origem, o caminho verdadeiro entrega
             if (NtfsRecoveryRules.CheckDestination(src.Letter, outRoot, RealPath.Of(outRoot)) is { } bad2)

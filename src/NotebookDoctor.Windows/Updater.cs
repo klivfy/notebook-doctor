@@ -33,7 +33,7 @@ public sealed class VerifiedInstaller : IDisposable
     public void Launch()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        Process.Start(new ProcessStartInfo(FilePath) { UseShellExecute = true });
+        using var _ = UserShell.Tool(FilePath); // conferido e travado; elevado, vai direto ao arquivo, sem passar pelas associações da pessoa
     }
 
     public void Dispose()

@@ -18,6 +18,8 @@ public sealed class BackupItem
     public string Archive { get; set; } = "";
     /// <summary>Zip do item (arquivos e pastas), um por item; vazio nos backups antigos, que guardavam tudo em files.zip.</summary>
     public string Zip { get; set; } = "";
+    /// <summary>SHA-256 do arquivo da sessão que guarda este item (.zip, .reg ou .xml); vazio nos backups antigos e nos itens sem arquivo.</summary>
+    public string Sha256 { get; set; } = "";
     public long Bytes { get; set; }
 }
 

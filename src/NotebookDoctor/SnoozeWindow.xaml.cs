@@ -190,6 +190,7 @@ public partial class SnoozeWindow : Window
         if (_busy) return;
         if (Current is not { Record: { } record }) { Msg.Text = Loc.T("Selecione um programa em soneca."); return; }
         if (_main.Simulate(Loc.T("Acordar programa"), Loc.F("Acordaria {0}.", record.Name))) return;
+        if (Host.Snooze.NeedsReview(record) && !Dialogs.ConfirmSnoozeParts(this, record)) return;
         _busy = true;
         try
         {

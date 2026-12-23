@@ -49,6 +49,28 @@ public static class SettingsTransfer
         return result.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
 
+    /// <summary>
+    /// O que a importação liga ou desliga e que depois age sozinho ou tira uma proteção: a confirmação lista cada um, com o texto da própria
+    /// opção, em vez de só dizer que as preferências mudam.
+    /// </summary>
+    public static List<string> Sensitive(string currentJson, string mergedJson)
+    {
+        var before = JsonNode.Parse(currentJson) as JsonObject ?? new JsonObject();
+        var after = JsonNode.Parse(mergedJson) as JsonObject ?? new JsonObject();
+        bool On(JsonObject o, string key) => o[key] is JsonValue v && v.TryGetValue(out bool b) && b;
+        var result = new List<string>();
+        void Turned(string key, bool to, string text) { if (On(after, key) == to && On(before, key) != to) result.Add(text); }
+        Turned("WeeklyCleanup", true, Loc.T("Liga: Limpeza automática de temporários, com o PC parado"));
+        Turned("ScheduleBrowser", true, Loc.T("Liga: a limpeza automática inclui os dados dos navegadores"));
+        Turned("BrowserCleanOnClose", true, Loc.T("Liga: Limpar os dados do navegador quando ele fechar"));
+        Turned("RestorePointBeforeChanges", false, Loc.T("Desliga: Criar ponto de restauração antes de mudar o sistema"));
+        Turned("SimulationMode", false, Loc.T("Desliga: Modo simulação"));
+        bool usesBrowser = On(after, "BrowserCleanOnClose") || (On(after, "WeeklyCleanup") && On(after, "ScheduleBrowser"));
+        if (usesBrowser && !JsonNode.DeepEquals(before["BrowserKinds"], after["BrowserKinds"])) result.Add(Loc.T("Muda: quais dados do navegador a limpeza automática apaga"));
+        if (usesBrowser && !JsonNode.DeepEquals(before["BrowserKeepSites"], after["BrowserKeepSites"])) result.Add(Loc.T("Muda: os sites que a limpeza do navegador mantém"));
+        return result;
+    }
+
     /// <summary>Aplica as preferências importadas por cima das atuais. Lança FormatException se o arquivo não for de configurações do app.</summary>
     public static string Merge(string currentJson, string importedJson)
     {

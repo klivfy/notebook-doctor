@@ -37,7 +37,9 @@ public static class ActionLog
         {
             var list = Load();
             // M13: textos fixos chegam em português e saem no idioma do app; os montados (Loc.F) já chegam prontos
-            list.Add(new ActionEntry { Title = Loc.T(title), Detail = Loc.T(detail), UndoKind = undoKind, UndoArg1 = arg1, UndoArg2 = arg2 });
+            var entry = new ActionEntry { Title = Loc.T(title), Detail = Loc.T(detail), UndoKind = undoKind, UndoArg1 = arg1, UndoArg2 = arg2 };
+            if (undoKind.Length > 0) AdminSeal.PutAction(entry);
+            list.Add(entry);
             Save(list);
         }
     }

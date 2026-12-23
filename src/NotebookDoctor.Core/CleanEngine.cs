@@ -109,12 +109,24 @@ public static class CleanSafety
                 return !recurse && patterns.All(n => WindowsRootFiles.Contains(n, StringComparer.OrdinalIgnoreCase));
             return WindowsAllowed.Any(a => Paths.IsUnder(d, Paths.Join(p.Windows, a)));
         }
-        if (p.UserContent.Any(c => Paths.IsUnder(d, c))) return false;
+        if (p.UserContent.Any(c => Paths.IsUnder(d, c)) || IsOtherProfile(d, p)) return false;
         bool knownFolder = p.Roots.Any(r => Paths.Same(d, r) || Paths.IsUnder(r, d));
         if (!knownFolder) return true;
         if (Paths.Same(d, Paths.Join(p.Local, "Temp"))) return !removeSelf;
         // Pasta conhecida (ou que contém uma): só arquivos soltos de nome específico, nunca "tudo" nem subpastas
         return !recurse && !removeSelf && !patterns.Any(IsEverything);
+    }
+
+    /// <summary>Pasta de outra conta do computador: como administrador o app a alcança, mas ela não é de quem pediu a limpeza.</summary>
+    private static bool IsOtherProfile(string dir, KnownPlaces p)
+    {
+        int cut = p.UserProfile.TrimEnd('\\').LastIndexOf('\\');
+        if (cut <= 2) return false; // perfil na raiz da unidade: não há uma pasta só de perfis
+        string users = p.UserProfile[..cut];
+        if (!Paths.IsUnder(dir, users) || Paths.Same(dir, users) || Paths.IsUnder(dir, p.UserProfile) || Paths.IsUnder(dir, Paths.Join(users, "Public"))) return false;
+        // O Windows escreve o %TEMP% com o nome curto do perfil (JOAOSI~1) quando o nome tem espaço ou acento: só essa pasta passa assim
+        string profile = dir[(users.Length + 1)..].Split('\\')[0];
+        return !(profile.Contains('~') && Paths.IsUnder(dir, Paths.Join(Paths.Join(users, profile), @"AppData\Local\Temp")));
     }
 
     public static bool RegKeyAllowed(string key)

@@ -50,8 +50,9 @@ public sealed class BackupStore(string root)
 
     public void Delete(string id)
     {
-        if (DirOf(id) is { } dir && Directory.Exists(dir) && SafeDelete.Root(dir) is not null)
-            Directory.Delete(dir, recursive: true);
+        if (DirOf(id) is not { } dir || !Directory.Exists(dir) || SafeDelete.Root(dir) is null) return;
+        Directory.Delete(dir, recursive: true);
+        AdminSeal.Remove(AdminSeal.Folders, dir);
     }
 
     /// <summary>Apaga as sessões vencidas (30 dias ou acima de 2 GB no total). Devolve quantas saíram.</summary>
@@ -61,6 +62,7 @@ public sealed class BackupStore(string root)
         var expired = BackupRules.Expired(list.Select(m => (m.Id, m.Created, m.Bytes)).ToList(), now, BackupRules.MaxAge, BackupRules.MaxBytes);
         foreach (var id in expired)
             try { Delete(id); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        AdminSeal.SweepFolders();
         return expired.Count;
     }
 
@@ -77,11 +79,32 @@ public sealed class BackupStore(string root)
             review.Lock(Directory.GetFiles(dir));
             if (Read(dir) is not { } m) return review;
             foreach (var item in m.Items) Describe(dir, item, review.Lines);
+            review.Seal = SealOf(dir, m);
             review.Complete = true;
         }
         // Qualquer coisa que não deu para ler fica como incompleta: quem mostra a lista não deixa restaurar
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { }
         return review;
+    }
+
+    /// <summary>O manifesto confere com o selo, e cada arquivo da sessão confere com o manifesto?</summary>
+    private static SealState SealOf(string dir, BackupManifest m)
+    {
+        var state = AdminSeal.Check(AdminSeal.Folders, dir, SealRules.OfBackup(m));
+        if (state != SealState.Valid) return state;
+        foreach (var item in m.Items)
+        {
+            string? file = item.Kind switch
+            {
+                BackupKind.File or BackupKind.Folder => ZipName(item),
+                BackupKind.RegistryKey or BackupKind.Service or BackupKind.Task => item.Archive,
+                _ => null,
+            };
+            if (file is null) continue;
+            using var fs = new FileStream(Path.Combine(dir, file), FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (!AdminSeal.Sha256(fs).Equals(item.Sha256, StringComparison.OrdinalIgnoreCase)) return SealState.Broken;
+        }
+        return SealState.Valid;
     }
 
     private static void Describe(string dir, BackupItem item, List<string> lines)
@@ -230,6 +253,17 @@ public sealed class BackupStore(string root)
     }
 
     internal static void Save(string dir, BackupManifest m) => File.WriteAllText(Path.Combine(dir, "manifest.json"), JsonSerializer.Serialize(m, Json));
+
+    /// <summary>Grava o manifesto e, como administrador, o selo dele. Os dois selos valem durante a troca: uma queda no meio não invalida o backup.</summary>
+    /// <param name="before">Resumo do manifesto que está no disco; null na primeira gravação.</param>
+    internal static string SaveSealed(string dir, BackupManifest m, string? before)
+    {
+        string digest = SealRules.OfBackup(m);
+        if (digest != before) AdminSeal.Put(AdminSeal.Folders, dir, before is null ? [digest] : [digest, before]);
+        Save(dir, m);
+        if (digest != before && before is not null) AdminSeal.Put(AdminSeal.Folders, dir, digest);
+        return digest;
+    }
 }
 
 /// <summary>O que uma restauração vai gravar, com os arquivos do backup travados contra escrita enquanto a pessoa confere.</summary>
@@ -240,6 +274,10 @@ public sealed class RestoreReview : IDisposable
     public List<string> Lines { get; } = [];
     /// <summary>Tudo foi lido. Falso: a lista pode esconder alguma coisa, e a restauração não deve seguir.</summary>
     public bool Complete { get; internal set; }
+    /// <summary>Quebrado: o backup mudou depois que o app guardou, e a restauração como administrador não deve seguir.</summary>
+    public SealState Seal { get; internal set; }
+    /// <summary>Dá para restaurar como administrador, se a pessoa reconhecer o que a lista mostra.</summary>
+    public bool CanRestore => Complete && Seal != SealState.Broken;
 
     internal void Lock(IEnumerable<string> files)
     {
@@ -262,6 +300,7 @@ public sealed class BackupSession : IDisposable
     private static readonly EnumerationOptions Recursive = new() { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint };
     private readonly string _dir;
     private int _n;
+    private string? _sealed;
 
     public BackupManifest Manifest { get; }
     public string Id => Manifest.Id;
@@ -271,44 +310,46 @@ public sealed class BackupSession : IDisposable
         _dir = dir;
         Manifest = manifest;
         Directory.CreateDirectory(dir);
-        BackupStore.Save(_dir, Manifest);
+        Save();
     }
 
     /// <summary>
     /// Grava um zip completo para um item: fecha o arquivo e força a gravação no disco antes de voltar. Se algo falhar
     /// no meio (um arquivo em uso), o zip parcial sai e a exceção segue, para quem chamou não apagar nada.
     /// </summary>
-    private string WriteZip(Action<ZipArchive> fill)
+    private (string Name, string Sha256) WriteZip(Action<ZipArchive> fill)
     {
         string name = $"{++_n:000}.zip";
         string path = Path.Combine(_dir, name);
+        string sha;
         try
         {
             using var fs = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
             using (var zip = new ZipArchive(fs, ZipArchiveMode.Create, leaveOpen: true)) fill(zip);
             fs.Flush(flushToDisk: true);
+            sha = AdminSeal.Sha256(fs); // com o arquivo ainda fechado para os outros programas
         }
         catch (Exception)
         {
             if (File.Exists(path)) { try { SafeDelete.FileAtExactPath(path); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             throw;
         }
-        return name;
+        return (name, sha);
     }
 
     public void AddFile(string path)
     {
         string entry = BackupRules.EntryName(path);
-        string zip = WriteZip(z => z.CreateEntryFromFile(path, entry, CompressionLevel.Fastest));
-        Manifest.Items.Add(new BackupItem { Kind = BackupKind.File, OriginalPath = path, Archive = entry, Zip = zip, Bytes = new FileInfo(path).Length });
-        BackupStore.Save(_dir, Manifest);
+        var (zip, sha) = WriteZip(z => z.CreateEntryFromFile(path, entry, CompressionLevel.Fastest));
+        Manifest.Items.Add(new BackupItem { Kind = BackupKind.File, OriginalPath = path, Archive = entry, Zip = zip, Sha256 = sha, Bytes = new FileInfo(path).Length });
+        Save();
     }
 
     /// <summary>A pasta inteira vai para o zip; um arquivo que não dá para ler (em uso) cancela, e nada da pasta é apagado.</summary>
     public void AddFolder(string dir)
     {
         long total = 0;
-        string zip = WriteZip(z =>
+        var (zip, sha) = WriteZip(z =>
         {
             foreach (var f in Directory.EnumerateFiles(dir, "*", Recursive))
             {
@@ -318,14 +359,14 @@ public sealed class BackupSession : IDisposable
             foreach (var d in Directory.EnumerateDirectories(dir, "*", Recursive))
                 if (!Directory.EnumerateFileSystemEntries(d).Any()) z.CreateEntry(BackupRules.EntryName(d) + "/");
         });
-        Manifest.Items.Add(new BackupItem { Kind = BackupKind.Folder, OriginalPath = dir, Archive = BackupRules.EntryName(dir), Zip = zip, Bytes = total });
-        BackupStore.Save(_dir, Manifest);
+        Manifest.Items.Add(new BackupItem { Kind = BackupKind.Folder, OriginalPath = dir, Archive = BackupRules.EntryName(dir), Zip = zip, Sha256 = sha, Bytes = total });
+        Save();
     }
 
     public void AddRecycled(string path, long bytes)
     {
         Manifest.Items.Add(new BackupItem { Kind = BackupKind.Recycled, OriginalPath = path, Bytes = 0 });
-        BackupStore.Save(_dir, Manifest);
+        Save();
     }
 
     public void AddKey(string key, BackupKind kind = BackupKind.RegistryKey)
@@ -333,8 +374,10 @@ public sealed class BackupSession : IDisposable
         string file = $"{++_n:000}.reg";
         if (BackupStore.Run("reg.exe", "export", key, Path.Combine(_dir, file), "/y") != 0)
             throw new IOException(Loc.F("Não foi possível guardar a chave {0} antes de apagar.", key));
-        Manifest.Items.Add(new BackupItem { Kind = kind, OriginalPath = key, Archive = file });
-        BackupStore.Save(_dir, Manifest);
+        string sha;
+        using (var fs = new FileStream(Path.Combine(_dir, file), FileMode.Open, FileAccess.Read, FileShare.Read)) sha = AdminSeal.Sha256(fs);
+        Manifest.Items.Add(new BackupItem { Kind = kind, OriginalPath = key, Archive = file, Sha256 = sha });
+        Save();
     }
 
     public void AddValue(string key, string name, RegistryValueKind kind, object data)
@@ -343,18 +386,22 @@ public sealed class BackupSession : IDisposable
         {
             Kind = BackupKind.RegistryValue, OriginalPath = key, ValueName = name, ValueKind = kind.ToString(), ValueData = RegistryData.Encode(kind, data),
         });
-        BackupStore.Save(_dir, Manifest);
+        Save();
     }
 
     public void AddTask(string path, string xml)
     {
         string file = $"{++_n:000}.xml";
-        File.WriteAllText(Path.Combine(_dir, file), xml, Encoding.Unicode); // o XML do Agendador declara UTF-16
-        Manifest.Items.Add(new BackupItem { Kind = BackupKind.Task, OriginalPath = path, Archive = file });
-        BackupStore.Save(_dir, Manifest);
+        byte[] content = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(xml)]; // o XML do Agendador declara UTF-16
+        File.WriteAllBytes(Path.Combine(_dir, file), content);
+        Manifest.Items.Add(new BackupItem { Kind = BackupKind.Task, OriginalPath = path, Archive = file, Sha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content)) });
+        Save();
     }
 
-    public void Dispose() => BackupStore.Save(_dir, Manifest);
+    /// <summary>Grava o manifesto; como administrador, com o selo que diz depois se alguém mexeu no backup.</summary>
+    private void Save() => _sealed = BackupStore.SaveSealed(_dir, Manifest, _sealed);
+
+    public void Dispose() => Save();
 }
 
 /// <summary>Valores do registro em texto, para o manifesto: números em decimal, binário em base64, várias linhas separadas por \0.</summary>

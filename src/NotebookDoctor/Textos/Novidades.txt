@@ -1,4 +1,5 @@
 Preparação para a Microsoft Store, transparência e suporte (novo)
+• Segurança: como administrador, o app avisa quando um backup, uma soneca ou uma cópia de driver mudou depois de guardada; links, navegadores e desinstaladores só da sua conta abrem sem o poder de administrador; a limpeza não entra na pasta de outra conta; e importar preferências lista o que passa a agir sozinho.
 • Segurança: como administrador, restaurar um backup, desfazer uma ação ou desinstalar um programa mostra os valores e comandos reais antes; a verificação do Microsoft Defender volta a abrir; importar preferências recusa arquivos malformados; e o pacote de suporte esconde também nomes com acento.
 • Sobre, privacidade e termos trazem o CNPJ e o endereço da Klivfy.
 • Segurança: o app passa a usar o .NET 10; restaurar um backup como administrador mostra antes tudo o que será gravado; importar preferências não traz programas para abrir no login; e a atualização confere a versão do instalador.

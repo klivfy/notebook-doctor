@@ -17,6 +17,12 @@ public interface IDriverProvider
     int Priority { get; }
 
     /// <summary>
+    /// Domínios de onde o fabricante distribui os drivers. A resposta dele não é confiável por si só: um endereço fora destes domínios,
+    /// ou sem HTTPS, não chega à pessoa. Sem domínio declarado, nenhum driver passa.
+    /// </summary>
+    IReadOnlyList<string> DownloadDomains => [];
+
+    /// <summary>
     /// Busca drivers para um modelo específico.
     /// </summary>
     /// <param name="modelName">Nome ou número do modelo (ex: "Aspire 5 A515-57", "ROG Strix G16")</param>
@@ -101,6 +107,10 @@ public class DriverManager
             .ToList();
     }
 
+    public static bool IsFrom(string? url, IReadOnlyList<string> domains) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.UserInfo.Length == 0
+        && domains.Any(d => u.Host.Equals(d, StringComparison.OrdinalIgnoreCase) || u.Host.EndsWith("." + d, StringComparison.OrdinalIgnoreCase));
+
     private static async Task<IEnumerable<OemDriver>> FetchSafelyAsync(
         IDriverProvider provider,
         string modelName,
@@ -108,7 +118,8 @@ public class DriverManager
     {
         try
         {
-            return await provider.GetDriversAsync(modelName, cancellationToken);
+            var drivers = await provider.GetDriversAsync(modelName, cancellationToken);
+            return drivers.Where(d => IsFrom(d.DownloadUrl, provider.DownloadDomains)).ToList();
         }
         catch (Exception ex)
         {

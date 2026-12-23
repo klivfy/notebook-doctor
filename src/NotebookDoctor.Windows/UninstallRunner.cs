@@ -16,12 +16,13 @@ public static class UninstallRunner
     private static readonly TimeSpan Settle = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan Limit = TimeSpan.FromHours(2);
 
+    /// <param name="asUser">A entrada é da pessoa e o app está elevado: roda com o acesso dela, e só com o do app se o desinstalador exigir administrador.</param>
     /// <param name="userSaysDone">A pessoa clicou em "O desinstalador terminou": para de esperar.</param>
     /// <exception cref="System.ComponentModel.Win32Exception">1223 quando a pessoa cancela o UAC.</exception>
-    public static async Task<UninstallRun> RunAsync(UninstallCommand cmd, Func<bool> userSaysDone, CancellationToken ct)
+    public static async Task<UninstallRun> RunAsync(UninstallCommand cmd, bool asUser, Func<bool> userSaysDone, CancellationToken ct)
     {
         string exe = Path.IsPathRooted(cmd.File) ? cmd.File : SystemExe.System32(cmd.File);
-        using var root = Process.Start(new ProcessStartInfo(exe, cmd.Arguments) { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory });
+        using var root = Open(exe, cmd.Arguments, asUser);
         if (root is null) return new UninstallRun(WaitState.Done, null); // o Shell entregou a outro processo já aberto
         var tracked = new HashSet<int> { root.Id };
         var watch = new UninstallWatch(DateTime.Now, Settle, Limit);
@@ -33,6 +34,16 @@ public static class UninstallRunner
             var state = watch.Observe(DateTime.Now, alive);
             if (state is WaitState.Done or WaitState.TimedOut) return new UninstallRun(state, ExitCode(root));
         }
+    }
+
+    private static Process? Open(string exe, string arguments, bool asUser)
+    {
+        if (asUser)
+        {
+            try { return UserShell.Start(exe, arguments, Environment.SystemDirectory); }
+            catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == UserShell.ElevationRequired) { } // a pessoa já viu o comando na confirmação
+        }
+        return Process.Start(new ProcessStartInfo(exe, arguments) { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory });
     }
 
     private static int? ExitCode(Process p)

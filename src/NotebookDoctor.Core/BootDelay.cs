@@ -28,7 +28,7 @@ public static class BootDelays
         var list = new List<BootDelay>();
         IEnumerable<System.Text.Json.JsonElement> items = e.ValueKind == System.Text.Json.JsonValueKind.Array ? e.EnumerateArray()
             : e.ValueKind == System.Text.Json.JsonValueKind.Object ? [e] : [];
-        foreach (var i in items)
+        foreach (var i in items.Where(i => i.ValueKind == System.Text.Json.JsonValueKind.Object))
         {
             string S(string n) => i.TryGetProperty(n, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString()?.Trim() ?? "" : "";
             int ms = i.TryGetProperty("ms", out var m) && m.ValueKind == System.Text.Json.JsonValueKind.Number && m.TryGetInt32(out int x) ? x : 0;

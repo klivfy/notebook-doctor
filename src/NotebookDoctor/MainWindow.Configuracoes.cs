@@ -600,7 +600,10 @@ public partial class MainWindow
             BackupMsg.Text = Loc.F("Não foi possível importar: {0}", ex.Message);
             return;
         }
-        if (!Dialogs.Confirm(this, "Importar preferências?", "As preferências deste computador serão substituídas pelas do arquivo. Histórico e registro de ações não mudam.", "Importar")) return;
+        string message = Loc.T("As preferências deste computador serão substituídas pelas do arquivo. Histórico e registro de ações não mudam.");
+        if (SettingsTransfer.Sensitive(CurrentSettingsJson(), merged) is { Count: > 0 } sensitive)
+            message += "\n\n" + Loc.T("Repare no que este arquivo muda:") + "\n• " + string.Join("\n• ", sensitive);
+        if (!Dialogs.Confirm(this, "Importar preferências?", message, "Importar")) return;
         ApplySettingsJson(merged, Loc.T("Preferências importadas"), dlg.FileName);
     }
 
