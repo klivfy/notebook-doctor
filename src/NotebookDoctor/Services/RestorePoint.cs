@@ -25,9 +25,9 @@ public static class RestorePoint
         {
             try
             {
-                string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-                using var p = Process.Start(new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {enc}")
-                { CreateNoWindow = true, UseShellExecute = false, RedirectStandardError = true });
+                var psi = SystemExe.PowerShellScript(script);
+                psi.RedirectStandardError = true;
+                using var p = Process.Start(psi);
                 if (p is null) return "não criado";
                 if (!p.WaitForExit(90000)) { try { p.Kill(); } catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { } return "não criado (demorou demais)"; }
                 if (p.ExitCode != 0) return ProtectionOff;

@@ -137,7 +137,7 @@ public static class LeftoverRules
     public static bool IsProtectedPath(string path, KnownPlaces places, bool shortcutFile = false)
     {
         string p = Paths.Clean(path);
-        if (p.Length <= 3) return true;
+        if (p.Length <= 3 || !Paths.IsCanonicalLocal(p)) return true;
         if (Paths.IsUnder(p, places.Windows)) return true;
         foreach (var root in places.Roots)
             if (Paths.Same(p, root) || Paths.IsUnder(root, p)) return true;

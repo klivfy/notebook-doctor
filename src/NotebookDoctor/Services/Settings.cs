@@ -235,6 +235,7 @@ public sealed class AppSettings
         // não conhece e perderia ao gravar
         if (s.SchemaVersion > CurrentSchema) AtomicFile.KeepCopy(AppPaths.Settings, $"v{s.SchemaVersion}");
         s.SchemaVersion = CurrentSchema;
+        s.TempDays = Math.Clamp(s.TempDays, 1, 365); // zero ou negativo, vindo de um arquivo, apagaria até os temporários em uso
         // Leva 10.3: quem tinha ligado "CPU no ícone" (B01) continua vendo a CPU
         if (s.TrayCpu && s.TrayIcon == TrayIconShows.Logo) s.TrayIcon = TrayIconShows.Cpu;
         s.TrayCpu = false;

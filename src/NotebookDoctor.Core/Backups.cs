@@ -99,19 +99,37 @@ public static class BackupRules
         return expired;
     }
 
-    /// <summary>As chaves que um arquivo .reg muda; "[-chave]" (apagar) aparece com o sinal, como está no arquivo.</summary>
-    public static IEnumerable<string> RegFileKeys(IEnumerable<string> lines) =>
-        lines.Select(l => l.Trim()).Where(l => l.Length > 2 && l[0] == '[' && l[^1] == ']').Select(l => l[1..^1]);
+    /// <summary>
+    /// Tudo o que um arquivo .reg traz (chaves, valores e exclusões), linha por linha. Sem interpretar: o que o app não
+    /// reconhece também aparece, porque o reg.exe pode aceitar o que uma leitura daqui descartaria.
+    /// </summary>
+    public static IEnumerable<string> RegFileLines(IEnumerable<string> lines) =>
+        lines.Select(OneLine).Where(l => l.Length > 0 && l != "Windows Registry Editor Version 5.00");
 
-    /// <summary>Os programas que o XML de uma tarefa agendada roda, com os argumentos.</summary>
-    public static IEnumerable<string> TaskCommands(string xml)
+    /// <summary>O que o XML de uma tarefa agendada roda e com que conta: um elemento por linha. Null se o XML não dá para ler.</summary>
+    public static List<string>? TaskSummary(string xml)
     {
         System.Xml.Linq.XDocument doc;
         try { doc = System.Xml.Linq.XDocument.Parse(xml); }
-        catch (System.Xml.XmlException) { return []; }
-        return doc.Descendants().Where(e => e.Name.LocalName == "Exec")
-            .Select(e => string.Join(' ', e.Elements().Where(x => x.Name.LocalName is "Command" or "Arguments").Select(x => x.Value.Trim())))
+        catch (System.Xml.XmlException) { return null; }
+        return doc.Descendants().Where(e => e.Name.LocalName is "Principal" or "Exec" or "ComHandler" or "SendEmail" or "ShowMessage")
+            .Select(e => OneLine($"{e.Name.LocalName}: {string.Join(' ', e.Elements().Select(x => x.Value.Trim()))}"))
             .ToList();
+    }
+
+    /// <summary>
+    /// Um texto de fora numa linha só, para conferir numa lista: espaços seguidos viram um (não empurram o resto para fora da
+    /// tela) e caracteres de controle ou invisíveis, como os que invertem a direção do texto, viram "\uFFFD".
+    /// </summary>
+    public static string OneLine(string text)
+    {
+        var sb = new StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            if (char.IsWhiteSpace(c)) { if (sb.Length > 0 && sb[^1] != ' ') sb.Append(' '); }
+            else sb.Append(char.IsControl(c) || CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.Format ? '\uFFFD' : c);
+        }
+        return sb.ToString().TrimEnd();
     }
 
     public static string Describe(BackupManifest m) =>

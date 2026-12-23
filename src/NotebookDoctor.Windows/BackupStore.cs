@@ -36,7 +36,11 @@ public sealed class BackupStore(string root)
 
     private static BackupManifest? Read(string dir)
     {
-        try { return JsonSerializer.Deserialize<BackupManifest>(File.ReadAllText(Path.Combine(dir, "manifest.json"))); }
+        try
+        {
+            var m = JsonSerializer.Deserialize<BackupManifest>(File.ReadAllText(Path.Combine(dir, "manifest.json")));
+            return m?.Items is { } items && items.TrueForAll(i => i is { OriginalPath: not null, Archive: not null, Zip: not null }) ? m : null;
+        }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return null; }
     }
 
@@ -61,41 +65,59 @@ public sealed class BackupStore(string root)
     }
 
     /// <summary>
-    /// O que restaurar esta sessão grava, lido do manifesto e dos próprios arquivos .reg e .xml. A pasta dos backups é do
-    /// usuário, então quem restaura como administrador confere esta lista antes.
+    /// O que restaurar esta sessão grava, para conferir antes de restaurar como administrador. A pasta dos backups é do usuário:
+    /// os arquivos ficam travados contra escrita até o <see cref="RestoreReview.Dispose"/>, então o que foi mostrado é o que será gravado.
     /// </summary>
-    public List<string> Targets(string id)
+    public RestoreReview Review(string id)
     {
-        if (DirOf(id) is not { } dir || Read(dir) is not { } m) return [];
-        var list = new List<string>();
-        foreach (var item in m.Items)
+        var review = new RestoreReview();
+        try
         {
-            try
-            {
-                switch (item.Kind)
-                {
-                    case BackupKind.File or BackupKind.Folder:
-                        list.Add(item.OriginalPath);
-                        break;
-                    case BackupKind.RegistryValue:
-                        list.Add($"{item.OriginalPath} → {item.ValueName} = {item.ValueData}");
-                        break;
-                    case BackupKind.RegistryKey or BackupKind.Service:
-                        list.AddRange(BackupRules.RegFileKeys(File.ReadLines(Archive(dir, item))));
-                        break;
-                    case BackupKind.Task:
-                        list.Add(item.OriginalPath);
-                        list.AddRange(BackupRules.TaskCommands(File.ReadAllText(Archive(dir, item))).Select(c => "    " + c));
-                        break;
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { list.Add(item.OriginalPath); }
+            if (DirOf(id) is not { } dir || SafeDelete.Root(dir) is null) return review;
+            review.Lock(Directory.GetFiles(dir));
+            if (Read(dir) is not { } m) return review;
+            foreach (var item in m.Items) Describe(dir, item, review.Lines);
+            review.Complete = true;
         }
-        return list.Distinct().ToList();
+        // Qualquer coisa que não deu para ler fica como incompleta: quem mostra a lista não deixa restaurar
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { }
+        return review;
     }
 
+    private static void Describe(string dir, BackupItem item, List<string> lines)
+    {
+        string path = BackupRules.OneLine(item.OriginalPath);
+        switch (item.Kind)
+        {
+            case BackupKind.File:
+                lines.Add(path);
+                break;
+            case BackupKind.Folder:
+                lines.Add(path);
+                using (var zip = ZipFile.OpenRead(Path.Combine(dir, ZipName(item))))
+                    lines.AddRange(FolderEntries(zip, item).Select(e => "    " + BackupRules.OneLine(BackupRules.FolderTarget(e.FullName, item.OriginalPath) ?? e.FullName)));
+                break;
+            case BackupKind.RegistryValue:
+                lines.Add(BackupRules.OneLine($"{item.OriginalPath} → {item.ValueName} ({item.ValueKind}) = {item.ValueData}"));
+                break;
+            case BackupKind.RegistryKey or BackupKind.Service:
+                lines.AddRange(BackupRules.RegFileLines(File.ReadLines(Archive(dir, item))));
+                break;
+            case BackupKind.Task:
+                lines.Add(path);
+                lines.AddRange((BackupRules.TaskSummary(File.ReadAllText(Archive(dir, item))) ?? throw new InvalidDataException("tarefa ilegível")).Select(l => "    " + l));
+                break;
+        }
+    }
+
+    private static string ZipName(BackupItem item) => Path.GetFileName(item.Zip.Length > 0 ? item.Zip : "files.zip");
+
+    private static IEnumerable<ZipArchiveEntry> FolderEntries(ZipArchive zip, BackupItem item) =>
+        zip.Entries.Where(e => e.FullName.StartsWith(item.Archive + "/", StringComparison.Ordinal));
+
     /// <summary>Devolve tudo ao lugar. Pode ser repetido: o que já voltou é sobrescrito com o mesmo conteúdo.</summary>
-    public string Restore(string id)
+    /// <param name="review">A conferência feita antes, quando houve: segura os arquivos até o fim da leitura.</param>
+    public string Restore(string id, RestoreReview? review = null)
     {
         if (DirOf(id) is not { } dir || Read(dir) is not { } m)
             return Loc.T("Backup não encontrado: ele pode ter passado de 30 dias e sido apagado.");
@@ -103,10 +125,10 @@ public sealed class BackupStore(string root)
         var zips = new Dictionary<string, ZipArchive?>(StringComparer.OrdinalIgnoreCase);
         ZipArchive Zip(BackupItem item)
         {
-            string name = item.Zip.Length > 0 ? item.Zip : "files.zip";
+            string name = ZipName(item);
             if (!zips.TryGetValue(name, out var z))
             {
-                string path = Path.Combine(dir, Path.GetFileName(name));
+                string path = Path.Combine(dir, name);
                 try { z = File.Exists(path) ? ZipFile.OpenRead(path) : null; }
                 catch (InvalidDataException) { z = null; }
                 zips[name] = z;
@@ -140,7 +162,7 @@ public sealed class BackupStore(string root)
                         var folderZip = Zip(item);
                         Directory.CreateDirectory(item.OriginalPath);
                         if (SafeDelete.Root(item.OriginalPath) is null) throw new IOException("pasta de destino passa por junção");
-                        foreach (var entry in folderZip.Entries.Where(e => e.FullName.StartsWith(item.Archive + "/", StringComparison.Ordinal)))
+                        foreach (var entry in FolderEntries(folderZip, item))
                         {
                             // S3: entrada com ".." ou de outra pasta não escreve fora do lugar desta
                             string target = BackupRules.FolderTarget(entry.FullName, item.OriginalPath) ?? throw new IOException("entrada fora da pasta");
@@ -160,6 +182,7 @@ public sealed class BackupStore(string root)
             }
         }
         foreach (var z in zips.Values) z?.Dispose();
+        review?.Dispose(); // tudo já foi lido: solta o manifesto para gravar o resultado
         m.Restored = failed == 0;
         Save(dir, m);
 
@@ -207,6 +230,27 @@ public sealed class BackupStore(string root)
     }
 
     internal static void Save(string dir, BackupManifest m) => File.WriteAllText(Path.Combine(dir, "manifest.json"), JsonSerializer.Serialize(m, Json));
+}
+
+/// <summary>O que uma restauração vai gravar, com os arquivos do backup travados contra escrita enquanto a pessoa confere.</summary>
+public sealed class RestoreReview : IDisposable
+{
+    private readonly List<FileStream> _locks = [];
+
+    public List<string> Lines { get; } = [];
+    /// <summary>Tudo foi lido. Falso: a lista pode esconder alguma coisa, e a restauração não deve seguir.</summary>
+    public bool Complete { get; internal set; }
+
+    internal void Lock(IEnumerable<string> files)
+    {
+        foreach (var f in files) _locks.Add(new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.Read));
+    }
+
+    public void Dispose()
+    {
+        foreach (var l in _locks) l.Dispose();
+        _locks.Clear();
+    }
 }
 
 /// <summary>

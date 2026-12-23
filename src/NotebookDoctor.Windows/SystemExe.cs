@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace NotebookDoctor.Services;
 
@@ -59,8 +60,10 @@ public static class SystemExe
         {
             try
             {
-                string? alias = Directory.EnumerateFileSystemEntries(windowsApps, fileName).FirstOrDefault();
-                if (alias is not null) return alias;
+                // O alias da Store é sempre um ponto de nova análise; um executável comum ali não veio dela
+                var alias = new DirectoryInfo(windowsApps).EnumerateFileSystemInfos(fileName)
+                    .FirstOrDefault(f => f.Attributes.HasFlag(FileAttributes.ReparsePoint));
+                if (alias is not null) return alias.FullName;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
@@ -79,6 +82,23 @@ public static class SystemExe
             string v1 = System32(@"WindowsPowerShell\v1.0\powershell.exe");
             return File.Exists(v1) ? v1 : System32("powershell.exe");
         }
+    }
+
+    /// <summary>
+    /// O Windows PowerShell pronto para rodar um script, sem janela. Os módulos vêm só da pasta do sistema: a variável
+    /// PSModulePath comum inclui a pasta Documentos da pessoa, e o app pode estar como administrador. Ela é definida
+    /// também na primeira linha do script, porque o PowerShell pode refazer a lista ao abrir.
+    /// </summary>
+    public static ProcessStartInfo PowerShellScript(string script)
+    {
+        string modules = System32(@"WindowsPowerShell\v1.0\Modules");
+        string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes($"$env:PSModulePath={DefenderRules.Quote(modules)}\n{script}"));
+        var psi = new ProcessStartInfo(PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}")
+        {
+            CreateNoWindow = true, UseShellExecute = false,
+        };
+        psi.Environment["PSModulePath"] = modules;
+        return psi;
     }
 
     /// <summary>Abre o Explorador de Arquivos selecionando o caminho informado, sem passar por shell nem pelo PATH.</summary>

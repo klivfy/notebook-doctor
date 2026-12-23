@@ -18,9 +18,19 @@ public partial class MainWindow
         if (AppInfo.IsAdmin && entry.UndoKind is "leftovers" or "ctxmenu")
         {
             string root = entry.UndoKind == "leftovers" ? AppPaths.Backups : ContextMenuEditor.BackupRoot(AppPaths.Dir);
-            if (!Dialogs.ConfirmAdminRestore(this, new BackupStore(root), entry.UndoArg1)) return;
+            using var review = Dialogs.ConfirmAdminRestore(this, new BackupStore(root), entry.UndoArg1);
+            if (review is null) return;
+            ActionsMsg.Text = ActionLog.Undo(entry, review);
         }
-        ActionsMsg.Text = ActionLog.Undo(entry);
+        else
+        {
+            // O registro de ações é um arquivo do usuário: como administrador, a pessoa vê os valores que vão para o Windows, não só o título
+            if (AppInfo.IsAdmin && entry.UndoKind is "service" or "task" or "tweak" or "dns" or "driver" or "wake"
+                && !Dialogs.Confirm(this, Loc.T("Desfazer como administrador?"),
+                    Loc.F("Confira o que será mudado no Windows. Se não reconhecer, cancele.\n\nTipo: {0}\nItem: {1}\nValor: {2}",
+                        entry.UndoKind, BackupRules.OneLine(entry.UndoArg1), BackupRules.OneLine(entry.UndoArg2)), Loc.T("Desfazer"))) return;
+            ActionsMsg.Text = ActionLog.Undo(entry);
+        }
         ActionLog.Add(Loc.F("Desfeito: {0}", entry.TitleText), entry.DetailText);
         RefreshStartup();
         LoadActions();

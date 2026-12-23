@@ -187,9 +187,10 @@ try { Get-AppxPackage | Where-Object { $_.PackageFullName -eq {{full}} } | Reset
     {
         try
         {
-            string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-            using var p = Process.Start(new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {enc}")
-            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 });
+            var psi = SystemExe.PowerShellScript(script);
+            psi.RedirectStandardOutput = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            using var p = Process.Start(psi);
             if (p is null) return "";
             var output = p.StandardOutput.ReadToEndAsync();
             if (!p.WaitForExit(timeoutMs)) { try { p.Kill(); } catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { } return ""; }

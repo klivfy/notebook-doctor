@@ -183,6 +183,7 @@ public partial class MainWindow
         // As sobras de um programa de todos os usuários ficam em Arquivos de Programas e HKLM: sem administrador, não dá para apagar
         if (p.MachineWide == true && !AppInfo.IsAdmin)
             message += "\n\n" + Loc.T("Dica: abra o app como administrador antes (Ajustes › Reabrir como administrador) para apagar também as sobras em Arquivos de Programas e no registro do sistema.");
+        if (RunsUserCommandAsAdmin(p)) message += "\n\n" + Loc.F("O app está como administrador, então este comando também vai rodar como administrador:\n{0}", CommandText(cmd));
         if (!Dialogs.Confirm(this, Loc.T("Desinstalar programa?"), message, Loc.T("Abrir desinstalador"), danger: true)) return;
 
         _progBusy = true;
@@ -201,6 +202,23 @@ public partial class MainWindow
         finally { _progBusy = false; }
     }
 
+    /// <summary>
+    /// A entrada de desinstalação é da pessoa (HKCU), onde qualquer programa escreve, e o app está elevado: o comando rodaria como
+    /// administrador sem o aviso do Windows, então ele aparece na confirmação.
+    /// </summary>
+    private static bool RunsUserCommandAsAdmin(InstalledProgram p) => AppInfo.IsAdmin && p.MachineWide != true && p.Kind != ProgramKind.Store;
+
+    private static string CommandText(UninstallCommand cmd) => BackupRules.OneLine($"{cmd.File} {cmd.Arguments}");
+
+    /// <summary>O nome na confirmação da fila; com o app elevado, também os comandos (o de sempre e o silencioso) das entradas da pessoa.</summary>
+    private static string QueueLabel(InstalledProgram p)
+    {
+        if (!RunsUserCommandAsAdmin(p)) return p.Name;
+        var commands = new[] { ProgramRules.CommandFor(p, File.Exists), UninstallQueue.Plan(p, File.Exists, UninstallerVersionText(p))?.Command }
+            .OfType<UninstallCommand>().Select(CommandText).Distinct();
+        return string.Join("\n", commands.Prepend(p.Name));
+    }
+
     /// <summary>Roda o desinstalador, espera e confere se o programa saiu da lista. Ainda instalado: nada é apagado, a pasta ainda é dele.</summary>
     private async Task<(bool Gone, string Message)> UninstallOneAsync(InstalledProgram p, UninstallCommand cmd)
     {
@@ -209,7 +227,7 @@ public partial class MainWindow
         ProgDoneBtn.Visibility = Visibility.Visible;
         try { run = await UninstallRunner.RunAsync(cmd, () => _progDone, CancellationToken.None); }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return (false, Loc.T("Cancelado no aviso de permissão do Windows.")); }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException)
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or ArgumentException)
         {
             return (false, Loc.F("Não foi possível abrir o desinstalador: {0}", ex.Message));
         }
@@ -246,7 +264,7 @@ public partial class MainWindow
         if (Simulate(Loc.F("Desinstalar {0}", Pt.N(queue.Count, Loc.T("programa"), Loc.T("programas"))), string.Join(", ", queue.Select(p => p.Name)))) return;
         if (!Host.EnsureUnlocked(Loc.T("desinstalar programas"))) return; // B38
         if (_progBusy) { ProgMsg.Text = Loc.T("Espere a desinstalação atual terminar."); return; }
-        if (Dialogs.ConfirmQueue(this, queue.Select(p => p.Name).ToList(), skipped) is not { } choice) return;
+        if (Dialogs.ConfirmQueue(this, queue.Select(QueueLabel).ToList(), skipped) is not { } choice) return;
 
         _progBusy = true;
         var problems = new List<string>();

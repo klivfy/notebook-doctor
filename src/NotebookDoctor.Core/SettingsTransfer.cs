@@ -53,16 +53,19 @@ public static class SettingsTransfer
     public static string Merge(string currentJson, string importedJson)
     {
         JsonObject imported;
-        try { imported = JsonNode.Parse(importedJson) as JsonObject ?? throw new FormatException(); }
+        try { imported = JsonNode.Parse(importedJson, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject ?? throw new FormatException(); }
         catch (Exception ex) when (ex is JsonException or FormatException) { throw new FormatException("O arquivo não é um JSON válido."); }
-        if (imported["_tipo"]?.GetValue<string>() != Marker)
+        if (imported["_tipo"] is not JsonValue type || !type.TryGetValue(out string? marker) || marker != Marker)
             throw new FormatException("O arquivo não é uma exportação de configurações do Notebook Doctor.");
 
         var current = JsonNode.Parse(currentJson) as JsonObject ?? new JsonObject();
         foreach (var (key, value) in imported)
         {
             if (key.StartsWith('_') || MachineOnly.Contains(key) || NotPortable.Contains(key)) continue;
-            current[key] = value?.DeepClone();
+            // Um nulo onde o app espera um texto ou uma lista derrubaria a leitura das preferências a cada abertura
+            if (value is null) { if (!current.ContainsKey(key) || current[key] is null) current[key] = null; continue; }
+            if (value is JsonArray list && list.Any(i => i is null)) throw new FormatException("O arquivo traz uma lista com itens vazios.");
+            current[key] = value.DeepClone();
         }
         return current.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }

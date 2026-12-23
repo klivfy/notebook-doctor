@@ -69,7 +69,7 @@ public static class UsnJournal
         while (pos + 60 <= buffer.Length)
         {
             int length = (int)BinaryPrimitives.ReadUInt32LittleEndian(buffer[pos..]);
-            if (length < 60 || pos + length > buffer.Length) break;
+            if (length < 60 || length > buffer.Length - pos) break;
             var r = buffer.Slice(pos, length);
             if (BinaryPrimitives.ReadUInt16LittleEndian(r[4..]) == 2)
             {

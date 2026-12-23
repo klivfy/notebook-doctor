@@ -177,9 +177,9 @@ try {
 
     private static async Task<(string Output, bool TimedOut)> PowerShellAsync(string script, TimeSpan limit, CancellationToken ct, bool killOnTimeout = true)
     {
-        string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-        var psi = new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}")
-        { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
+        var psi = SystemExe.PowerShellScript(script);
+        psi.RedirectStandardOutput = true;
+        psi.StandardOutputEncoding = Encoding.UTF8;
         using var p = Process.Start(psi) ?? throw new Win32Exception("powershell não iniciou.");
         var output = p.StandardOutput.ReadToEndAsync();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);

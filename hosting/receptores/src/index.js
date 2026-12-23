@@ -51,7 +51,10 @@ async function handle(request, env, ctx, kind) {
   if (request.method !== "POST") return new Response(null, { status: 405 });
 
   const ctype = (request.headers.get("content-type") || "").toLowerCase();
-  if (!ctype.includes("application/json")) return new Response(null, { status: 415 });
+  if (ctype.split(";")[0].trim() !== "application/json") return new Response(null, { status: 415 });
+
+  // O app não manda Origin; navegadores mandam em todo POST. Nenhuma página da web tem por que enviar para cá.
+  if (request.headers.has("origin")) return new Response(null, { status: 403 });
 
   const len = Number(request.headers.get("content-length") || "0");
   if (len > MAX_BODY) return new Response(null, { status: 413 });
@@ -97,9 +100,19 @@ function clientIp(request) {
   return (request.headers.get("cf-connecting-ip") || "").trim();
 }
 
+/** Uma conexão IPv6 recebe um /64 inteiro: o limite vale para o bloco, não para cada endereço dele. */
+export function ipBucket(ip) {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail] = ip.toLowerCase().split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
 async function rateLimitKey(kind, ip, salt, now = new Date()) {
   const hourBucket = now.toISOString().slice(0, 13); // AAAA-MM-DDTHH (UTC)
-  const payload = new TextEncoder().encode(`${salt}:${hourBucket}:${kind}:${ip}`);
+  const payload = new TextEncoder().encode(`${salt}:${hourBucket}:${kind}:${ipBucket(ip)}`);
   const digest = await crypto.subtle.digest("SHA-256", payload);
   const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
   return `rl:${kind}:${hex.slice(0, 32)}`;

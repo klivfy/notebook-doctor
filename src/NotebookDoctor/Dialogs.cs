@@ -382,28 +382,44 @@ public static class Dialogs
     }
 
     /// <summary>Restaurar como administrador: mostra tudo o que será gravado antes de a pessoa confirmar.</summary>
-    public static bool ConfirmAdminRestore(Window owner, Services.BackupStore store, string id)
+    /// <returns>A conferência, com os arquivos do backup travados até o Dispose; null se a pessoa cancelou.</returns>
+    public static Services.RestoreReview? ConfirmAdminRestore(Window owner, Services.BackupStore store, string id)
     {
+        var review = store.Review(id);
         string title = Services.Loc.T("Restaurar como administrador?");
         var dlg = NewWindow(owner, title, 720);
         var heading = Heading(title, "FsTitle", new Thickness(0, 0, 0, 8));
         var sub = new TextBlock
         {
-            Text = Services.Loc.T("Confira o que será gravado. Se aparecer algo que você não reconhece, cancele."),
+            Text = review.Complete
+                ? Services.Loc.T("Confira o que será gravado. Se aparecer algo que você não reconhece, cancele.")
+                : Services.Loc.T("Não deu para ler tudo o que este backup grava, então ele não pode ser restaurado como administrador."),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12),
         };
         sub.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-        var list = new ListBox { Height = 260, Margin = new Thickness(0, 0, 0, 16), ItemsSource = store.Targets(id) };
+        var list = new ListBox { Height = 260, Margin = new Thickness(0, 0, 0, 16), ItemsSource = review.Lines, ItemTemplate = WrappedLine() };
+        ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled); // nada fica escondido à direita
         System.Windows.Automation.AutomationProperties.SetName(list, title);
         bool confirmed = false;
-        var ok = new Button { Content = Services.Loc.T("Restaurar"), Margin = new Thickness(0, 0, 8, 0) };
+        var ok = new Button { Content = Services.Loc.T("Restaurar"), Margin = new Thickness(0, 0, 8, 0), IsEnabled = review.Complete };
         ok.Click += (_, _) => { confirmed = true; dlg.Close(); };
         var cancel = new Button { Content = Services.Loc.T("Cancelar"), IsCancel = true, IsDefault = true };
         cancel.SetResourceReference(FrameworkElement.StyleProperty, "TextButton");
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } };
         dlg.Content = new StackPanel { Margin = new Thickness(24), Children = { heading, sub, list, buttons } };
         dlg.ShowDialog();
-        return confirmed;
+        if (confirmed) return review;
+        review.Dispose();
+        return null;
+    }
+
+    /// <summary>Linha de lista que quebra em vez de passar da largura.</summary>
+    private static DataTemplate WrappedLine()
+    {
+        var text = new FrameworkElementFactory(typeof(TextBlock));
+        text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding());
+        text.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+        return new DataTemplate { VisualTree = text };
     }
 
     /// <summary>Fase 5: backups da remoção de sobras, com restaurar e apagar.</summary>
@@ -435,11 +451,12 @@ public static class Dialogs
         restore.Click += (_, _) =>
         {
             if (Selected() is not { } id) { msg.Text = Services.Loc.T("Selecione um backup na lista."); return; }
+            using var review = Services.AppInfo.IsAdmin ? ConfirmAdminRestore(dlg, store, id) : null;
             bool go = Services.AppInfo.IsAdmin
-                ? ConfirmAdminRestore(dlg, store, id)
+                ? review is not null
                 : Confirm(dlg, Services.Loc.T("Restaurar backup?"), Services.Loc.T("Os arquivos, chaves e tarefas guardados voltam para onde estavam."), Services.Loc.T("Restaurar"));
             if (!go) return;
-            msg.Text = store.Restore(id);
+            msg.Text = store.Restore(id, review);
             Services.ActionLog.Add("Backup de sobras restaurado", id);
             Load();
         };

@@ -101,7 +101,7 @@ public static class CleanSafety
     public static bool DirAllowed(string dir, bool recurse, bool removeSelf, IReadOnlyList<string> patterns, KnownPlaces p)
     {
         string d = Paths.Clean(dir);
-        if (d.Length <= 3 || !IsPlainPath(d) || patterns.Count == 0) return false;
+        if (d.Length <= 3 || !IsPlainPath(d) || !Paths.IsCanonicalLocal(d, shortNames: true) || patterns.Count == 0) return false;
         if (Paths.IsUnder(d, p.Windows))
         {
             if (removeSelf) return false;

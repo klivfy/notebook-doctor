@@ -56,9 +56,10 @@ $o | ConvertTo-Json -Compress -Depth 3
     {
         try
         {
-            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(SecurityScript));
-            using var p = Process.Start(new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}")
-            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 });
+            var psi = SystemExe.PowerShellScript(SecurityScript);
+            psi.RedirectStandardOutput = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            using var p = Process.Start(psi);
             if (p is null) return SecurityInfo.Empty;
             var output = p.StandardOutput.ReadToEndAsync();
             if (!p.WaitForExit(45000))
@@ -231,9 +232,10 @@ $o | ConvertTo-Json -Compress -Depth 3
         var drivers = new List<string>();
         try
         {
-            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(Script));
-            using var p = Process.Start(new ProcessStartInfo(SystemExe.PowerShell, $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}")
-            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 });
+            var psi = SystemExe.PowerShellScript(Script);
+            psi.RedirectStandardOutput = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            using var p = Process.Start(psi);
             if (p is null) return PowerShellData.Empty;
             var output = p.StandardOutput.ReadToEndAsync();
             if (!p.WaitForExit(60000))

@@ -2,6 +2,8 @@
 
 Segurança (22/12/2026): .NET 10, confirmação detalhada ao restaurar como administrador, preferências importadas sem itens de login, versão do instalador conferida e texto entre aspas do PowerShell. Pendente: fixar a chave de assinatura e assinar o `versao.json` (dependem do certificado); instalação por máquina em Program Files.
 
+Segurança (23/12/2026): conferência completa e travada antes de restaurar como administrador, valores reais ao desfazer e desinstalar como administrador, PowerShell só com os módulos do sistema, proteção de pastas para caminhos escritos de outro jeito, importação de preferências mais rígida, limites no download da atualização e nos receptores. Pendente: conferir num Windows de verdade e publicar os receptores.
+
 Legenda de status: ✅ feito · 🟡 parcial · ⬜ pendente.
 Dentro de cada faixa, a ordem é a de urgência (valor para quem tem um notebook lento ÷ esforço/risco).
 
