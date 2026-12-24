@@ -124,11 +124,12 @@ public static partial class Smoke
                 await Idle(60);
                 drawn = ripple.Background is RadialGradientBrush;
                 await Idle(ClickEffect.NormalMs + 250);
-                gone = ripple.Background is null && ripple.Opacity <= 0.001;
+                // Numa máquina carregada o relógio das animações atrasa: espera o fim por até 3 s antes de acusar que o brilho ficou
+                for (int i = 0; i < 30 && !(gone = ripple.Background is null && ripple.Opacity <= 0.001); i++) await Idle(100);
                 if (Motion.Enabled)
                 {
                     if (!drawn) Errors.Add("Efeito de clique: o movimento está ligado e o brilho não apareceu");
-                    if (!gone) Errors.Add("Efeito de clique: o brilho não sumiu depois de 250 ms");
+                    if (!gone) Errors.Add("Efeito de clique: o brilho não sumiu");
                 }
                 else if (drawn) Errors.Add("Efeito de clique: apareceu com as animações do Windows desligadas ou em Alto Contraste");
                 Real.AppendLine($"Efeito de clique ({(forced is null ? "como o Windows está" : "movimento forçado ligado")}): Motion.Enabled={Motion.Enabled}, brilho desenhado={drawn}, apagou sozinho={gone}");

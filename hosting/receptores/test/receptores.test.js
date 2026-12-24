@@ -10,6 +10,8 @@ import worker, {
   LimiteDeEnvios,
   VERCEL_HEADER,
   ipBucket,
+  isoWeek,
+  MAX_CONTAGEM_SOMADA,
 } from "../src/receptores.js";
 import * as entry from "../src/index.js";
 
@@ -77,6 +79,7 @@ function createCtx() {
 }
 
 const statelessEnv = { STORE: null };
+const SEMANA = isoWeek(new Date());
 
 describe("receptores", () => {
   it("avaliacao valida -> 204", async () => {
@@ -96,7 +99,7 @@ describe("receptores", () => {
   it("campo estranho em estatisticas -> 400", async () => {
     const r = await worker.fetch(req("/notebookdoctor/estatisticas", {
       app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
-      semana: "2026-W44", usos: {}, falhas: {}, id: "x",
+      semana: SEMANA, usos: {}, falhas: {}, id: "x",
     }), statelessEnv, { waitUntil() {} });
     assert.equal(r.status, 400);
   });
@@ -104,7 +107,7 @@ describe("receptores", () => {
   it("ferramenta fora da lista -> 400", async () => {
     const r = await worker.fetch(req("/notebookdoctor/estatisticas", {
       app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
-      semana: "2026-W44", usos: { "chrome.exe": 3 }, falhas: {},
+      semana: SEMANA, usos: { "chrome.exe": 3 }, falhas: {},
     }), statelessEnv, { waitUntil() {} });
     assert.equal(r.status, 400);
   });
@@ -112,9 +115,52 @@ describe("receptores", () => {
   it("estatistica valida -> 204", async () => {
     const r = await worker.fetch(req("/notebookdoctor/estatisticas", {
       app: "NotebookDoctor", versao: "1.1.0", idioma: "es", windows: "10",
-      semana: "2026-W01", usos: { limpeza: 2 }, falhas: {},
+      semana: SEMANA, usos: { limpeza: 2 }, falhas: {},
     }), statelessEnv, { waitUntil() {} });
     assert.equal(r.status, 204);
+  });
+
+  it("semana ISO confere nas viradas de ano", () => {
+    for (const [dia, semana] of [["2026-01-01", "2026-W01"], ["2026-12-31", "2026-W53"], ["2027-01-03", "2026-W53"], ["2027-01-04", "2027-W01"], ["2024-12-30", "2025-W01"]]) {
+      assert.equal(isoWeek(new Date(`${dia}T12:00:00Z`)), semana, dia);
+    }
+  });
+
+  it("só a semana atual e as vizinhas entram", async () => {
+    const status = async (dias) => (await worker.fetch(req("/notebookdoctor/estatisticas", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
+      semana: isoWeek(new Date(Date.now() + dias * 86400000)), usos: {}, falhas: {},
+    }), statelessEnv, { waitUntil() {} })).status;
+    for (const dias of [-7, 0, 7]) assert.equal(await status(dias), 204, `${dias}`);
+    for (const dias of [-21, 21]) assert.equal(await status(dias), 400, `${dias}`);
+  });
+
+  it("contagem acima do teto entra com o valor do teto", async () => {
+    const kv = createMemoryKv();
+    const ctx = createCtx();
+    const r = await worker.fetch(req("/notebookdoctor/estatisticas", {
+      app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
+      semana: SEMANA, usos: { limpeza: 100000 }, falhas: { app: 3 },
+    }), { STORE: kv }, ctx);
+    await ctx.flush();
+    assert.equal(r.status, 204);
+    assert.equal(kv.map.get(`agg:uso:${SEMANA}:1.1.0:pt:11:limpeza`), String(MAX_CONTAGEM_SOMADA));
+    assert.equal(kv.map.get(`agg:falha:${SEMANA}:1.1.0:pt:11:app`), "3");
+  });
+
+  it("corpo grande sem Content-Length para de ser lido no limite -> 413", async () => {
+    let pulls = 0;
+    let cancelled = false;
+    const body = new ReadableStream({
+      pull(c) { pulls++; c.enqueue(new Uint8Array(1024)); if (pulls > 100) c.close(); },
+      cancel() { cancelled = true; },
+    });
+    const r = await worker.fetch(new Request("https://example.test/notebookdoctor/avaliacao", {
+      method: "POST", headers: { "content-type": "application/json" }, body, duplex: "half",
+    }), statelessEnv, { waitUntil() {} });
+    assert.equal(r.status, 413);
+    assert.ok(cancelled);
+    assert.ok(pulls < 10, `${pulls}`);
   });
 
   it("content-type errado -> 415", async () => {
@@ -238,12 +284,12 @@ describe("receptores", () => {
     const ctx3 = createCtx();
     await worker.fetch(req("/notebookdoctor/estatisticas", {
       app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
-      semana: "2026-W48", usos: { limpeza: 4 }, falhas: { app: 1 },
+      semana: SEMANA, usos: { limpeza: 4 }, falhas: { app: 1 },
     }), env, ctx3);
     await ctx3.flush();
 
-    assert.equal(kv.map.get("agg:uso:2026-W48:1.1.0:pt:11:limpeza"), "4");
-    assert.equal(kv.map.get("agg:falha:2026-W48:1.1.0:pt:11:app"), "1");
+    assert.equal(kv.map.get(`agg:uso:${SEMANA}:1.1.0:pt:11:limpeza`), "4");
+    assert.equal(kv.map.get(`agg:falha:${SEMANA}:1.1.0:pt:11:app`), "1");
   });
 
   it("persistencia D1 soma contadores de forma atomica sob concorrencia e expurga comentarios vencidos", async () => {
@@ -294,14 +340,14 @@ describe("receptores", () => {
     const responses = await Promise.all(ctxs.map((ctx) =>
       worker.fetch(req("/notebookdoctor/estatisticas", {
         app: "NotebookDoctor", versao: "1.1.0", idioma: "pt", windows: "11",
-        semana: "2026-W49", usos: { limpeza: 2, soneca: undefined }, falhas: { app: 1 },
+        semana: SEMANA, usos: { limpeza: 2, soneca: undefined }, falhas: { app: 1 },
       }), env, ctx)
     ));
     await Promise.all(ctxs.map((c) => c.flush()));
 
     assert.ok(responses.every((r) => r.status === 204));
-    assert.equal(statsAgg.get("2026-W49:1.1.0:pt:11:limpeza:uso"), 50);
-    assert.equal(statsAgg.get("2026-W49:1.1.0:pt:11:app:falha"), 25);
+    assert.equal(statsAgg.get(`${SEMANA}:1.1.0:pt:11:limpeza:uso`), 50);
+    assert.equal(statsAgg.get(`${SEMANA}:1.1.0:pt:11:app:falha`), 25);
 
     // Envio de avaliação em D1 remove o comentário vencido e grava o novo + agregado
     const evalCtx = createCtx();

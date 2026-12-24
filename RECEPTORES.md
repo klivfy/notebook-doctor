@@ -74,7 +74,7 @@ Exemplo:
 |---|---|---|
 | `app`, `versao`, `idioma` | | Como na avaliação. |
 | `windows` | texto | `"10"` ou `"11"`: só a família, sem número de compilação nem edição. |
-| `semana` | texto | Semana ISO do envio, `AAAA-Www` (`2026-W44`). É a única informação de tempo; não há data nem hora. |
+| `semana` | texto | Semana ISO do envio, `AAAA-Www` (`2026-W44`). É a única informação de tempo; não há data nem hora. O receptor aceita a semana atual, a anterior e a seguinte; fora disso, `400`. |
 | `usos` | objeto | Quantas vezes cada ferramenta foi aberta desde o último envio. Chaves da lista abaixo; valores inteiros de 1 a 100000. Ferramenta sem uso não aparece. |
 | `falhas` | objeto | Mesma forma. Hoje só existe a chave `app` (erros do próprio app, sem texto de erro). |
 
@@ -88,7 +88,8 @@ Regras do receptor:
    de privacidade: nome de programa ou de arquivo nunca entra).
 2. **Agregar na hora e não guardar o envio.** Guardar só contadores somados por (`semana`, `versao`, `idioma`, `windows`, ferramenta,
    tipo = uso ou falha). Sem linha por envio, sem hora, sem IP.
-3. Versões novas do app podem acrescentar ferramentas à lista; o receptor deve ser atualizado junto (`Telemetry.Tools` no código e o
+3. Cada contagem entra na soma com no máximo 1000 por envio; um valor maior não é recusado.
+4. Versões novas do app podem acrescentar ferramentas à lista; o receptor deve ser atualizado junto (`Telemetry.Tools` no código e o
    esquema mudam no mesmo commit).
 
 ## 4. Privacidade e operação (obrigatório)
@@ -112,6 +113,9 @@ Estas regras fazem parte da promessa feita à pessoa em `Textos/Privacidade.txt`
 Com o receptor no ar, estes comandos devem dar o resultado indicado.
 
 ```bash
+# Semana ISO atual (o receptor recusa semanas antigas)
+SEMANA=$(date -u +%G-W%V)
+
 # Avaliação válida: 204
 curl -i -X POST https://klivfy.com/notebookdoctor/avaliacao -H 'Content-Type: application/json' \
   -d '{"app":"NotebookDoctor","versao":"1.1.0","idioma":"pt","nota":4,"comentario":"Gostei"}'
@@ -126,15 +130,15 @@ curl -i -X POST https://klivfy.com/notebookdoctor/avaliacao -H 'Content-Type: ap
 
 # Campo estranho (identificador): 400
 curl -i -X POST https://klivfy.com/notebookdoctor/estatisticas -H 'Content-Type: application/json' \
-  -d '{"app":"NotebookDoctor","versao":"1.1.0","idioma":"pt","windows":"11","semana":"2026-W44","usos":{},"falhas":{},"id":"x"}'
+  -d '{"app":"NotebookDoctor","versao":"1.1.0","idioma":"pt","windows":"11","semana":"'"$SEMANA"'","usos":{},"falhas":{},"id":"x"}'
 
 # Ferramenta fora da lista: 400
 curl -i -X POST https://klivfy.com/notebookdoctor/estatisticas -H 'Content-Type: application/json' \
-  -d '{"app":"NotebookDoctor","versao":"1.1.0","idioma":"pt","windows":"11","semana":"2026-W44","usos":{"chrome.exe":3},"falhas":{}}'
+  -d '{"app":"NotebookDoctor","versao":"1.1.0","idioma":"pt","windows":"11","semana":"'"$SEMANA"'","usos":{"chrome.exe":3},"falhas":{}}'
 
 # Estatística válida, com contagens vazias: 204
 curl -i -X POST https://klivfy.com/notebookdoctor/estatisticas -H 'Content-Type: application/json' \
-  -d '{"app":"NotebookDoctor","versao":"1.1.0","idioma":"es","windows":"10","semana":"2026-W01","usos":{"limpeza":2},"falhas":{}}'
+  -d '{"app":"NotebookDoctor","versao":"1.1.0","idioma":"es","windows":"10","semana":"'"$SEMANA"'","usos":{"limpeza":2},"falhas":{}}'
 
 # Tipo de conteúdo errado: 415 · Corpo com mais de 4 KB: 413 · GET: 405
 ```
