@@ -68,8 +68,20 @@ public sealed record Finding(string Level, string Title, string Detail, string A
     };
 
     private string FallbackRisk => Level == "PROBLEMA" ? "Alto" : Level == "ATENCAO" ? "Médio" : "Baixo";
-    private string FallbackConfidence => Level == "PROBLEMA" ? "Alta" : Level == "ATENCAO" ? "Média" : "Alta";
-    private string FallbackUndo => HasFix ? "Você pode desfazer pela seção Ações quando houver desfazer disponível para essa mudança." : "Este aviso é informativo e não aplica mudança automática.";
+
+    /// <summary>Sem texto próprio, o que cada botão faz já diz como voltar atrás. Correção sem regra aqui fica sem a linha, em vez de prometer.</summary>
+    private string FallbackUndo => FixId switch
+    {
+        null => "Este aviso é informativo e não aplica mudança automática.",
+        "kill" => "Encerrar não tem desfazer: o que não foi salvo no programa se perde. Depois é só abrir de novo.",
+        "power-high" => "O plano de energia anterior volta pela seção Ações.",
+        "survival" => "Tudo volta sozinho ao ligar na tomada, ou ao clicar de novo.",
+        "drivers-oem" or "battery-report" => OnlyOpens,
+        var id when id.StartsWith("tab:") || id.StartsWith("open-") => OnlyOpens,
+        _ => "",
+    };
+    private const string OnlyOpens = "O botão só abre a tela indicada: nada muda sozinho.";
+
     private string FallbackProposedChange => Advice;
 
     public bool HasWhy => Why.Length > 0;
@@ -84,17 +96,19 @@ public sealed record Finding(string Level, string Title, string Detail, string A
     public string TagText => Tag == "OK" ? Tag : Loc.T(Tag); // "OK" é igual em todo idioma (a tradução de "OK" é a do botão)
     /// <summary>O nível em caixa de frase, para a tela ("Atenção", não "ATENÇÃO"); <see cref="TagText"/> segue nos relatórios.</summary>
     public string LevelText => Level switch { "PROBLEMA" => Loc.T("Problema"), "ATENCAO" => Loc.T("Atenção"), _ => "OK" };
-    public string WhyLabel => Loc.T("Por que isso importa?");
     public string EvidenceText => Evidence is { Length: > 0 } ? Loc.T(Evidence) : Detail;
     public string ProposedChangeText => Loc.T(ProposedChange ?? FallbackProposedChange);
     public string RiskText => Loc.T(Risk ?? FallbackRisk);
-    public string ConfidenceText => Loc.T(Confidence ?? FallbackConfidence);
-    public string UndoText => Loc.T(Undo ?? FallbackUndo);
-    public string EvidenceLine => $"{Loc.T("Evidência observada:")} {EvidenceText}";
-    public string ProposedChangeLine => $"{Loc.T("Mudança proposta:")} {ProposedChangeText}";
-    public string RiskLine => $"{Loc.T("Risco:")} {RiskText}";
-    public string ConfidenceLine => $"{Loc.T("Confiança:")} {ConfidenceText}";
-    public string UndoLine => $"{Loc.T("Como desfazer:")} {UndoText}";
+    /// <summary>Quanto o sinal medido sustenta o achado. Cada regra diz a sua; nunca sai da gravidade.</summary>
+    public string ConfidenceText => Confidence is null ? "" : Loc.T(Confidence);
+    public string UndoText => (Undo ?? FallbackUndo) is { Length: > 0 } undo ? Loc.T(undo) : "";
+
+    // As linhas de "Detalhes": vazia (e escondida na tela) quando só repetiria o número ou o conselho que já estão no achado
+    public string EvidenceLine => Evidence is { Length: > 0 } ? $"{Loc.T("Evidência observada:")} {EvidenceText}" : "";
+    public string ProposedChangeLine => ProposedChange is { Length: > 0 } ? $"{Loc.T("Mudança proposta:")} {ProposedChangeText}" : "";
+    public string RiskLine => Risk is { Length: > 0 } ? $"{Loc.T("Risco:")} {RiskText}" : "";
+    public string ConfidenceLine => ConfidenceText.Length > 0 ? $"{Loc.T("Confiança:")} {ConfidenceText}" : "";
+    public string UndoLine => HasFix && UndoText.Length > 0 ? $"{Loc.T("Como desfazer:")} {UndoText}" : "";
     public bool HasTransparency => HasFix || Level != "OK";
 
     /// <summary>
@@ -102,10 +116,7 @@ public sealed record Finding(string Level, string Title, string Detail, string A
     /// junto da explicação (<see cref="Why"/>). A linha do achado mostra só o que é, o número e o que fazer.
     /// </summary>
     public bool HasDetails => HasWhy || HasTransparency;
-    public string DetailsLabel => Loc.T(HasTransparency ? "Detalhes e como desfazer" : "Por que isso importa?");
-
-    /// <summary>A explicação está aberta na tela (sobrevive à atualização da lista a cada 3 s).</summary>
-    public bool WhyOpen { get; set; }
+    public string DetailsLabel => Loc.T(HasFix ? "Detalhes e como desfazer" : HasTransparency ? "Detalhes" : "Por que isso importa?");
 }
 
 public static class Diagnosis
@@ -122,11 +133,12 @@ public static class Diagnosis
         var now = recent[^1];
         double cpuAvg = recent.TakeLast(12).Average(s => s.Cpu);
 
-        if (now.RamPct >= 85) f.Add(new("PROBLEMA", "Memória RAM quase cheia", Loc.F("{0:0}% em uso ({1})", now.RamPct, Units.GbOf(now.RamUsedGB, now.RamTotalGB)), "Feche abas e programas pesados (veja a lista abaixo).", $"tab:{TabProcs}", "Ver programas")
+        if (now.RamPct >= 85) f.Add(new("PROBLEMA", "Memória RAM quase cheia", Loc.F("{0:0}% em uso ({1})", now.RamPct, Units.GbOf(now.RamUsedGB, now.RamTotalGB)), "Feche abas e programas pesados que você não está usando.", $"tab:{TabProcs}", "Ver programas")
         {
             Evidence = "Uso de RAM acima de 85%.",
             ProposedChange = "Abrir Processos para fechar ou reduzir os programas mais pesados.",
             Risk = "Alto",
+            Confidence = "Alta",
             Undo = "Se fechar algo por engano, abra o programa novamente."
         });
         else if (now.RamPct >= 75) f.Add(new("ATENCAO", "Memória RAM alta", Loc.F("{0:0}% em uso", now.RamPct), "Reduza abas do navegador e apps em segundo plano.", $"tab:{TabProcs}", "Ver programas")
@@ -134,6 +146,7 @@ public static class Diagnosis
             Evidence = "Uso de RAM acima de 75%.",
             ProposedChange = "Abrir Processos para reduzir consumo em segundo plano.",
             Risk = "Médio",
+            Confidence = "Alta",
             Undo = "Se fechar algo por engano, abra o programa novamente."
         });
 
@@ -142,6 +155,7 @@ public static class Diagnosis
             Evidence = "CPU média acima de 70% no último minuto.",
             ProposedChange = "Abrir Processos para reduzir o uso de CPU dos programas com maior consumo.",
             Risk = "Alto",
+            Confidence = "Alta",
             Undo = "Se fechar algo por engano, abra o programa novamente."
         });
         else if (cpuAvg >= 40) f.Add(new("ATENCAO", "CPU com carga alta", Loc.F("{0:0}% em média no último minuto", cpuAvg), "Algo está consumindo CPU em segundo plano.", $"tab:{TabProcs}", "Ver programas")
@@ -149,6 +163,7 @@ public static class Diagnosis
             Evidence = "CPU média acima de 40% no último minuto.",
             ProposedChange = "Abrir Processos para verificar e reduzir consumo em segundo plano.",
             Risk = "Médio",
+            Confidence = "Alta",
             Undo = "Se fechar algo por engano, abra o programa novamente."
         });
 
@@ -209,11 +224,11 @@ public static class Diagnosis
                 f.Add(new("ATENCAO", "Sempre na tomada com a bateria em 100%",
                           Loc.T("Nos últimos 3 dias de uso, a bateria passou a maior parte do tempo cheia, na tomada"),
                           BatteryRules.ChargeLimitAdvice(manufacturer) + " " + Loc.T("Parar em cerca de 80% quando o notebook vive na tomada faz a bateria durar anos a mais."),
-                          "drivers-oem", "Ver o app do fabricante"));
+                          "drivers-oem", "Ver o app do fabricante", Confidence: "Alta"));
             if (BatteryRules.OfferSurvival(battery[^1]))
                 f.Add(new("PROBLEMA", "Bateria quase no fim", Loc.F("{0}% e descarregando", battery[^1].Percent),
                           "O Modo sobrevivência liga o economizador de bateria, deixa os programas sem janela no modo eficiência, baixa a tela para 60 Hz e passa para o tema escuro. Tudo volta ao ligar na tomada.",
-                          "survival", "Modo sobrevivência"));
+                          "survival", "Modo sobrevivência", Confidence: "Alta"));
         }
 
         // M33: OneDrive com tudo baixado
@@ -271,35 +286,36 @@ public static class Diagnosis
         foreach (var l in (leaks ?? Array.Empty<LeakSuspect>()).Take(2))
             f.Add(new("ATENCAO", $"Possível vazamento de memória: {l.Name}", Loc.F("Cresceu de {0} MB para {1} MB em {2} min, sem devolver memória", l.FromMB, l.ToMB, l.Minutes),
                       "Reiniciar o programa devolve a memória. Salve seu trabalho antes.", ProcessTools.IsProtected(l.Name) ? null : "kill", ProcessTools.IsProtected(l.Name) ? null : "Encerrar", l.Name)
-                  { TitleShown = Loc.F("Possível vazamento de memória: {0}", l.Name) });
+                  { TitleShown = Loc.F("Possível vazamento de memória: {0}", l.Name), Confidence = "Média" });
 
         if (h.DriverErrors.Count > 0)
             f.Add(new("ATENCAO", $"{Pt.N(h.DriverErrors.Count, "dispositivo", "dispositivos")} com driver em erro", string.Join(", ", h.DriverErrors.Take(3)) + (h.DriverErrors.Count > 3 ? "…" : ""),
                       "Atualize ou reinstale o driver pelo Gerenciador de Dispositivos ou pelo site do fabricante.",
-                      "open-devices", "Abrir Gerenciador de Dispositivos") { TitleShown = Loc.F("{0} com driver em erro", Pt.N(h.DriverErrors.Count, "dispositivo", "dispositivos")) });
+                      "open-devices", "Abrir Gerenciador de Dispositivos", Confidence: "Alta") { TitleShown = Loc.F("{0} com driver em erro", Pt.N(h.DriverErrors.Count, "dispositivo", "dispositivos")) });
 
         foreach (var u in h.Unsigned.Take(2))
             f.Add(new("ATENCAO", $"Programa sem assinatura digital: {u.Name}", u.Path,
                       "Está rodando de uma pasta de dados do usuário e não tem assinatura. Pode ser legítimo (programa pequeno ou caseiro); se não reconhece, verifique a origem e rode o antivírus.",
-                      "open-folder", "Abrir local", u.Path) { TitleShown = Loc.F("Programa sem assinatura digital: {0}", u.Name) });
+                      "open-folder", "Abrir local", u.Path, Confidence: "Alta") { TitleShown = Loc.F("Programa sem assinatura digital: {0}", u.Name) });
 
         if (h.OnAc && h.IsBalancedPlan && cpuAvg >= 25)
             f.Add(new("ATENCAO", "Plano de energia limita a velocidade", Loc.F("Plano \"{0}\" com o notebook na tomada", Loc.T(h.ActivePlan)),
                       "O plano Equilibrado reduz a frequência do processador. Alto desempenho deixa o notebook mais ágil na tomada.",
                       h.HighPlanGuid is not null ? "power-high" : $"tab:{TabSettings}",
-                      h.HighPlanGuid is not null ? "Ativar Alto desempenho" : "Criar plano", h.HighPlanGuid));
+                      h.HighPlanGuid is not null ? "Ativar Alto desempenho" : "Criar plano", h.HighPlanGuid, Confidence: "Média"));
 
         // A02: na bateria, o Alto desempenho só gasta carga e esquenta
         if (!h.OnAc && h.HasBattery && Profile.Matches("high", h.ActivePlan))
             f.Add(new("ATENCAO", "Plano Alto desempenho na bateria", Loc.F("Plano \"{0}\" sem a tomada", Loc.T(h.ActivePlan)),
                       "Na bateria, o Equilibrado dura bem mais e esquenta menos. Volte ao Alto desempenho quando ligar na tomada.",
-                      $"tab:{TabSettings}", "Ver energia"));
+                      $"tab:{TabSettings}", "Ver energia", Confidence: "Alta"));
 
         if (now.DiskBusy >= 80) f.Add(new("PROBLEMA", "Disco saturado", Loc.F("{0:0}% ocupado", now.DiskBusy), "Pode ser antivírus, indexação ou atualização em andamento. Veja quem mais movimenta dados.", $"tab:{TabProcs}", "Ver programas")
         {
             Evidence = "Atividade de disco acima de 80%.",
             ProposedChange = "Abrir Processos para identificar quem está usando mais disco agora.",
             Risk = "Alto",
+            Confidence = "Média",
             Undo = "Este passo só abre análise; não muda configurações por si só."
         });
         if (now.DiskFreePct < 10) f.Add(new("PROBLEMA", "Disco quase cheio", Loc.F("{0:0}% livre ({1})", now.DiskFreePct, Units.Gb(now.DiskFreeGB, "0")), "Libere espaço.", $"tab:{TabClean}", "Abrir Limpeza")
@@ -307,14 +323,16 @@ public static class Diagnosis
             Evidence = "Espaço livre abaixo de 10%.",
             ProposedChange = "Abrir Limpeza para remover arquivos temporários e liberar espaço.",
             Risk = "Alto",
-            Undo = "Ao apagar, os itens removidos podem ser restaurados pela seção Ações quando houver desfazer."
+            Confidence = "Alta",
+            Undo = "O botão só abre a Limpeza: nada é apagado sem a sua confirmação."
         });
         else if (now.DiskFreePct < 20) f.Add(new("ATENCAO", "Pouco espaço em disco", Loc.F("{0:0}% livre", now.DiskFreePct), "Mantenha pelo menos 20% livre em SSD.", $"tab:{TabClean}", "Abrir Limpeza")
         {
             Evidence = "Espaço livre abaixo de 20%.",
             ProposedChange = "Abrir Limpeza para prevenção de lentidão por falta de espaço.",
             Risk = "Médio",
-            Undo = "Ao apagar, os itens removidos podem ser restaurados pela seção Ações quando houver desfazer."
+            Confidence = "Alta",
+            Undo = "O botão só abre a Limpeza: nada é apagado sem a sua confirmação."
         });
 
         if (h.HasDisk && !h.DiskHealthy)
@@ -346,9 +364,9 @@ public static class Diagnosis
             });
 
         if (h.BatteryHealthPct is < 60)
-            f.Add(new("ATENCAO", "Bateria muito desgastada", Loc.F("{0}% da capacidade original", h.BatteryHealthPct) + (h.BatteryCycles is { } c ? " · " + Pt.N(c, "ciclo", "ciclos") : ""), "Sem a tomada, o desempenho tende a cair. Considere trocar a bateria.", "battery-report", "Relatório da bateria"));
+            f.Add(new("ATENCAO", "Bateria muito desgastada", Loc.F("{0}% da capacidade original", h.BatteryHealthPct) + (h.BatteryCycles is { } c ? " · " + Pt.N(c, "ciclo", "ciclos") : ""), "Sem a tomada, o desempenho tende a cair. Considere trocar a bateria.", "battery-report", "Relatório da bateria", Confidence: "Alta"));
         else if (h.BatteryHealthPct is < 75)
-            f.Add(new("ATENCAO", "Bateria com desgaste", Loc.F("{0}% da capacidade original", h.BatteryHealthPct), "A autonomia está reduzida; ainda não é urgente.", "battery-report", "Relatório da bateria"));
+            f.Add(new("ATENCAO", "Bateria com desgaste", Loc.F("{0}% da capacidade original", h.BatteryHealthPct), "A autonomia está reduzida; ainda não é urgente.", "battery-report", "Relatório da bateria", Confidence: "Alta"));
 
         if (h.RebootPending)
             f.Add(new("ATENCAO", "Reinício pendente", Loc.T("O Windows aguarda reinício para concluir atualizações"), "Salve seu trabalho e reinicie o computador.", "restart", "Reiniciar…")
@@ -356,16 +374,17 @@ public static class Diagnosis
                 Evidence = "O Windows informou atualização pendente de conclusão por reinício.",
                 ProposedChange = "Reiniciar o computador para concluir as atualizações pendentes.",
                 Risk = "Médio",
+                Confidence = "Alta",
                 Undo = "Após reiniciar não há desfazer, mas a ação só conclui mudanças já pendentes do Windows."
             });
         if (h.BootSeconds is > 90)
-            f.Add(new("ATENCAO", "Inicialização lenta", Loc.F("Último boot levou {0} s", h.BootSeconds) + (h.BootAvgSeconds is { } a ? " " + Loc.F("(média {0} s)", a) : ""), "Desative programas que iniciam com o Windows.", $"tab:{TabStartup}", "Abrir Inicialização"));
+            f.Add(new("ATENCAO", "Inicialização lenta", Loc.F("Último boot levou {0} s", h.BootSeconds) + (h.BootAvgSeconds is { } a ? " " + Loc.F("(média {0} s)", a) : ""), "Desative programas que iniciam com o Windows.", $"tab:{TabStartup}", "Abrir Inicialização", Confidence: "Alta"));
 
         foreach (var g in now.Heavy.Where(g => g.CpuPct >= 10 || g.MemMB >= 1500).Take(4))
         {
             bool canKill = !ProcessTools.IsProtected(g.Name);
             f.Add(new("ATENCAO", $"Programa pesado: {g.Name}", Loc.F("{0:0}% de CPU e {1:N0} MB de RAM em {2}", g.CpuPct, g.MemMB, Pt.N(g.Count, "processo", "processos")), "Feche ou reinicie esse programa se não estiver usando.",
-                      canKill ? "kill" : null, canKill ? "Encerrar" : null, g.Name) { TitleShown = Loc.F("Programa pesado: {0}", g.Name) });
+                      canKill ? "kill" : null, canKill ? "Encerrar" : null, g.Name, Confidence: "Média") { TitleShown = Loc.F("Programa pesado: {0}", g.Name) });
         }
 
         if (h.StartupEnabled > 10) f.Add(new("ATENCAO", "Muitos programas iniciam com o Windows", Pt.N(h.StartupEnabled, "ativo", "ativos"), "Desative os que não precisa.", $"tab:{TabStartup}", "Abrir Inicialização")
@@ -373,6 +392,7 @@ public static class Diagnosis
             Evidence = "Mais de 10 programas ativos na inicialização.",
             ProposedChange = "Abrir Inicialização para desativar os itens que não são necessários no início do Windows.",
             Risk = "Médio",
+            Confidence = "Alta",
             Undo = "Mudanças de inicialização podem ser revertidas na seção Ações."
         });
         if (h.TempBytes > 1L << 30) f.Add(new("ATENCAO", "Muito lixo em temporários", Pt.Bytes(h.TempBytes), "Limpeza segura de arquivos temporários antigos.", "clean", "Limpar agora")
@@ -380,7 +400,8 @@ public static class Diagnosis
             Evidence = "Volume de temporários acima de 1 GB.",
             ProposedChange = "Executar limpeza segura de temporários antigos.",
             Risk = "Baixo",
-            Undo = "Quando houver desfazer disponível, use a seção Ações para restaurar."
+            Confidence = "Alta",
+            Undo = "Temporário apagado não volta. Documentos, downloads e a Lixeira não são tocados."
         });
 
         double uptimeDays = (uptime ?? Uptime.Current).TotalDays;

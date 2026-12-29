@@ -28,7 +28,7 @@ public static class OneDriveRule
         return new Finding("ATENCAO", $"OneDrive ocupa {Pt.Bytes(o.LocalBytes)}{(o.Partial ? " ou mais" : "")} neste computador",
             $"{o.Folder}{online}",
             "Ative \"Arquivos sob Demanda\" nas configurações do OneDrive e, na pasta, use clique direito › \"Liberar espaço\" no que não precisa offline. Os arquivos continuam na nuvem e aparecem na pasta.",
-            "open-folder", "Abrir pasta do OneDrive", o.Folder)
+            "open-folder", "Abrir pasta do OneDrive", o.Folder, Confidence: o.Partial ? "Média" : "Alta")
         {
             TitleShown = Loc.F(o.Partial ? "OneDrive ocupa {0} ou mais neste computador" : "OneDrive ocupa {0} neste computador", Pt.Bytes(o.LocalBytes)),
         };

@@ -242,8 +242,7 @@ public partial class MainWindow : Window
     {
         SelectTab(AppTabs.Panel);
         DiagnosisCard.BringIntoView();
-        DiagnosisCard.Focusable = true;
-        DiagnosisCard.Focus();
+        FocusDiagnosis();
     }
 
     public void SelectTab(int index) => Tabs.SelectedIndex = Math.Clamp(index, 0, Tabs.Items.Count - 1);

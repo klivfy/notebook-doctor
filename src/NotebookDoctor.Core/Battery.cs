@@ -39,11 +39,11 @@ public static class BatteryRules
         if (avg < 0)
             return new("PROBLEMA", "A bateria descarrega mesmo na tomada",
                 Loc.F("Saindo {0:0.0} W com o carregador ligado", -avg),
-                "O carregador não dá conta do notebook: use o carregador original ou um USB-C com potência igual ou maior (veja na etiqueta, em W).");
+                "O carregador não dá conta do notebook: use o carregador original ou um USB-C com potência igual ou maior (veja na etiqueta, em W).", Confidence: "Média");
         if (avg < SlowChargeW)
             return new("ATENCAO", "Carregador lento",
                 Loc.F("Só {0:0.0} W entrando, com a bateria em {1}%", avg, last[^1].Percent),
-                "Carregadores de celular e cabos USB-C finos carregam devagar. Use o carregador original ou um de potência igual ou maior.");
+                "Carregadores de celular e cabos USB-C finos carregam devagar. Use o carregador original ou um de potência igual ou maior.", Confidence: "Média");
         return null;
     }
 

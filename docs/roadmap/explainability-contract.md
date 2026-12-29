@@ -91,6 +91,8 @@ A tela deve mostrar, no mínimo:
 
 Detalhes avançados (evidências completas) podem ficar em área expansível.
 
+Campo sem dado próprio não aparece: repetir o motivo como evidência, ou tirar a confiança da gravidade, conta como informação inventada. O "como desfazer" descreve o que o botão faz, inclusive quando não há volta.
+
 ## 5) Critérios de aceite por recomendação
 
 Uma recomendação só pode ser considerada pronta quando:
