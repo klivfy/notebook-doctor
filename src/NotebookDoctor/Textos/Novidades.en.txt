@@ -74,7 +74,7 @@ Advanced cleaning (new)
 • Traces and programs: recent documents, Run, Open and Save boxes, Office, DNS cache, clipboard, memory dumps, Windows logs. You can import rules in the winapp2.ini format; they show up unchecked and only for programs that exist on the PC.
 • Useless files: .tmp, .chk, old dumps, Office ~$ locks and FOUND folders. .bak, .old and FOUND start unchecked and go to the Recycle Bin.
 • Windows Disk Cleanup: Windows.old, old updates, driver packages and error reports, through Windows' own tool (administrator).
-• You see what goes before deleting. Passwords, cookies, autofill, bookmarks and game data are never included. The registry goes to a backup you can undo in Actions.
+• You see what goes before deleting. Passwords, bookmarks and game data are never included. Cookies and form history go only if you check them in Browsers. The registry goes to a backup you can undo in Actions.
 
 Browsers (new)
 • In Cleanup › Advanced cleaning › Browsers: delete history, cookies, last-session tabs and form history from Chrome, Edge, Brave, Vivaldi, Opera and Firefox, per profile.

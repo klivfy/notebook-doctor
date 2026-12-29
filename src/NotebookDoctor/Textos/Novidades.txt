@@ -74,7 +74,7 @@ Limpeza avançada (novo)
 • Rastros e programas: documentos recentes, Executar, caixas Abrir e Salvar, Office, cache de DNS, área de transferência, despejos de memória, logs do Windows. Você pode importar regras no formato winapp2.ini; elas aparecem desmarcadas e só as de programas que existem no PC.
 • Arquivos inúteis: .tmp, .chk, despejos antigos, travas ~$ do Office e pastas FOUND. .bak, .old e FOUND começam desmarcados e vão para a Lixeira.
 • Limpeza de Disco do Windows: Windows.old, atualizações antigas, pacotes de driver e relatórios de erro, pela própria ferramenta do Windows (administrador).
-• Você vê o que sai antes de apagar. Senhas, cookies, preenchimento automático, favoritos e dados de jogos nunca entram. O registro vai para um backup que dá para desfazer em Ações.
+• Você vê o que sai antes de apagar. Senhas, favoritos e dados de jogos nunca entram. Cookies e histórico de formulários só saem se você marcar em Navegadores. O registro vai para um backup que dá para desfazer em Ações.
 
 Navegadores (novo)
 • Em Limpeza › Limpeza avançada › Navegadores: apague histórico, cookies, abas da última sessão e histórico de formulários do Chrome, Edge, Brave, Vivaldi, Opera e Firefox, por perfil.

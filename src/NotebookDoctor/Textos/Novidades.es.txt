@@ -74,7 +74,7 @@ Limpieza avanzada (nuevo)
 • Rastros y programas: documentos recientes, Ejecutar, cuadros Abrir y Guardar, Office, caché de DNS, portapapeles, volcados de memoria, registros de Windows. Puedes importar reglas en formato winapp2.ini; aparecen desmarcadas y solo las de programas que existen en el PC.
 • Archivos inútiles: .tmp, .chk, volcados antiguos, bloqueos ~$ de Office y carpetas FOUND. .bak, .old y FOUND empiezan desmarcados y van a la Papelera de reciclaje.
 • Liberador de espacio en disco de Windows: Windows.old, actualizaciones antiguas, paquetes de controladores e informes de errores, con la propia herramienta de Windows (administrador).
-• Ves lo que sale antes de borrar. Contraseñas, cookies, autocompletado, favoritos y datos de juegos nunca entran. El registro va a una copia de seguridad que se puede deshacer en Acciones.
+• Ves lo que sale antes de borrar. Contraseñas, favoritos y datos de juegos nunca entran. Las cookies y el historial de formularios solo salen si los marcas en Navegadores. El registro va a una copia de seguridad que se puede deshacer en Acciones.
 
 Navegadores (nuevo)
 • En Limpieza › Limpieza avanzada › Navegadores: borra historial, cookies, pestañas de la última sesión e historial de formularios de Chrome, Edge, Brave, Vivaldi, Opera y Firefox, por perfil.
