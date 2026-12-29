@@ -116,7 +116,7 @@ public sealed record Finding(string Level, string Title, string Detail, string A
     /// junto da explicação (<see cref="Why"/>). A linha do achado mostra só o que é, o número e o que fazer.
     /// </summary>
     public bool HasDetails => HasWhy || HasTransparency;
-    public string DetailsLabel => Loc.T(HasFix ? "Detalhes e como desfazer" : HasTransparency ? "Detalhes" : "Por que isso importa?");
+    public string DetailsLabel => Loc.T(HasTransparency ? "Detalhes" : "Por que isso importa?");
 }
 
 public static class Diagnosis

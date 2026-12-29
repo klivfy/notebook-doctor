@@ -456,6 +456,14 @@ public partial class MainWindow
         if (focused is not null && !_findings.Rows.Contains(focused)) FocusDiagnosis();
     }
 
+    /// <summary>Abre ou fecha os "Detalhes" do primeiro achado (verificação visual). Falso se não há achado.</summary>
+    internal bool ToggleFirstFinding(bool open)
+    {
+        if (_findings.Rows.FirstOrDefault() is not { } row) return false;
+        row.Open = open;
+        return true;
+    }
+
     private void FocusDiagnosis()
     {
         DiagnosisCard.Focusable = true;

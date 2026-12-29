@@ -36,7 +36,7 @@ public class DiagnosisTests : IDisposable
         Assert.Equal("Atenção", f[1].LevelText);
         Assert.Equal("PROBLEMA", f[0].Tag); // relatórios e selo seguem com o nível em maiúsculas
         Assert.True(f[0].HasDetails);
-        Assert.Equal("Detalhes e como desfazer", f[0].DetailsLabel);
+        Assert.Equal("Detalhes", f[0].DetailsLabel); // não promete desfazer: em muitos achados o botão só abre uma tela
 
         var ok = Assert.Single(Eval(Make.Snap()));
         Assert.Equal("OK", ok.LevelText);

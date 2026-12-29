@@ -45,6 +45,13 @@ jobs:
           node --test hosting/receptores/test/receptores.test.js
           node --test hosting/site/test/site.test.js
 
+      # A tela do executor é de 1024 × 768, e o Windows não deixa a janela passar dela: sem isto, o Início em duas colunas nunca é fotografado.
+      - name: Aumentar a tela para 1920 × 1080
+        shell: pwsh
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop }
+          catch { Write-Host "::warning::A tela continuou pequena, e as duas colunas do Início não serão conferidas: $_" }
+
       # Redesign visual: abre todas as abas e janelas no modo demonstração, nos temas claro e escuro, e guarda uma imagem de cada uma.
       # Falha se alguma tela não abrir (estilo ou recurso que falta). As imagens ficam no artefato "telas".
       - name: Verificação visual (modo demonstração)
