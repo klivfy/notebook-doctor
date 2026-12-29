@@ -29,6 +29,22 @@ public class DiagnosisTests : IDisposable
     }
 
     [Fact]
+    public void Nivel_aparece_em_caixa_de_frase_e_detalhes_ficam_atras_de_um_clique()
+    {
+        var f = Eval(Make.Snap(cpu: 45, ram: 90));
+        Assert.Equal("Problema", f[0].LevelText);
+        Assert.Equal("Atenção", f[1].LevelText);
+        Assert.Equal("PROBLEMA", f[0].Tag); // relatórios e selo seguem com o nível em maiúsculas
+        Assert.True(f[0].HasDetails);
+        Assert.Equal("Detalhes e como desfazer", f[0].DetailsLabel);
+
+        var ok = Assert.Single(Eval(Make.Snap()));
+        Assert.Equal("OK", ok.LevelText);
+        Assert.False(ok.HasTransparency);
+        Assert.Equal(ok.HasWhy, ok.HasDetails);
+    }
+
+    [Fact]
     public void Programa_pesado_pode_ser_encerrado()
     {
         var f = Eval(Make.Snap(groups: [new ProcGroup("chrome", 20, 30, 2500)]));

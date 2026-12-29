@@ -1,4 +1,5 @@
 Microsoft Store readiness, transparency and support (new)
+• Easier-to-read diagnosis: each finding shows what it is and what to do; the explanation, evidence, risk and how to undo open under "Details and how to undo". The level reads "Attention" or "Problem", without capital letters, the Cleanup tools became a list, as in Space, and the Home "Diagnosis" shortcut, which repeated the card beside it, was removed.
 • Security: as administrator, the app warns when a backup, a snooze or a driver copy changed after it was saved; links, browsers and uninstallers that belong only to your account open without administrator rights; cleaning stays out of other accounts’ folders; and importing preferences lists what will start acting on its own.
 • Security: as administrator, restoring a backup, undoing an action or uninstalling a program first shows the real values and commands; the Microsoft Defender scan opens again; importing preferences rejects malformed files; and the support package also hides names with accents.
 • About, privacy and terms now show Klivfy’s CNPJ (company tax ID) and address.

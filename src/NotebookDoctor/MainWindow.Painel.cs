@@ -354,7 +354,7 @@ public partial class MainWindow
         FindingsList.ItemsSource = findings;
         UpdateStatusChip(findings);
         UpdateTaskbarBadge(findings);
-        UpdateTiles(s, findings);
+        UpdateTiles(s);
 
         var bn = Insights.Bottleneck(recent);
         BottleneckName.Text = Loc.T(bn.Resource);
@@ -406,16 +406,13 @@ public partial class MainWindow
         return img;
     }
 
-    // ---------- Redesign V4: atalhos 2 × 2 do Painel ----------
-    private void UpdateTiles(Snapshot s, IReadOnlyList<Finding> findings)
+    // ---------- Redesign V4: atalhos do Painel ----------
+    private void UpdateTiles(Snapshot s)
     {
-        int problems = findings.Count(f => f.Level == "PROBLEMA"), warns = findings.Count(f => f.Level == "ATENCAO");
-        TileDiagValue.Text = problems + warns == 0 ? Loc.T("Tudo certo") : Pt.N(problems + warns, Loc.T("ponto a ver"), Loc.T("pontos a ver"));
         TileProcValue.Text = Pt.N(s.Groups.Count, Loc.T("programa aberto"), Loc.T("programas abertos"));
         TileDiskValue.Text = Loc.F("{0} livres ({1}%)", Units.Gb(s.DiskFreeGB, "0"), s.DiskFreePct.ToString("0"));
     }
 
-    private void TileDiagnosis_Click(object sender, RoutedEventArgs e) => DiagnosisCard.BringIntoView();
     private void TileProcesses_Click(object sender, RoutedEventArgs e) => SelectTab(AppTabs.Processes);
     private void TileClean_Click(object sender, RoutedEventArgs e) => SelectTab(AppTabs.Clean);
     private void TileStartup_Click(object sender, RoutedEventArgs e) => SelectTab(AppTabs.Startup);
