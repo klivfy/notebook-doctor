@@ -538,7 +538,7 @@ public partial class DriversWindow : Window
             s.Save();
         }
         if (!Dialogs.Confirm(this, Loc.T("Aceitar os termos e instalar"),
-                Loc.F("Instalar o {0} pelo WinGet? Ele vem do catálogo público do WinGet, publicado pelo próprio fabricante. Ao continuar, você aceita os termos de licença do {0}. O instalador pode pedir permissão de administrador. Para remover depois, use a aba Programas.", tool.Name),
+                Loc.F("Instalar o {0} pelo WinGet? Ele vem do catálogo público do WinGet, publicado pelo próprio fabricante. Ao continuar, você aceita os termos de licença do {0}. O instalador pode pedir permissão de administrador. Para remover depois, use a seção Programas.", tool.Name),
                 Loc.T("Aceito os termos e instalo"))) return;
 
         SetBusy(true);

@@ -58,7 +58,7 @@ public static partial class UpdateRules
         {
             yield return new Finding("ATENCAO", "Windows Update desativado", Loc.T("O serviço de atualização está desligado"),
                 "Sem ele, o Windows não recebe correções de segurança. Reative em Serviços (Windows Update › Tipo de inicialização: Manual) ou com o programa que o desligou.",
-                "open-update", "Abrir Windows Update");
+                "open-update", "Abrir Windows Update", Confidence: "Alta");
             yield break; // com o serviço parado, falhas e atraso são consequência
         }
 
@@ -70,7 +70,7 @@ public static partial class UpdateRules
             yield return new Finding("ATENCAO", "Atualização do Windows falhando",
                 $"{s.Title}{more}: " + Loc.F("{0} sem sucesso, a última em {1:dd/MM}", Pt.N(s.Failures, "tentativa", "tentativas"), s.Last),
                 "Libere espaço no disco, reinicie e tente de novo em Windows Update. Se continuar, use Configurações › Sistema › Solução de problemas › Windows Update.",
-                "open-update", "Abrir Windows Update");
+                "open-update", "Abrir Windows Update", Confidence: "Alta");
         }
 
         bool paused = u.PausedUntil is { } until && until > now;
@@ -78,7 +78,7 @@ public static partial class UpdateRules
         if (!paused && lastOk is { } ok && (now - ok).TotalDays >= StaleDays)
             yield return new Finding("ATENCAO", $"Windows sem atualizar há {(int)(now - ok).TotalDays} dias", Loc.F("Última atualização instalada em {0:dd/MM/yyyy}", ok),
                 "O Windows costuma receber correções todo mês. Abra o Windows Update e clique em \"Verificar se há atualizações\".",
-                "open-update", "Abrir Windows Update") { TitleShown = Loc.F("Windows sem atualizar há {0} dias", (int)(now - ok).TotalDays) };
+                "open-update", "Abrir Windows Update", Confidence: "Alta") { TitleShown = Loc.F("Windows sem atualizar há {0} dias", (int)(now - ok).TotalDays) };
     }
 
     /// <summary>Lê o bloco "wu" do script de saúde: [{"t":título,"d":"2026-10-01T08:30:00","r":2}, …].</summary>
@@ -121,11 +121,11 @@ public static class DriverRules
             if (IsBasic(g.Name))
                 yield return new Finding("ATENCAO", "Vídeo sem o driver do fabricante", Loc.F("{0} (driver genérico do Windows)", g.Name),
                     "Instale o driver da placa de vídeo pelo Windows Update › Opções avançadas › Atualizações opcionais, ou pelo site do fabricante do notebook.",
-                    "open-optional-updates", "Abrir atualizações opcionais");
+                    "open-optional-updates", "Abrir atualizações opcionais", Confidence: "Alta");
             else if (g.Date is { } d && (now - d).TotalDays >= OldDays)
                 yield return new Finding("ATENCAO", "Driver de vídeo antigo", Loc.F("{0}: versão {1}, de {2:MM/yyyy}", g.Name, g.Version, d),
                     "Atualize pelo app ou site do fabricante (Intel, AMD ou NVIDIA) ou pelo Windows Update › Atualizações opcionais.",
-                    "open-optional-updates", "Abrir atualizações opcionais");
+                    "open-optional-updates", "Abrir atualizações opcionais", Confidence: "Alta");
         }
     }
 
@@ -168,11 +168,11 @@ public static class MaintenanceRules
             yield return new Finding("ATENCAO", "Otimização automática das unidades desligada",
                 Loc.T(ssd ? "O SSD não recebe o TRIM semanal" : "As unidades não são otimizadas toda semana"),
                 "Religue em Otimizar Unidades › Alterar configurações › \"Executar de acordo com um agendamento\".",
-                "open-defrag", "Abrir Otimizar Unidades");
+                "open-defrag", "Abrir Otimizar Unidades", Confidence: "Alta");
         }
         if (m.AutoMaintenanceOff)
             yield return new Finding("ATENCAO", "Manutenção automática do Windows desativada", Loc.T("Desligada pelo registro (MaintenanceDisabled)"),
                 "Alguém ou algum programa desligou a manutenção que o Windows faz com o PC parado. Para religar, um administrador apaga o valor MaintenanceDisabled em HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance.",
-                "open-maintenance", "Abrir Segurança e Manutenção");
+                "open-maintenance", "Abrir Segurança e Manutenção", Confidence: "Alta");
     }
 }

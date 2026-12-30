@@ -68,7 +68,14 @@ public static partial class Smoke
                         await Idle(500);
                         if (tab == 0 && main.ActualWidth >= 1200 && !main.PainelTwoColumns)
                             Errors.Add($"Início: janela com {main.ActualWidth:0} px e o Diagnóstico não foi para a coluna ao lado");
+                        // O Windows não deixa a janela passar da tela: numa tela pequena as duas colunas não são conferidas, e isso precisa aparecer
+                        if (tab == 0 && main.ActualWidth < 1200)
+                            Log.AppendLine($"aviso [{theme}-aba-00-largo] tela pequena: janela com {main.ActualWidth:0} px, as duas colunas do Início não foram conferidas");
                         Save(main, folder, $"{theme}-aba-{tab:00}-largo");
+                        if (tab != 0 || !main.ToggleFirstFinding(true)) return;
+                        await Idle(300);
+                        Save(main, folder, $"{theme}-aba-00-largo-detalhes");
+                        main.ToggleFirstFinding(false);
                     });
                 }
             }

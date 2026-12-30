@@ -484,12 +484,15 @@ public partial class AdvancedCleanWindow : Window
     }
 
     // ---------- Limpeza de Disco do Windows ----------
+    private void DiskAdmin_Click(object sender, RoutedEventArgs e) => Dialogs.RestartAsAdmin(this);
+
     private async Task LoadDiskAsync()
     {
         DiskRunBtn.IsEnabled = AppInfo.IsAdmin;
         DiskInfo.Text = AppInfo.IsAdmin
             ? ""
-            : Loc.T("A Limpeza de Disco do Windows exige administrador: abra o app como administrador (Ajustes › Reabrir como administrador).");
+            : Loc.T("A Limpeza de Disco do Windows exige administrador.");
+        DiskAdminBtn.Visibility = AppInfo.IsAdmin ? Visibility.Collapsed : Visibility.Visible;
         List<DiskModule> modules;
         try { modules = await Task.Run(DiskCleanupRunner.Available); }
         catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException) { modules = []; }

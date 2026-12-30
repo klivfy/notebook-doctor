@@ -18,4 +18,4 @@ Página estática de divulgação do **Notebook Doctor** (HTML + CSS + JS + capt
    ```
    *(Alternativa: conecte esta pasta diretamente a um projeto Cloudflare Pages apontando para `hosting/landing` sem etapa de build.)*
 
-> **Importante:** Quando o instalador assinado da Klivfy e a listagem na Microsoft Store estiverem publicados, substitua o botão `#baixar` (`Pedir o instalador`) em `index.html` pelos links diretos da Microsoft Store e de `https://klivfy.com/notebookdoctor/downloads/...`.
+> **Importante:** Quando o instalador assinado da Klivfy e a listagem na Microsoft Store estiverem publicados, substitua os botões `Pedir o instalador` em `index.html` (topo, abertura, seção `#instalador` e rodapé) e a resposta de "Como instalar?" pelos links diretos da Microsoft Store e de `https://klivfy.com/notebookdoctor/downloads/...`.

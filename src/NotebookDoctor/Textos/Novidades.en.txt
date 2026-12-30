@@ -1,4 +1,6 @@
 Microsoft Store readiness, transparency and support (new)
+• Each section has a single name, in the menu and on the screen. When something requires administrator, the restart button shows next to the message.
+• Easier-to-read diagnosis: each finding shows what it is and what to do, with the button right below; the explanation and how to undo open under "Details". The list no longer jumps while you read or click, and the window opens with the Diagnosis in view. The Cleanup tools became a list, as in Space.
 • Security: as administrator, the app warns when a backup, a snooze or a driver copy changed after it was saved; links, browsers and uninstallers that belong only to your account open without administrator rights; cleaning stays out of other accounts’ folders; and importing preferences lists what will start acting on its own.
 • Security: as administrator, restoring a backup, undoing an action or uninstalling a program first shows the real values and commands; the Microsoft Defender scan opens again; importing preferences rejects malformed files; and the support package also hides names with accents.
 • About, privacy and terms now show Klivfy’s CNPJ (company tax ID) and address.
@@ -74,7 +76,7 @@ Advanced cleaning (new)
 • Traces and programs: recent documents, Run, Open and Save boxes, Office, DNS cache, clipboard, memory dumps, Windows logs. You can import rules in the winapp2.ini format; they show up unchecked and only for programs that exist on the PC.
 • Useless files: .tmp, .chk, old dumps, Office ~$ locks and FOUND folders. .bak, .old and FOUND start unchecked and go to the Recycle Bin.
 • Windows Disk Cleanup: Windows.old, old updates, driver packages and error reports, through Windows' own tool (administrator).
-• You see what goes before deleting. Passwords, cookies, autofill, bookmarks and game data are never included. The registry goes to a backup you can undo in Actions.
+• You see what goes before deleting. Passwords, bookmarks and game data are never included. Cookies and form history go only if you check them in Browsers. The registry goes to a backup you can undo in Actions.
 
 Browsers (new)
 • In Cleanup › Advanced cleaning › Browsers: delete history, cookies, last-session tabs and form history from Chrome, Edge, Brave, Vivaldi, Opera and Firefox, per profile.

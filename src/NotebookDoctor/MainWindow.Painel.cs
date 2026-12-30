@@ -10,7 +10,7 @@ public partial class MainWindow
     // ---------- Correções do diagnóstico (A14) ----------
     private async void Fix_Click(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is not Finding f || f.FixId is null) return;
+        if ((sender as FrameworkElement)?.DataContext is not FindingRow { Item: { FixId: not null } f }) return;
         switch (f.FixId)
         {
             case "clean":
@@ -246,12 +246,12 @@ public partial class MainWindow
     }
 
     // ---------- Início em duas colunas no monitor largo ----------
-    /// <summary>O Diagnóstico está na coluna da direita (janela larga) e não embaixo, na coluna única.</summary>
+    /// <summary>O Diagnóstico está na coluna da direita (janela larga) e não abaixo da nota, na coluna única.</summary>
     internal bool PainelTwoColumns => ReferenceEquals(DiagnosisCard.Parent, PainelSide);
 
     /// <summary>
     /// Janela larga (<see cref="Density.PainelSideColumn"/>): nota de saúde, métricas e atalhos ficam à esquerda (5/8 da largura) e o
-    /// Diagnóstico com os botões Corrigir vai para uma coluna ao lado. Estreita, tudo volta para a coluna única. É o mesmo cartão
+    /// Diagnóstico com os botões Corrigir vai para uma coluna ao lado. Estreita, ele volta para logo abaixo da nota. É o mesmo cartão
     /// trocado de lugar, então nomes, foco e leitura de tela não mudam; a rolagem continua uma só.
     /// </summary>
     internal void ApplyPainelLayout(double? forcedWidth = null)
@@ -269,7 +269,7 @@ public partial class MainWindow
         else
         {
             PainelSide.Children.Remove(DiagnosisCard);
-            PainelMain.Children.Add(DiagnosisCard);
+            PainelMain.Children.Insert(1, DiagnosisCard); // logo abaixo da nota de saúde, como no XAML
             PainelMainCol.Width = new GridLength(1, GridUnitType.Star);
             PainelSideCol.Width = new GridLength(0);
             PainelSide.Margin = new Thickness(0);
@@ -350,11 +350,10 @@ public partial class MainWindow
         Motion.SetValue(DiskBar, s.DiskBusy); DiskBar.SetResourceReference(ProgressBar.ForegroundProperty, LevelKey(s.DiskBusy));
 
         var findings = Diagnosis.Evaluate(recent, Host.Health, Host.Memory.Suspects, battery: Host.BatteryRecent, batteryLog: Host.BatteryLog, manufacturer: Host.Manufacturer);
-        foreach (var f in findings) f.WhyOpen = _whyOpen.Contains(f.Title);
-        FindingsList.ItemsSource = findings;
+        ShowFindings(findings);
         UpdateStatusChip(findings);
         UpdateTaskbarBadge(findings);
-        UpdateTiles(s, findings);
+        UpdateTiles(s);
 
         var bn = Insights.Bottleneck(recent);
         BottleneckName.Text = Loc.T(bn.Resource);
@@ -406,16 +405,13 @@ public partial class MainWindow
         return img;
     }
 
-    // ---------- Redesign V4: atalhos 2 × 2 do Painel ----------
-    private void UpdateTiles(Snapshot s, IReadOnlyList<Finding> findings)
+    // ---------- Redesign V4: atalhos do Painel ----------
+    private void UpdateTiles(Snapshot s)
     {
-        int problems = findings.Count(f => f.Level == "PROBLEMA"), warns = findings.Count(f => f.Level == "ATENCAO");
-        TileDiagValue.Text = problems + warns == 0 ? Loc.T("Tudo certo") : Pt.N(problems + warns, Loc.T("ponto a ver"), Loc.T("pontos a ver"));
         TileProcValue.Text = Pt.N(s.Groups.Count, Loc.T("programa aberto"), Loc.T("programas abertos"));
         TileDiskValue.Text = Loc.F("{0} livres ({1}%)", Units.Gb(s.DiskFreeGB, "0"), s.DiskFreePct.ToString("0"));
     }
 
-    private void TileDiagnosis_Click(object sender, RoutedEventArgs e) => DiagnosisCard.BringIntoView();
     private void TileProcesses_Click(object sender, RoutedEventArgs e) => SelectTab(AppTabs.Processes);
     private void TileClean_Click(object sender, RoutedEventArgs e) => SelectTab(AppTabs.Clean);
     private void TileStartup_Click(object sender, RoutedEventArgs e) => SelectTab(AppTabs.Startup);
@@ -445,13 +441,32 @@ public partial class MainWindow
         if (Nav.Items[AppTabs.Panel] is ListBoxItem panelItem) NavLabel.SetBadge(panelItem, problems + warns > 0);
     }
 
-    // ---------- M15: explicações abertas no diagnóstico ----------
-    private readonly HashSet<string> _whyOpen = new();
+    // ---------- Lista do Diagnóstico ----------
+    private readonly FindingRows _findings = new();
 
-    private void WhyToggle_Changed(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Atualiza os achados sem recriar as linhas: o foco em "Corrigir", um clique em andamento e os "Detalhes" abertos sobrevivem à
+    /// leitura de cada 3 s. Se o achado em foco se resolveu, o foco fica no cartão em vez de voltar para o começo da janela.
+    /// </summary>
+    private void ShowFindings(IReadOnlyList<Finding> findings)
     {
-        if (sender is not System.Windows.Controls.Primitives.ToggleButton { DataContext: Finding f } t) return;
-        if (t.IsChecked == true) _whyOpen.Add(f.Title); else _whyOpen.Remove(f.Title);
-        f.WhyOpen = t.IsChecked == true;
+        FindingsList.ItemsSource ??= _findings.Rows;
+        var focused = FindingsList.IsKeyboardFocusWithin ? (System.Windows.Input.Keyboard.FocusedElement as FrameworkElement)?.DataContext as FindingRow : null;
+        _findings.Update(findings);
+        if (focused is not null && !_findings.Rows.Contains(focused)) FocusDiagnosis();
+    }
+
+    /// <summary>Abre ou fecha os "Detalhes" do primeiro achado (verificação visual). Falso se não há achado.</summary>
+    internal bool ToggleFirstFinding(bool open)
+    {
+        if (_findings.Rows.FirstOrDefault() is not { } row) return false;
+        row.Open = open;
+        return true;
+    }
+
+    private void FocusDiagnosis()
+    {
+        DiagnosisCard.Focusable = true;
+        DiagnosisCard.Focus();
     }
 }

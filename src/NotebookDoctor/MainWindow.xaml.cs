@@ -39,6 +39,8 @@ public partial class MainWindow : Window
         foreach (var item in Nav.Items.OfType<ListBoxItem>())
             if (NavLabel.GetShort(item) is { } shortLabel) NavLabel.SetShort(item, Loc.T(shortLabel));
         RestorePlacement();
+        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock))
+            .AddValueChanged(ProgMsg, (_, _) => ProgAdminBtn.Visibility = Visibility.Collapsed);
         foreach (var grid in Grids()) GridMemory.Attach(grid, Host.Settings, grid == CleanGrid ? 2 : 1); // Limpeza: a caixa de marcar e o local
         // B33: a lista muda (dados novos, busca, ordenação) e o rodapé acompanha
         foreach (var grid in new[] { ProcGrid, SpaceGrid, ProgGrid, StartupGrid })
@@ -224,7 +226,7 @@ public partial class MainWindow : Window
         bool rail = Host.Settings.NavStyle != "expanded";
         bool icons = !rail && Density.NavIconsOnly(ActualWidth, TextScale.Factor, Host.Settings.Compact);
         Nav.Tag = rail ? "rail" : icons ? "compact" : null;
-        NavPane.Width = rail ? 88 * Math.Max(1, TextScale.Factor * 0.9) : double.NaN;
+        NavPane.Width = rail ? 92 * Math.Max(1, TextScale.Factor * 0.9) : double.NaN;
         NavPane.MinWidth = rail || icons ? 0 : 220;
     }
 
@@ -242,8 +244,7 @@ public partial class MainWindow : Window
     {
         SelectTab(AppTabs.Panel);
         DiagnosisCard.BringIntoView();
-        DiagnosisCard.Focusable = true;
-        DiagnosisCard.Focus();
+        FocusDiagnosis();
     }
 
     public void SelectTab(int index) => Tabs.SelectedIndex = Math.Clamp(index, 0, Tabs.Items.Count - 1);
@@ -329,7 +330,7 @@ public partial class MainWindow : Window
         if (result == RestorePoint.ProtectionOff && !_protectionWarned)
         {
             _protectionWarned = true;
-            Host.Notify("Ponto de restauração não criado", "A Proteção do Sistema parece desligada. A mudança foi feita e pode ser desfeita na aba Ações.",
+            Host.Notify("Ponto de restauração não criado", "A Proteção do Sistema parece desligada. A mudança foi feita e pode ser desfeita na seção Ações.",
                         ("Abrir Proteção do Sistema", "protection"));
         }
         return result;

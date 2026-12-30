@@ -1,5 +1,14 @@
 @import url("assets/base.css");
 
+/* Fonte hospedada aqui, com a licença ao lado: nada é pedido a servidor de terceiros. */
+@font-face {
+  font-family: "Inter";
+  src: url("assets/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #0a0d14;
   --surface: #131824;
@@ -10,7 +19,7 @@
   --radius: 8px;
   --margin: clamp(16px, 3vw, 32px);
   --gap-section: clamp(96px, 10vw, 160px);
-  --font: "Switzer", "Segoe UI", system-ui, sans-serif;
+  --font: "Inter", "Segoe UI", system-ui, sans-serif;
   --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
@@ -358,11 +367,12 @@ a { color: inherit; }
 /* How it works */
 .how {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 .how-row {
   display: grid;
-  grid-template-columns: 5fr 7fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 40px;
   align-items: center;
   padding-block: 48px;
@@ -677,7 +687,7 @@ a { color: inherit; }
   .frag-hero { grid-template-columns: 1fr; }
   .how-row,
   .how-row:nth-child(even) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .how-row:nth-child(even) .how-copy,
   .how-row:nth-child(even) .how-media { order: initial; }

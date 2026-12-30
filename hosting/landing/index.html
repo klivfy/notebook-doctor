@@ -3,11 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Notebook Doctor — veja por que o notebook está lento</title>
+  <title>Notebook Doctor: veja por que o notebook está lento</title>
   <meta name="description" content="Diagnóstico em português claro, limpeza segura, simulação e Desfazer. Para Windows 10 e 11.">
-  <link rel="preconnect" href="https://api.fontshare.com">
-  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -15,7 +13,7 @@
   <a class="skip" href="#conteudo">Ir ao conteúdo</a>
 
   <header class="top">
-    <a class="mark" href="#">Notebook Doctor</a>
+    <a class="mark" href="./">Notebook Doctor</a>
     <nav aria-label="Seções">
       <ul class="top-links">
         <li><a href="#como">Como funciona</a></li>
@@ -24,7 +22,7 @@
         <li><a href="#perguntas">Perguntas</a></li>
       </ul>
     </nav>
-    <a class="top-action" href="#baixar">Baixar</a>
+    <a class="top-action" href="#instalador">Pedir o instalador</a>
   </header>
 
   <main id="conteudo">
@@ -33,7 +31,7 @@
         <h1 id="titulo">Veja o gargalo</h1>
         <p class="hero-lead">Por que o notebook está lento, em português. Simule a correção e só então aplique, com Desfazer.</p>
         <div class="hero-actions">
-          <a class="top-action" href="#baixar">Baixar para Windows</a>
+          <a class="top-action" href="#instalador">Pedir o instalador</a>
           <a class="link-arrow" href="#como">Como funciona</a>
         </div>
       </div>
@@ -42,7 +40,7 @@
         <div class="frag-hero" data-ui aria-label="Demonstração da nota de saúde">
           <div class="score">
             <div>
-              <div class="score-label">Nota de saúde</div>
+              <div class="score-label">Nota de saúde (exemplo)</div>
               <div class="score-num" id="scoreNum" data-tone="warn">72</div>
             </div>
             <button type="button" class="chip" id="simChip" aria-pressed="false">Simulação</button>
@@ -107,7 +105,7 @@
         <article class="how-row reveal">
           <div class="how-copy">
             <h3>Aplica com Desfazer</h3>
-            <p>Cada correção relevante vai para Ações. Se algo não agradar, volta com um clique — quando o Windows permitir desfazer.</p>
+            <p>Cada correção relevante vai para Ações. Se algo não agradar, volta com um clique, quando o Windows permitir desfazer.</p>
           </div>
           <div class="how-media">
             <div class="drift">
@@ -153,7 +151,7 @@
       <div class="commands" role="list">
         <button type="button" class="cmd reveal" role="listitem" aria-expanded="true" data-cmd>
           <span class="cmd-name">Limpar com revisão</span>
-          <span class="cmd-body"><p>Temporários, caches e limpeza avançada. Senhas, cookies e favoritos ficam de fora. Você marca o que sai.</p></span>
+          <span class="cmd-body"><p>Temporários, caches e limpeza avançada. Senhas e favoritos nunca são apagados. Histórico e cookies só saem se você marcar.</p></span>
         </button>
         <button type="button" class="cmd reveal" role="listitem" aria-expanded="false" data-cmd>
           <span class="cmd-name">Programas e sobras</span>
@@ -191,11 +189,11 @@
         <div class="faq-list reveal">
           <details name="faq">
             <summary>Ele apaga meus arquivos?</summary>
-            <p>Limpeza e exclusões pedem confirmação. Senhas, cookies, favoritos e dados de jogos nunca entram. Há modo simulação e Desfazer quando a ação permite.</p>
+            <p>A limpeza manual mostra o que vai sair e pede confirmação. Senhas, favoritos e dados de jogos nunca entram. Histórico, cookies, abas da última sessão e histórico de formulários só saem se você marcar em Limpeza avançada › Navegadores. Há modo simulação e Desfazer quando a ação permite.</p>
           </details>
           <details name="faq">
             <summary>Precisa de administrador?</summary>
-            <p>Muitas leituras funcionam sem. Limpar pastas do sistema, TRIM, alguns ajustes e ferramentas do Windows pedem elevação — o app avisa e oferece reiniciar como administrador.</p>
+            <p>Muitas leituras funcionam sem. Limpar pastas do sistema, TRIM, alguns ajustes e ferramentas do Windows pedem elevação: o app avisa e oferece reiniciar como administrador.</p>
           </details>
           <details name="faq">
             <summary>Envia dados para a Klivfy?</summary>
@@ -206,19 +204,19 @@
             <p>Sim. Nasceu para notebook (bateria, calor, colo), mas diagnóstico, limpeza, programas e rede valem em desktop Windows.</p>
           </details>
           <details name="faq">
-            <summary>Onde baixar?</summary>
-            <p>Instalador assinado pela Klivfy (quando publicado) ou Microsoft Store na edição da Loja. Até a publicação, use o suporte em klivfy.com/suporte.</p>
+            <summary>Como instalar?</summary>
+            <p>Ainda não há download público. Por enquanto, peça o instalador em <a href="https://klivfy.com/suporte">klivfy.com/suporte</a>. O instalador assinado e a edição da Microsoft Store entram nesta página quando forem publicados.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <section class="cta" id="baixar" aria-labelledby="baixar-titulo">
+    <section class="cta" id="instalador" aria-labelledby="instalador-titulo">
       <div class="cta-grid reveal">
         <div>
-          <p id="baixar-titulo">Baixe e veja o gargalo nesta semana.</p>
+          <p id="instalador-titulo">Peça o instalador e veja o gargalo do seu notebook.</p>
           <a class="top-action" href="https://klivfy.com/suporte">Pedir o instalador</a>
-          <p class="cta-note">O instalador assinado entra quando o certificado de produção estiver ativo. Na Store, a Microsoft atualiza.</p>
+          <p class="cta-note">O pedido é feito pelo suporte da Klivfy. O download direto entra aqui quando o instalador assinado for publicado.</p>
         </div>
         <img class="cta-shot" src="assets/ui-inicio-escuro.png" width="1600" height="1000" alt="Início do app no tema escuro" loading="lazy" decoding="async">
       </div>
@@ -247,8 +245,8 @@
         <a href="https://klivfy.com/suporte">klivfy.com/suporte</a>
       </div>
       <div class="tile foot-word" aria-hidden="true"><span>Notebook Doctor</span></div>
-      <a class="tile foot-invite" href="#baixar">
-        <strong>Começar agora</strong>
+      <a class="tile foot-invite" href="#instalador">
+        <strong>Pedir o instalador</strong>
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg>
       </a>
     </div>

@@ -29,6 +29,22 @@ public class DiagnosisTests : IDisposable
     }
 
     [Fact]
+    public void Nivel_aparece_em_caixa_de_frase_e_detalhes_ficam_atras_de_um_clique()
+    {
+        var f = Eval(Make.Snap(cpu: 45, ram: 90));
+        Assert.Equal("Problema", f[0].LevelText);
+        Assert.Equal("Atenção", f[1].LevelText);
+        Assert.Equal("PROBLEMA", f[0].Tag); // relatórios e selo seguem com o nível em maiúsculas
+        Assert.True(f[0].HasDetails);
+        Assert.Equal("Detalhes", f[0].DetailsLabel); // não promete desfazer: em muitos achados o botão só abre uma tela
+
+        var ok = Assert.Single(Eval(Make.Snap()));
+        Assert.Equal("OK", ok.LevelText);
+        Assert.False(ok.HasTransparency);
+        Assert.Equal(ok.HasWhy, ok.HasDetails);
+    }
+
+    [Fact]
     public void Programa_pesado_pode_ser_encerrado()
     {
         var f = Eval(Make.Snap(groups: [new ProcGroup("chrome", 20, 30, 2500)]));
@@ -132,14 +148,14 @@ public class DiagnosisTests : IDisposable
         var diskBusy = Assert.Single(f, x => x.Title == "Disco saturado");
         Assert.Contains("80%", diskBusy.EvidenceText);
         Assert.Equal("Alto", diskBusy.RiskText);
-        Assert.Equal("Alta", diskBusy.ConfidenceText);
+        Assert.Equal("Média", diskBusy.ConfidenceText); // uma leitura só: pode ser um pico
 
         var free = Assert.Single(f, x => x.Title == "Disco quase cheio");
         Assert.Contains("10%", free.EvidenceText);
 
         var reboot = Assert.Single(f, x => x.Title == "Reinício pendente");
         Assert.Equal("Médio", reboot.RiskText);
-        Assert.Equal("Média", reboot.ConfidenceText);
+        Assert.Equal("Alta", reboot.ConfidenceText); // é o próprio Windows que informa
     }
 
     [Fact]
@@ -166,6 +182,55 @@ public class DiagnosisTests : IDisposable
             Assert.NotEmpty(item.RiskText);
             Assert.NotEmpty(item.ConfidenceText);
             Assert.NotEmpty(item.UndoText);
+        }
+    }
+
+    /// <summary>"Detalhes" só traz o que o achado ainda não disse: sem texto próprio, a linha vem vazia e a tela a esconde.</summary>
+    [Fact]
+    public void Detalhes_nao_repetem_o_achado_nem_inventam_confianca()
+    {
+        var bare = new Finding("PROBLEMA", "Título", "90% em uso", "Faça isto.", "tab:1", "Abrir");
+        Assert.Equal("", bare.EvidenceLine);
+        Assert.Equal("", bare.ProposedChangeLine);
+        Assert.Equal("", bare.RiskLine);
+        Assert.Equal("", bare.ConfidenceLine);
+        Assert.Contains("só abre a tela", bare.UndoLine);
+
+        var full = bare with { Evidence = "Uso de RAM acima de 85%.", ProposedChange = "Abrir Processos.", Risk = "Baixo", Confidence = "Alta", Undo = "Abra de novo." };
+        Assert.Equal("", full.RiskLine); // abrir uma tela não muda nada, então não há risco a mostrar
+        full = full with { FixId = "clean" };
+        Assert.All(new[] { full.EvidenceLine, full.ProposedChangeLine, full.RiskLine, full.ConfidenceLine, full.UndoLine }, l => Assert.NotEmpty(l));
+
+        var notice = bare with { FixId = null, FixLabel = null };
+        Assert.Equal("", notice.UndoLine); // sem botão não há o que desfazer
+        Assert.Equal("Detalhes", notice.DetailsLabel);
+    }
+
+    [Theory]
+    [InlineData("kill", "não tem desfazer")]
+    [InlineData("power-high", "seção Ações")]
+    [InlineData("survival", "ligar na tomada")]
+    [InlineData("tab:2", "só abre a tela")]
+    [InlineData("open-update", "só abre a tela")]
+    [InlineData("drivers-oem", "só abre a tela")]
+    [InlineData("battery-report", "só abre a tela")]
+    public void Como_desfazer_diz_o_que_o_botao_faz_de_verdade(string fix, string expected)
+    {
+        string undo = new Finding("ATENCAO", "Título", "", "", fix, "Botão").UndoText;
+        Assert.Contains(expected, undo);
+        Assert.True(Loc.Load("en").ContainsKey(undo) && Loc.Load("es").ContainsKey(undo), $"sem tradução: {undo}");
+    }
+
+    /// <summary>A confiança vem do sinal medido em cada regra, nunca da gravidade: regra nova sem ela falha aqui.</summary>
+    [Fact]
+    public void Toda_regra_do_diagnostico_declara_a_propria_confianca()
+    {
+        foreach (var file in new[] { "Diagnosis.cs", "Battery.cs", "OneDriveRule.cs", "WindowsUpkeep.cs" })
+        {
+            string code = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "NotebookDoctor.Core", file));
+            int findings = System.Text.RegularExpressions.Regex.Count(code, @"new(?: Finding)?\(""(?:PROBLEMA|ATENCAO|OK)""");
+            int declared = System.Text.RegularExpressions.Regex.Count(code, @"\bConfidence\s*[:=]\s*(?:""|o\.)");
+            Assert.True(findings > 0 && findings == declared, $"{file}: {findings} achados e {declared} com confiança própria");
         }
     }
 

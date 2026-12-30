@@ -54,7 +54,7 @@ Segoe UI Variable (no Windows 10, Segoe UI). Google Sans Flex só na nota de sa�
 - Raios: `RadiusControl` 4 (botões, campos, caixas, linhas de tabela), `RadiusCard` 8 (cartões, menus, camada), `RadiusPill` (chips de estado).
 - Espaço em múltiplos de 4: `Space4`…`Space32`, `CardPad` 16 (12 no modo compacto), `CardGap` 4 (2 no compacto). Nas telas (os `*.xaml` de `src/NotebookDoctor`), toda margem e preenchimento fica na grade de 4; o `SpacingTests` falha se não ficar. O miolo dos controles em `Themes/` segue as medidas do WinUI (botão 11,5, campo 10,5), e 1 ou valores negativos são ajustes de traço.
 - Os componentes de `Themes/Components.xaml` também ficam na grade (`SpacingTests`): só 0 a 2 valem como meio passo. O miolo dos controles em `Controls.xaml` segue o WinUI.
-- Início em duas colunas: com a janela a partir de 1200 px (`Density.PainelSideColumn`; o limite sobe com o "Tamanho do texto": ×1,2 a 150%), a nota de saúde, as métricas e os atalhos ficam na coluna da esquerda (5/8) e o Diagnóstico, com os botões Corrigir, na coluna da direita (3/8). É o mesmo cartão trocado de lugar (`ApplyPainelLayout`), com uma rolagem só; abaixo do limite volta à coluna única.
+- Início em duas colunas: com a janela a partir de 1200 px (`Density.PainelSideColumn`; o limite sobe com o "Tamanho do texto": ×1,2 a 150%), a nota de saúde, as métricas e os atalhos ficam na coluna da esquerda (5/8) e o Diagnóstico, com os botões Corrigir, na coluna da direita (3/8). É o mesmo cartão trocado de lugar (`ApplyPainelLayout`), com uma rolagem só; abaixo do limite volta à coluna única, logo depois da nota de saúde. A janela abre com 1240 px (nunca menos que o limite), para o Diagnóstico estar à vista.
 - Alvos de clique: botões com 32 px de altura mínima (40 nas ações principais), linhas de navegação de 40 px (56 no trilho).
 
 ## Componentes
@@ -102,6 +102,20 @@ Não há estilo de interruptor: as opções do app são caixas de seleção. Se 
 | V-D4 | Trilho compacto (88 px, ícone sobre rótulo curto) por padrão; Configurações › Menu de seções troca para o menu largo (ícone e nome) |
 | V-D5 | A primeira seção se chama "Início" (inglês "Home", espanhol "Inicio"). No espanhol, a seção Inicialização passou a se chamar "Arranque" para não repetir o nome. `--tab=painel` e `--tab=inicio` abrem a mesma seção |
 | V-D6 | Mudanças visuais e estruturais em PR próprio, depois do klivfy/notebook-doctor#4 |
+
+## Regras anti-vício (revisão de 10/12/2026)
+
+Padrões que uma interface montada no automático repete e que o app recusa. Valem para telas novas e revisões.
+
+| Regra | Por quê |
+|---|---|
+| Nada de faixa colorida ou cinza na lateral de cartão, bloco ou aviso | A proximidade e o espaço já agrupam; a faixa vira enfeite. A barra de peso na tabela de Processos (B32) fica, porque é dado e repete o número da coluna |
+| Nível de achado em caixa de frase ("Atenção", "Problema"), nunca em maiúsculas acima do título | O título carrega o peso; o rótulo gritado compete com ele. O ícone (forma) e o texto garantem que a cor não seja o único sinal. `Finding.Tag` em maiúsculas segue só nos relatórios e no selo |
+| Revelação progressiva no diagnóstico: o achado mostra o que é, o número e o que fazer; evidência, mudança proposta, risco, confiança e como desfazer abrem em "Detalhes" (o rótulo não promete desfazer, porque muitos botões só abrem uma tela) | Cinco linhas fixas por achado empurravam o segundo achado para fora da tela e diluíam a ação. A transparência continua a um clique, e a escolha de abrir sobrevive à atualização da lista. Linha sem dado próprio não aparece (`OptionalLine`), e a confiança é declarada por regra, nunca tirada da gravidade |
+| Botão do achado embaixo do texto, ao lado de "Detalhes" | Na coluna da direita, um rótulo comprido ("Abrir Gerenciador de Dispositivos") espremia o texto |
+| Uma seção tem um nome só (menu, título e textos), e a mensagem que pede administrador traz o botão | Nome diferente parece lugar diferente, e instrução com caminho envelhece: o botão não |
+| Lista que se atualiza sozinha muda por linha (`FindingRows`), nunca trocando `ItemsSource` | Trocar a lista destrói os botões: o foco do teclado e um clique em andamento se perdem |
+| Ferramentas e atalhos para outras telas em lista de cartões-linha (`ActionRow`), não em grade de cartões iguais | Grade de ícone + título + texto obriga a ler em zigue-zague e corta a descrição; a lista lê de cima para baixo e é igual em Limpeza, Espaço e Sistema |
 
 ## Estado para o leitor de tela
 
