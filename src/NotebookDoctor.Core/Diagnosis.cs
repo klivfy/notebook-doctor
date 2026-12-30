@@ -76,10 +76,11 @@ public sealed record Finding(string Level, string Title, string Detail, string A
         "kill" => "Encerrar não tem desfazer: o que não foi salvo no programa se perde. Depois é só abrir de novo.",
         "power-high" => "O plano de energia anterior volta pela seção Ações.",
         "survival" => "Tudo volta sozinho ao ligar na tomada, ou ao clicar de novo.",
-        "drivers-oem" or "battery-report" => OnlyOpens,
-        var id when id.StartsWith("tab:") || id.StartsWith("open-") => OnlyOpens,
+        _ when !Changes => OnlyOpens,
         _ => "",
     };
+    /// <summary>O botão muda algo no computador. Abrir uma tela não muda, então o achado não leva "Risco" (o risco é o da mudança).</summary>
+    private bool Changes => FixId is { } id && id is not ("drivers-oem" or "battery-report") && !id.StartsWith("tab:") && !id.StartsWith("open-");
     private const string OnlyOpens = "O botão só abre a tela indicada: nada muda sozinho.";
 
     private string FallbackProposedChange => Advice;
@@ -106,7 +107,7 @@ public sealed record Finding(string Level, string Title, string Detail, string A
     // As linhas de "Detalhes": vazia (e escondida na tela) quando só repetiria o número ou o conselho que já estão no achado
     public string EvidenceLine => Evidence is { Length: > 0 } ? $"{Loc.T("Evidência observada:")} {EvidenceText}" : "";
     public string ProposedChangeLine => ProposedChange is { Length: > 0 } ? $"{Loc.T("Mudança proposta:")} {ProposedChangeText}" : "";
-    public string RiskLine => Risk is { Length: > 0 } ? $"{Loc.T("Risco:")} {RiskText}" : "";
+    public string RiskLine => Risk is { Length: > 0 } && Changes ? $"{Loc.T("Risco:")} {RiskText}" : "";
     public string ConfidenceLine => ConfidenceText.Length > 0 ? $"{Loc.T("Confiança:")} {ConfidenceText}" : "";
     public string UndoLine => HasFix && UndoText.Length > 0 ? $"{Loc.T("Como desfazer:")} {UndoText}" : "";
     public bool HasTransparency => HasFix || Level != "OK";

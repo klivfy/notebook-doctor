@@ -131,7 +131,7 @@
                             <ContentPresenter x:Name="Text" Margin="16,0,0,0" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </StackPanel>
                         <!-- Trilho: ícone sobre o rótulo curto -->
-                        <StackPanel x:Name="Tall" Margin="4,8,4,8" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                        <StackPanel x:Name="Tall" Margin="0,8,0,8" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
                             <Grid HorizontalAlignment="Center">
                                 <TextBlock x:Name="GlyphTall" Text="{TemplateBinding Tag}" FontFamily="{StaticResource FontIcons}" FontSize="{DynamicResource FsIconLarge}"
                                            HorizontalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
@@ -140,7 +140,7 @@
                             </Grid>
                             <TextBlock x:Name="ShortText" Text="{Binding (local:NavLabel.Short), RelativeSource={RelativeSource TemplatedParent}}"
                                        FontSize="{DynamicResource FsCaption}" Margin="0,4,0,0" HorizontalAlignment="Center" TextAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" MaxWidth="72" Foreground="{TemplateBinding Foreground}"/>
+                                       TextTrimming="CharacterEllipsis" MaxWidth="80" Foreground="{TemplateBinding Foreground}"/>
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>

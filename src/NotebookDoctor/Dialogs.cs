@@ -6,8 +6,9 @@ namespace NotebookDoctor;
 /// <summary>Diálogos Material 3 (substituem o MessageBox do Windows, que ignora o tema).</summary>
 public static class Dialogs
 {
-    public static bool Confirm(Window owner, string title, string message, string confirmText = "Confirmar", bool danger = false) =>
-        Show(owner, title, message, confirmText, "Cancelar", danger);
+    public static bool Confirm(Window owner, string title, string message, string confirmText = "Confirmar", bool danger = false,
+                               bool offerAdmin = false) =>
+        Show(owner, title, message, confirmText, "Cancelar", danger, out _, dontAskOption: false, offerAdmin);
 
     public static void Info(Window owner, string title, string message) =>
         Show(owner, title, message, "OK", null, false);
@@ -22,6 +23,27 @@ public static class Dialogs
         bool ok = Show(owner, title, message, confirmText, "Cancelar", false, out bool dontAsk, dontAskOption: true);
         if (ok && dontAsk) { s.SkipConfirm.Add(key); s.Save(); }
         return ok;
+    }
+
+    /// <summary>
+    /// O botão que acompanha as mensagens "exige administrador": a saída fica onde o aviso está. <paramref name="losing"/> avisa o
+    /// que se perde ao reiniciar; com ele a pergunta aparece sempre, mesmo que a pessoa tenha dispensado a confirmação comum.
+    /// </summary>
+    public static void RestartAsAdmin(Window owner, string? losing = null)
+    {
+        const string title = "Reiniciar como administrador?";
+        bool ok = losing is null
+            ? ConfirmOnce(owner, App.Current.Settings, "admin-restart", title, "O Notebook Doctor será fechado e aberto novamente com privilégios elevados. O Windows vai pedir sua confirmação.", "Reiniciar")
+            : Confirm(owner, title, losing, "Reiniciar");
+        if (ok) App.Current.RestartAsAdmin();
+    }
+
+    private static Button AdminButton(Window owner, string? losing)
+    {
+        var b = new Button { Content = Services.Loc.T("Reiniciar como administrador"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0) };
+        b.SetResourceReference(FrameworkElement.StyleProperty, "TonalButton");
+        b.Click += (_, _) => RestartAsAdmin(owner, losing);
+        return b;
     }
 
     /// <summary>M14: boas-vindas na primeira execução, com as escolhas principais já à mão.</summary>
@@ -121,7 +143,7 @@ public static class Dialogs
         var heading = Heading(title, "FsTitle", new Thickness(0, 0, 0, 4));
         var sub = new TextBlock
         {
-            Text = Services.Loc.T("Revise antes de apagar. Tudo vai para um backup por 30 dias e pode ser desfeito na aba Ações."),
+            Text = Services.Loc.T("Revise antes de apagar. Tudo vai para um backup por 30 dias e pode ser desfeito na seção Ações."),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12),
         };
         sub.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
@@ -135,7 +157,7 @@ public static class Dialogs
 
         var adminNote = new TextBlock
         {
-            Text = Services.Loc.T("Itens com \"Exige administrador\" só saem com o app aberto como administrador (Ajustes › Reabrir como administrador)."),
+            Text = Services.Loc.T("Itens com \"Exige administrador\" só saem com o app aberto como administrador."),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
             Visibility = !isAdmin && items.Any(l => l.NeedsAdmin) ? Visibility.Visible : Visibility.Collapsed,
         };
@@ -321,7 +343,7 @@ public static class Dialogs
                 Content = $"{t.Name} · {t.Started.ToString("g", Services.Loc.Culture)} · {Services.Pt.N(t.Count, Services.Loc.T("item"), Services.Loc.T("itens"))}"
                           + (t.Imported ? $" · {Services.Loc.T("importada")}" : ""),
             }).ToList();
-            if (traces.Count == 0) msg.Text = Services.Loc.T("Nenhuma instalação monitorada ainda. Use \"Instalar monitorando…\" na aba Programas.");
+            if (traces.Count == 0) msg.Text = Services.Loc.T("Nenhuma instalação monitorada ainda. Use \"Instalar monitorando…\" na seção Programas.");
         }
         Services.InstallTrace? Selected()
         {
@@ -678,7 +700,7 @@ public static class Dialogs
     private static bool Show(Window owner, string title, string message, string ok, string? cancel, bool danger) =>
         Show(owner, title, message, ok, cancel, danger, out _, dontAskOption: false);
 
-    private static bool Show(Window owner, string title, string message, string ok, string? cancel, bool danger, out bool dontAsk, bool dontAskOption)
+    private static bool Show(Window owner, string title, string message, string ok, string? cancel, bool danger, out bool dontAsk, bool dontAskOption, bool offerAdmin = false)
     {
         var dlg = new Window
         {
@@ -712,6 +734,12 @@ public static class Dialogs
         var panel = new StackPanel { Margin = new Thickness(24), Children = { heading, body } };
         var skip = new CheckBox { Content = "Não perguntar de novo", Margin = new Thickness(0, -12, 0, 16) };
         if (dontAskOption) panel.Children.Add(skip);
+        if (offerAdmin)
+        {
+            var admin = AdminButton(dlg, null);
+            admin.Margin = new Thickness(0, -12, 0, 16);
+            panel.Children.Add(admin);
+        }
         panel.Children.Add(buttons);
         dlg.Content = panel;
         dlg.ShowDialog();

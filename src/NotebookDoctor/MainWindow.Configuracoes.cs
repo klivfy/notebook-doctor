@@ -151,7 +151,7 @@ public partial class MainWindow
     public void ShowPowerSuggestion(PowerSuggestion s) =>
         ShowSnack(s.Title, s.Reason, Loc.F("Usar {0}", s.Plan.Name), async () =>
         {
-            if (await ActivatePlanAsync(s.Plan.Guid)) ShowSnack(Loc.F("Plano ativo: {0}", s.Plan.Name), "Dá para desfazer na aba Ações.");
+            if (await ActivatePlanAsync(s.Plan.Guid)) ShowSnack(Loc.F("Plano ativo: {0}", s.Plan.Name), "Dá para desfazer na seção Ações.");
         }, seconds: 20);
 
     // ---------- Teste de conexão (A46) ----------
@@ -203,11 +203,7 @@ public partial class MainWindow
         AdminBtn.Visibility = admin ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void Admin_Click(object sender, RoutedEventArgs e)
-    {
-        if (Dialogs.ConfirmOnce(this, Host.Settings, "admin-restart", "Reiniciar como administrador?", "O Notebook Doctor será fechado e aberto novamente com privilégios elevados. O Windows vai pedir sua confirmação.", "Reiniciar"))
-            Host.RestartAsAdmin();
-    }
+    private void Admin_Click(object sender, RoutedEventArgs e) => Dialogs.RestartAsAdmin(this);
 
     // ---------- Pacote para o suporte (M17) ----------
     private async void SupportPackage_Click(object sender, RoutedEventArgs e)

@@ -27,6 +27,7 @@ public static class AppTabs
         if (t.Length == 0) return null;
         if (int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out int n)) return n < Names.Length ? n : null;
         if (t == "inicio") return Panel; // o nome da primeira aba é "Início" (V-D5); "painel" continua valendo
+        if (t == "otimizacoes") return Tweaks; // a seção se chama "Otimizações"; "ajustes" continua valendo
         int i = Array.IndexOf(Names, t);
         return i >= 0 ? i : null;
     }

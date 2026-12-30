@@ -197,6 +197,8 @@ public class DiagnosisTests : IDisposable
         Assert.Contains("só abre a tela", bare.UndoLine);
 
         var full = bare with { Evidence = "Uso de RAM acima de 85%.", ProposedChange = "Abrir Processos.", Risk = "Baixo", Confidence = "Alta", Undo = "Abra de novo." };
+        Assert.Equal("", full.RiskLine); // abrir uma tela não muda nada, então não há risco a mostrar
+        full = full with { FixId = "clean" };
         Assert.All(new[] { full.EvidenceLine, full.ProposedChangeLine, full.RiskLine, full.ConfidenceLine, full.UndoLine }, l => Assert.NotEmpty(l));
 
         var notice = bare with { FixId = null, FixLabel = null };

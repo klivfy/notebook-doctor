@@ -25,12 +25,12 @@
                 <ListBoxItem Tag="&#xE74D;" Content="Limpeza" local:NavLabel.Short="Limpeza"/>
                 <ListBoxItem Tag="&#xEDA2;" Content="Espaço" local:NavLabel.Short="Espaço"/>
                 <ListBoxItem Tag="&#xE71D;" Content="Programas" local:NavLabel.Short="Programas"/>
-                <ListBoxItem Tag="&#xE7E8;" Content="Inicialização" local:NavLabel.Short="Ao ligar"/>
+                <ListBoxItem Tag="&#xE7E8;" Content="Inicialização" local:NavLabel.Short="Inicialização"/>
                 <ListBoxItem Tag="&#xE81C;" Content="Histórico" local:NavLabel.Short="Histórico"/>
                 <ListBoxItem Tag="&#xE7A7;" Content="Ações" local:NavLabel.Short="Ações"/>
-                <ListBoxItem Tag="&#xE9E9;" Content="Ajustes" local:NavLabel.Short="Ajustes"/>
+                <ListBoxItem Tag="&#xE9E9;" Content="Otimizações" local:NavLabel.Short="Otimizações"/>
                 <ListBoxItem Tag="&#xE946;" Content="Sistema" local:NavLabel.Short="Sistema"/>
-                <ListBoxItem Tag="&#xE713;" Content="Configurações" local:NavLabel.Short="Opções" DockPanel.Dock="Bottom"/>
+                <ListBoxItem Tag="&#xE713;" Content="Configurações" local:NavLabel.Short="Configurações" DockPanel.Dock="Bottom"/>
             </ListBox>
         </Border>
 
@@ -52,8 +52,8 @@
             </StackPanel>
             <StackPanel x:Name="HeaderChips" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="SimChip" Content="Simulação ligada" Style="{StaticResource StatusChipButton}" Visibility="Collapsed" Click="SimChip_Click" VerticalAlignment="Center"
-                        AutomationProperties.Name="Simulação ligada: abrir Ajustes para desligar"
-                        ToolTip="Nenhuma correção altera o computador enquanto a simulação estiver ligada. Clique para ver em Ajustes."/>
+                        AutomationProperties.Name="Simulação ligada: abrir Otimizações para desligar"
+                        ToolTip="Nenhuma correção altera o computador enquanto a simulação estiver ligada. Clique para ver em Otimizações."/>
                 <Button Content="Suporte" Style="{StaticResource TextButton}" Click="Support_Click" ToolTip="Abrir klivfy.com/suporte"/>
                 <Border x:Name="StatusChip" CornerRadius="{StaticResource RadiusPill}" Padding="12,4" Background="{DynamicResource SurfaceVariant}" VerticalAlignment="Center">
                     <TextBlock x:Name="StatusText" Text="Analisando…" FontFamily="{StaticResource FontSemi}" FontSize="{DynamicResource FsLabel}" Foreground="{DynamicResource TextPrimary}"
@@ -303,7 +303,7 @@
                                 Margin="0,0,0,8" Click="Slow_Click" AutomationProperties.Name="Meu notebook está lento"/>
                         <Button x:Name="AdvancedBtn" Content="Ferramentas avançadas" Style="{StaticResource TonalButton}" HorizontalAlignment="Left"
                                 Margin="0,0,0,8" Visibility="Collapsed" Click="Advanced_Click" AutomationProperties.Name="Ferramentas avançadas"
-                                ToolTip="Mostra todas as abas (Processos, Espaço, Programas, Ações, Ajustes e Sistema). Dá para voltar ao modo Simples em Configurações."/>
+                                ToolTip="Mostra todas as seções (Processos, Espaço, Programas, Ações, Otimizações e Sistema). Dá para voltar ao modo Simples em Configurações."/>
                         </StackPanel>
                         <StackPanel x:Name="PainelSide" Grid.Row="1" Grid.Column="1"/>
                     </Grid>
@@ -582,7 +582,7 @@
                 <StackPanel Grid.Row="1">
                     <TextBlock Text="Relacionado" Style="{StaticResource GroupTitle}" AutomationProperties.HeadingLevel="Level2"/>
                     <Button Content="Ver programas instalados" Tag="&#xE71D;" Style="{StaticResource ActionRow}" Click="SpacePrograms_Click"
-                            ToolTip="Tamanho, data e desinstalação de cada programa ficam na aba Programas."/>
+                            ToolTip="Tamanho, data e desinstalação de cada programa ficam na seção Programas."/>
                     <Button Content="Destravar arquivo ou pendrive…" Tag="&#xE785;" Style="{StaticResource ActionRow}" Click="FileUnlock_Click"
                             ToolTip="Mostra quais programas estão usando um arquivo, uma pasta ou um pendrive que o Windows diz estar em uso, e fecha o que você escolher."/>
                 </StackPanel>
@@ -689,6 +689,8 @@
                                     Visibility="Collapsed" ToolTip="Use se a janela do desinstalador já fechou e o app continua esperando."/>
                             <TextBlock x:Name="ProgMsg" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,8" TextWrapping="Wrap"
                                        AutomationProperties.LiveSetting="Polite"/>
+                            <Button x:Name="ProgAdminBtn" Content="Reiniciar como administrador" Style="{StaticResource TonalButton}" Click="ProgAdmin_Click"
+                                    Margin="8,0,0,8" Visibility="Collapsed"/>
                         </WrapPanel>
                     </Grid>
                 </Border>
@@ -740,7 +742,7 @@
                             <Button Content="Abrir local" Style="{StaticResource TonalButton}" Click="StartupOpen_Click" Margin="0,0,8,8"
                                     ToolTip="Abre a pasta do programa com o arquivo selecionado"/>
                             <Button Content="Ver o programa" Style="{StaticResource TextButton}" Click="StartupShowProgram_Click" Margin="0,0,8,8"
-                                    ToolTip="Abre a aba Programas no programa instalado que é dono deste item, para desinstalar ou ver detalhes."/>
+                                    ToolTip="Abre a seção Programas no programa instalado que é dono deste item, para desinstalar ou ver detalhes."/>
                             <Button Content="Menu de contexto…" Style="{StaticResource TextButton}" Click="ContextMenu_Click" Margin="0,0,8,8"
                                     ToolTip="Itens que aparecem ao clicar com o botão direito em arquivos e pastas: desative os que você não usa."/>
                             <Button Content="Modo soneca…" Style="{StaticResource TextButton}" Click="Snooze_Click" Margin="0,0,8,8"
@@ -880,7 +882,7 @@
             </TabItem>
 
             <!-- AJUSTES DO WINDOWS (A31–A35) com simulação (A38) -->
-            <TabItem Header="Ajustes">
+            <TabItem Header="Otimizações">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                     <StackPanel HorizontalAlignment="Stretch">
                         <!-- Fase 11, leva 11.1: calor e bateria -->
@@ -954,7 +956,7 @@
                             <StackPanel>
                                 <TextBlock Text="Tarefas agendadas de terceiros" Style="{StaticResource CardTitle}" AutomationProperties.HeadingLevel="Level2"/>
                                 <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                           Text="Programas que se agendam para rodar ao ligar, ao entrar ou em horários fixos. As tarefas do Windows não aparecem. Desativar não apaga a tarefa e pode ser desfeito na aba Ações."/>
+                                           Text="Programas que se agendam para rodar ao ligar, ao entrar ou em horários fixos. As tarefas do Windows não aparecem. Desativar não apaga a tarefa e pode ser desfeito na seção Ações."/>
                                 <DataGrid x:Name="TasksGrid" MaxHeight="320" AutomationProperties.Name="Tarefas agendadas de terceiros">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Tarefa" Binding="{Binding Name}" Width="200"/>

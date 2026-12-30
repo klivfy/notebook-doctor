@@ -116,6 +116,8 @@
                             <Button Content="Desmarcar todos" Style="{StaticResource TextButton}" Click="DiskNone_Click" Margin="0,0,8,8"/>
                             <Button Content="Atualizar lista" Style="{StaticResource TextButton}" Click="DiskReload_Click" Margin="0,0,8,8"/>
                         </WrapPanel>
+                        <Button x:Name="DiskAdminBtn" DockPanel.Dock="Bottom" Content="Reiniciar como administrador" Style="{StaticResource TonalButton}"
+                                HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed" Click="DiskAdmin_Click"/>
                         <TextBlock x:Name="DiskInfo" DockPanel.Dock="Bottom" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="4,8,0,0"
                                    AutomationProperties.LiveSetting="Polite"/>
                         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,8"

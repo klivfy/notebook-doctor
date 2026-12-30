@@ -112,7 +112,7 @@ public partial class MainWindow
         if (!r.CanChange) { TasksMsg.Text = Loc.F("{0} é de proteção, hardware ou atualização: o app não desativa essa.", r.Name); return; }
         if (Simulate(Loc.F("Desativar a tarefa {0}", r.Name), Loc.F("Desativaria \"{0}\" no Agendador de Tarefas. A tarefa não seria apagada.", r.Path))) return;
         if (!Dialogs.Confirm(this, Loc.T("Desativar a tarefa?"),
-                Loc.F("{0}\n{1}\n\nEla deixa de rodar ({2}), mas continua no Agendador de Tarefas. Dá para desfazer na aba Ações.", r.Name, r.Command, r.When), Loc.T("Desativar"))) return;
+                Loc.F("{0}\n{1}\n\nEla deixa de rodar ({2}), mas continua no Agendador de Tarefas. Dá para desfazer na seção Ações.", r.Name, r.Command, r.When), Loc.T("Desativar"))) return;
         try
         {
             string restore = await EnsureRestorePointAsync($"Tarefa {r.Name}");
@@ -177,7 +177,7 @@ public partial class MainWindow
             return;
         }
         if (!Dialogs.Confirm(this, Loc.T("Deixar o serviço em manual?"),
-                Loc.F("{0}\n{1}\n\nEle deixa de abrir sozinho a partir do próximo boot, mas continua instalado: o programa ainda pode iniciá-lo quando precisar. Dá para desfazer na aba Ações.", r.DisplayName, r.Path), Loc.T("Mudar para manual"))) return;
+                Loc.F("{0}\n{1}\n\nEle deixa de abrir sozinho a partir do próximo boot, mas continua instalado: o programa ainda pode iniciá-lo quando precisar. Dá para desfazer na seção Ações.", r.DisplayName, r.Path), Loc.T("Mudar para manual"))) return;
         try
         {
             string restore = await EnsureRestorePointAsync($"Servico {r.Name}");
